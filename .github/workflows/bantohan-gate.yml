@@ -1,9 +1,8 @@
 # 守るファイル。判定(コミットステータス bantohan-gate)・復旧・マージ。PRのコードは取り出さない。
 name: bantohan-gate
+# pull_request_target は使わない(公開リポジトリでは既定で禁止。PRへのpushごとの再判定は、
+# 毎回動く test の完了(workflow_run)と15分ごとの判定で拾う)。
 on:
-  pull_request_target:
-    branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
   workflow_run:
     workflows: [test, bantohan-review-relay]
     types: [completed]
