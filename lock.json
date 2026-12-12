@@ -1,0 +1,44 @@
+{
+  "v": 1,
+  "stage": "FREE",
+  "blocked_from": null,
+  "run_id": null,
+  "jira": null,
+  "criteria": [],
+  "issue": null,
+  "pr": null,
+  "head_sha": null,
+  "merge_sha": null,
+  "candidate": null,
+  "accepted": {
+    "version_id": "e39dc53d-3c56-4130-a960-f65a16678ebb",
+    "deployment_id": "f6d524a1-6811-4a4a-936a-41468a737195",
+    "merge_sha": null,
+    "note": "初期版(準備でShinが置いたもの)"
+  },
+  "deploy_run": null,
+  "deployed": null,
+  "restore_pending": null,
+  "restore_run": null,
+  "signoff_run": null,
+  "counts": {
+    "implement_retry": 0,
+    "fix": 0,
+    "deploy_retry": 0,
+    "signoff_retry": 0,
+    "start_seq": {}
+  },
+  "gate_wait_since": null,
+  "reason": null,
+  "last_run_id": null,
+  "evidence": {
+    "workflow": "bantohan-command",
+    "run_id": 48926644077,
+    "attempt": 1,
+    "job": "control",
+    "actor": "shin-arita",
+    "command": "/bantohan init",
+    "comment_id": 7643659174
+  },
+  "at": "2026-12-12T03:42:51.888Z"
+}
