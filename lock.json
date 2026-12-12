@@ -27,7 +27,11 @@
     "id": 49039168112,
     "attempt": 1
   },
-  "deployed": null,
+  "deployed": {
+    "version_id": "44487397-bb69-47e0-aa2a-53df8ee5cb44",
+    "deployment_id": "b05b9f22-ef9d-4d21-9a75-6226465ecfeb",
+    "at": "2026-12-12T23:17:44.373Z"
+  },
   "restore_pending": null,
   "restore_run": null,
   "signoff_run": null,
@@ -51,9 +55,9 @@
     "workflow": "bantohan-deploy",
     "run_id": 49039168112,
     "attempt": 1,
-    "job": "start",
+    "job": "record",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-12T23:16:45.982Z",
+  "at": "2026-12-12T23:17:44.733Z",
   "jira_summary": "試験ページの一番下に著作権表示を追加する"
 }
