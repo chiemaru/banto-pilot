@@ -11,7 +11,7 @@
 | `src/` | 試験用アプリ。`/` が1ページ、`/__version` が版(CloudflareのバージョンIDとマージSHA)を返す |
 | `test/unit/` | 単体テスト(`npm test`) |
 | `test/acceptance/` | STGに対する受け入れテスト(`STG_URL=... npm run test:acceptance`)。受け入れ条件ごとに `AC-N` |
-| `.github/workflows/` | 番頭はんのワークフロー8本(下表) |
+| `.github/workflows/` | 番頭はんのワークフロー10本(下表) |
 | `.github/bantohan/` | 制御ジョブの判定スクリプト(外部の依存なし)と、その単体テスト(`npm run test:control`) |
 | `docs/setup-guide.md` | 管理者が画面で行う準備の手順書 |
 
@@ -19,14 +19,15 @@
 
 ## ワークフロー
 
-設計書の8本に、実機検証(V-12)の結果で `bantohan-claude` を加えた9本です。
+設計書の8本に、実機検証の結果で `bantohan-claude`(V-12)と `bantohan-codex-request`(V-04)を加えた10本です。
 
 | ワークフロー | 役割 |
 | --- | --- |
 | `bantohan-command` | 命令コメント(`/bantohan start・retry・fix・check・release・init`)を検証し、ロックを書き、実装・修正なら `bantohan-claude` を起動する |
 | `bantohan-claude` | Claude による実装・修正と、その後のPRの記録。起動するのは `bantohan-control` だけ |
 | `test` | PRのHEADを明示して取り出し、成果物 `tested-sha` を記録してから、単体テストを動かす(書き込み権限・秘密なし) |
-| `bantohan-review-relay` | 何もしない。レビューの出来事を `bantohan-gate` に渡す起点 |
+| `bantohan-review-relay` | 何もしない。レビューの出来事と Codex の要約コメントの書き換えを `bantohan-gate` に渡す起点 |
+| `bantohan-codex-request` | Codex に `@codex review` を頼む(HEADごとに1回。Codex とつないだ Dots のアカウントで書く)。起動するのは `bantohan-gate` だけ |
 | `bantohan-gate` | 判定(コミットステータス `bantohan-gate`)、途中で止まったときの復旧(15分ごと)、合格時の無人マージ |
 | `bantohan-deploy` | STGを変える唯一のワークフロー。デプロイと、`accepted` へ戻す処理 |
 | `bantohan-signoff` | STG確認(Environment `stg-signoff` でShinが承認)→ `bantohan-accept` |
@@ -41,6 +42,8 @@
 - `tested-sha` と `e2e-result` の中身は成果物の**名前**に入れた(成果物を取り出して展開せずに、APIの文字列だけで照合するため)
 - Claude の実行は `bantohan-claude` に分けた(Claude の GitHub 連携が起動した主体の書き込み権限を確かめるため、Triage の Dots のコメントから直接は起動できない。V-12 の実機結果)
 - `bantohan-gate` は `pull_request_target` を使わない(GitHubが2026年12月2日から公開リポジトリで既定で禁止したため。PRへのpushは `test` の完了で再判定する)
+- Codex は Claude(claude[bot])のPRを自動ではレビューせず、Codex アカウントとつないでいないアカウントの `@codex review` も断る。そのため、Codex とつないだ Dots のアカウントのトークンを Environment `codex-request` に置き、`bantohan-gate` がHEADごとに1回だけ頼む(V-04 の実機結果)
+- Codex は指摘なしのとき APPROVED のレビューを出さず、要約コメントの隠し欄 `codex-review-state`(HEADのSHA、completed、未解決の指摘なし)と 👍 で知らせる。判定はこの隠し欄も読む
 - Codex のスレッド解決はActionsの起動条件に無いため、15分ごとの判定と `/bantohan check` で拾う
 - 見張り役の通知用に Environment `notify` を足した(Slack Webhook とCloudflareの読み取りトークンだけを置く)
 - `concurrency.queue: max` は2026年5月の新機能で、手元の検査ツール(actionlint)はまだ知らない。V-38で確かめる

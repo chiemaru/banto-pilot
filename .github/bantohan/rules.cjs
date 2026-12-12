@@ -43,6 +43,8 @@ function initialState(accepted) {
     signoff_run: null,
     counts: { implement_retry: 0, fix: 0, deploy_retry: 0, signoff_retry: 0, start_seq: {} },
     gate_wait_since: null,
+    gate_wait_head: null,
+    codex_requested_for: null,
     reason: null,
     last_run_id: null,
     evidence: null,

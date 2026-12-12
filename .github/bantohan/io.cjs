@@ -224,14 +224,32 @@ async function verifyTested(github, repo, prNumber, headSha) {
 }
 
 // Codex のレビュー(合格の条件5・6)
+// Codex の結果は2つの形で来る: (a) HEADに対する APPROVED のレビュー、(b) Codex の要約コメントに埋め込まれた
+// codex-review-state(HEADのSHA・completed・未解決の指摘なし)。指摘があるときは COMMENTED のレビューと行コメントが付く。
+function parseCodexState(body) {
+  const text = String(body ?? "").replace(/&#123;/g, "{").replace(/&#125;/g, "}");
+  const m = text.match(/<!--\s*codex-review-state:v1\s+(\{[\s\S]*?\})\s*-->/);
+  if (!m) return null;
+  try {
+    return JSON.parse(m[1]).code_review ?? null;
+  } catch {
+    return null;
+  }
+}
+
 async function verifyCodex(github, repo, prNumber, headSha, cfg) {
   const reviews = await github.paginate(github.rest.pulls.listReviews, { ...repo, pull_number: prNumber, per_page: 100 });
   const codex = reviews.filter((r) => r.user?.login === cfg.codexLogin && r.commit_id === headSha);
-  if (!codex.length) return { ok: false, pending: true, why: ["HEADに対するCodexのレビューがまだ無い"] };
+  const comments = await github.paginate(github.rest.issues.listComments, { ...repo, issue_number: prNumber, per_page: 100 });
+  const states = comments.filter((c) => c.user?.login === cfg.codexLogin).map((c) => parseCodexState(c.body)).filter(Boolean);
+  const st = states.filter((x) => x.commit_sha === headSha).pop() ?? null;
   const last = codex[codex.length - 1];
-  const clean =
-    last.state === "APPROVED" ||
-    (cfg.codexCleanPattern && new RegExp(cfg.codexCleanPattern).test(last.body ?? ""));
+  const approved = last && (last.state === "APPROVED" || (cfg.codexCleanPattern && new RegExp(cfg.codexCleanPattern).test(last.body ?? "")));
+  if (!approved) {
+    if (!st) return { ok: false, pending: true, missing: true, why: ["HEADに対するCodexのレビューがまだ無い"] };
+    if (st.status !== "completed") return { ok: false, pending: true, why: ["HEADに対するCodexのレビューが実行中"] };
+  }
+  const clean = approved || (st.has_unresolved_findings === false && st.has_any_findings !== null);
   const q = `query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){reviewThreads(first:100){nodes{isResolved resolvedBy{login} comments(first:1){nodes{author{login}}}}}}}}`;
   const g = await github.graphql(q, { o: repo.owner, r: repo.repo, n: prNumber });
   const threads = g.repository.pullRequest.reviewThreads.nodes;
@@ -330,5 +348,6 @@ module.exports = {
   acceptanceFiles,
   verifyRules,
   setGate,
+  parseCodexState,
   sha256_16,
 };

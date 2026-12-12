@@ -1,0 +1,65 @@
+# 守るファイル。Claude(claude[bot])のPRは Codex が自動ではレビューしないので、Codex とつないだ Dots のアカウントで
+# 「@codex review」を書いて頼む。起動するのは bantohan-gate(bantohan-control)だけ。書く中身は固定。
+name: bantohan-codex-request
+run-name: bantohan-codex-request ${{ inputs.run_id }} PR#${{ inputs.pr }}
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        required: true
+      pr:
+        required: true
+      head:
+        required: true
+permissions: {}
+concurrency:
+  group: bantohan-codex-request
+  cancel-in-progress: false
+env:
+  BANTOHAN_PAUSED: ${{ vars.BANTOHAN_PAUSED }}
+  BANTOHAN_APP_LOGIN: ${{ vars.BANTOHAN_APP_LOGIN }}
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      ok: ${{ steps.c.outputs.ok }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: .github/bantohan
+          persist-credentials: false
+      - id: c
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          RUN_ID: ${{ inputs.run_id }}
+          PR: ${{ inputs.pr }}
+          HEAD_SHA: ${{ inputs.head }}
+        with:
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/bantohan/gate.cjs`);
+            await m.codexRequestCheck({ github, context, core });
+
+  request:
+    name: request
+    needs: check
+    if: needs.check.outputs.ok == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: codex-request
+    permissions: {}
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          PR: ${{ inputs.pr }}
+        with:
+          github-token: ${{ secrets.BANTOHAN_DOTS_TOKEN }}
+          script: |
+            const n = Number(process.env.PR);
+            if (!Number.isInteger(n)) throw new Error("PR番号の書式が違う");
+            await github.rest.issues.createComment({ ...context.repo, issue_number: n, body: "@codex review" });

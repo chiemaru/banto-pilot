@@ -52,7 +52,7 @@ STG専用のアカウントを新しく作ります(他の用途と混ぜない�
 
 ## 4. Environment(秘密の置き場所)を作る
 
-`Settings` → `Environments` → `New environment` で、次の5つを作ります。**どれも** `Deployment branches and tags` を「Selected branches and tags」にして、`main` だけを追加してください。
+`Settings` → `Environments` → `New environment` で、次の6つを作ります。**どれも** `Deployment branches and tags` を「Selected branches and tags」にして、`main` だけを追加してください。
 
 | Environment | 追加の設定 | Secrets(`Add environment secret`) |
 | --- | --- | --- |
@@ -61,6 +61,7 @@ STG専用のアカウントを新しく作ります(他の用途と混ぜない�
 | `stg-signoff` | **Required reviewers** に `shin-arita` だけを入れる。**「Allow administrators to bypass configured protection rules」のチェックを外す**。Wait timer は無し | なし |
 | `claude` | なし | `CLAUDE_CODE_OAUTH_TOKEN`(手順5) |
 | `notify` | なし | `CF_READ_TOKEN`(手順3-7と同じ値)、`SLACK_WEBHOOK_URL`(手順6と同じ値) |
+| `codex-request` | なし | `BANTOHAN_DOTS_TOKEN`(chiemaru-bantohan のトークン。権限は公開リポジトリへのコメントだけ。Codex に `@codex review` を頼むときだけ使う) |
 
 ## 5. Claude Code のトークン(Max プラン)
 

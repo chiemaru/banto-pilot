@@ -69,13 +69,15 @@ async function judgePR(github, repo, cfg, s) {
   const cx = await IO.verifyCodex(github, repo, prNumber, head, cfg);
   if (!cx.ok) (cx.pending ? pend : fail).push(...cx.why);
 
-  return { pr, head, mainHead, fail, pend, testRun: t.testRun };
+  return { pr, head, mainHead, fail, pend, testRun: t.testRun, codexMissing: Boolean(cx.missing) };
 }
 
 async function judge({ github, context, core }) {
   const repo = context.repo;
   const cfg = IO.cfgFromEnv();
   const evidence = IO.evidenceFrom(context);
+  // 中継(bantohan-review-relay)が対象外のコメントで何もしなかったときは判定しない
+  if (context.payload.workflow_run && context.payload.workflow_run.conclusion === "skipped") return core.setOutput("merge", "false");
   const lock = await IO.readLock(github, repo);
   if (!lock) return core.setOutput("merge", "false");
   const s = lock.state;
@@ -101,10 +103,13 @@ async function judge({ github, context, core }) {
     await recover({ github, repo, cfg, evidence, lock });
     return core.setOutput("merge", "false");
   }
-  let waitSince = s.gate_wait_since;
+  // 待ち時間はHEADごとに数える(修正でHEADが変わったら数え直す)
+  let waitSince = s.gate_wait_head === j.head ? s.gate_wait_since : null;
   if (!j.fail.length && j.pend.length && !waitSince) {
     const r = await IO.updateLock(github, repo, evidence, (st) =>
-      st.stage === "PR_OPEN" && st.run_id === s.run_id && !st.gate_wait_since ? { next: { ...st, gate_wait_since: new Date().toISOString() }, summary: `bantohan-lock: gate wait ${s.run_id}` } : null,
+      st.stage === "PR_OPEN" && st.run_id === s.run_id && !(st.gate_wait_since && st.gate_wait_head === j.head)
+        ? { next: { ...st, gate_wait_since: new Date().toISOString(), gate_wait_head: j.head }, summary: `bantohan-lock: gate wait ${s.run_id}` }
+        : null,
     );
     waitSince = r.lock?.state?.gate_wait_since ?? new Date().toISOString();
   }
@@ -119,6 +124,15 @@ async function judge({ github, context, core }) {
   }
   if (j.pend.length) {
     await IO.setGate(github, repo, j.head, "pending", j.pend[0]);
+    // Claude(claude[bot])のPRは Codex が自動ではレビューしないので、HEADごとに1回だけ頼む
+    if (j.codexMissing && !cfg.paused && s.codex_requested_for !== j.head) {
+      const r = await IO.updateLock(github, repo, evidence, (st) =>
+        st.stage === "PR_OPEN" && st.run_id === s.run_id && st.pr === s.pr && st.codex_requested_for !== j.head && !st.restore_pending
+          ? { next: { ...st, codex_requested_for: j.head }, summary: `bantohan-lock: codex request ${s.run_id} ${j.head.slice(0, 7)}` }
+          : null,
+      );
+      if (r.done) await IO.dispatch(github, repo, "bantohan-codex-request.yml", { run_id: s.run_id, pr: String(s.pr), head: j.head });
+    }
     core.setOutput("merge", "false");
     return;
   }
@@ -292,4 +306,22 @@ async function recover({ github, repo, cfg, evidence, lock }) {
   }
 }
 
-module.exports = { judge, merge, recover, provenDeployed, judgePR };
+// bantohan-codex-request: 記録と照合してから、Codex にレビューを頼むコメントを書く(書くのは Dots のアカウント)
+async function codexRequestCheck({ github, context, core }) {
+  const repo = context.repo;
+  const cfg = IO.cfgFromEnv();
+  const who = context.payload.sender?.login ?? context.actor;
+  if (who !== cfg.appLogin) throw new Error(`起動した主体が bantohan-control ではない(${who})`);
+  const runId = process.env.RUN_ID;
+  const prNumber = Number(process.env.PR);
+  const head = process.env.HEAD_SHA;
+  if (!R.RE.runId.test(runId ?? "") || !R.RE.sha.test(head ?? "") || !Number.isInteger(prNumber)) throw new Error("入力の書式が違う");
+  const lock = await IO.readLock(github, repo);
+  const s = lock.state;
+  const pr = (await github.rest.pulls.get({ ...repo, pull_number: prNumber })).data;
+  const ok = s.stage === "PR_OPEN" && s.run_id === runId && s.pr === prNumber && s.codex_requested_for === head && pr.state === "open" && pr.head.sha === head && !cfg.paused;
+  core.setOutput("ok", ok ? "true" : "false");
+  if (!ok) core.info("記録と合わないため頼まない");
+}
+
+module.exports = { judge, merge, recover, provenDeployed, judgePR, codexRequestCheck };
