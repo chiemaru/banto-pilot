@@ -41,7 +41,10 @@
     "reason": "却下",
     "at": "2026-12-12T23:31:52.213Z"
   },
-  "restore_run": null,
+  "restore_run": {
+    "id": 49040645847,
+    "attempt": 1
+  },
   "signoff_run": {
     "id": 49039334737,
     "attempt": 1,
@@ -65,12 +68,12 @@
   "reason": "rejected",
   "last_run_id": "AIBAGAN-19-r2",
   "evidence": {
-    "workflow": "bantohan-settle",
-    "run_id": 49040624636,
+    "workflow": "bantohan-deploy",
+    "run_id": 49040645847,
     "attempt": 1,
-    "job": "settle",
+    "job": "start",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-12T23:31:52.213Z",
+  "at": "2026-12-12T23:32:05.480Z",
   "jira_summary": "試験ページの一番下に著作権表示を追加する"
 }
