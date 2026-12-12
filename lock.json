@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "MERGED",
+  "stage": "DEPLOYING",
   "blocked_from": null,
   "run_id": "AIBAGAN-20-r1",
   "jira": "AIBAGAN-20",
@@ -23,7 +23,10 @@
     "approved_by": "shin-arita",
     "approved_at": "2026-12-12T09:45:30.711Z"
   },
-  "deploy_run": null,
+  "deploy_run": {
+    "id": 49039168112,
+    "attempt": 1
+  },
   "deployed": null,
   "restore_pending": null,
   "restore_run": null,
@@ -45,12 +48,12 @@
   "reason": null,
   "last_run_id": "AIBAGAN-19-r2",
   "evidence": {
-    "workflow": "bantohan-gate",
-    "run_id": 49039115829,
+    "workflow": "bantohan-deploy",
+    "run_id": 49039168112,
     "attempt": 1,
-    "job": "merge",
-    "actor": "chatgpt-codex-connector[bot]"
+    "job": "start",
+    "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-12T23:16:31.296Z",
+  "at": "2026-12-12T23:16:45.982Z",
   "jira_summary": "試験ページの一番下に著作権表示を追加する"
 }
