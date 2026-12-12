@@ -19,9 +19,12 @@
 
 ## ワークフロー
 
+設計書の8本に、実機検証(V-12)の結果で `bantohan-claude` を加えた9本です。
+
 | ワークフロー | 役割 |
 | --- | --- |
-| `bantohan-command` | 命令コメント(`/bantohan start・retry・fix・check・release・init`)を検証し、ロックを書き、Claude ジョブで実装・修正する |
+| `bantohan-command` | 命令コメント(`/bantohan start・retry・fix・check・release・init`)を検証し、ロックを書き、実装・修正なら `bantohan-claude` を起動する |
+| `bantohan-claude` | Claude による実装・修正と、その後のPRの記録。起動するのは `bantohan-control` だけ |
 | `test` | PRのHEADを明示して取り出し、成果物 `tested-sha` を記録してから、単体テストを動かす(書き込み権限・秘密なし) |
 | `bantohan-review-relay` | 何もしない。レビューの出来事を `bantohan-gate` に渡す起点 |
 | `bantohan-gate` | 判定(コミットステータス `bantohan-gate`)、途中で止まったときの復旧(15分ごと)、合格時の無人マージ |
@@ -36,6 +39,7 @@
 
 - `/bantohan init` を追加した(準備のときに、Shinが置いた初期版を `accepted` として登録するためだけの命令。ロックがまだ無いときだけ動く)
 - `tested-sha` と `e2e-result` の中身は成果物の**名前**に入れた(成果物を取り出して展開せずに、APIの文字列だけで照合するため)
+- Claude の実行は `bantohan-claude` に分けた(Claude の GitHub 連携が起動した主体の書き込み権限を確かめるため、Triage の Dots のコメントから直接は起動できない。V-12 の実機結果)
 - `bantohan-gate` は `pull_request_target` を使わない(GitHubが2026年12月2日から公開リポジトリで既定で禁止したため。PRへのpushは `test` の完了で再判定する)
 - Codex のスレッド解決はActionsの起動条件に無いため、15分ごとの判定と `/bantohan check` で拾う
 - 見張り役の通知用に Environment `notify` を足した(Slack Webhook とCloudflareの読み取りトークンだけを置く)

@@ -206,7 +206,7 @@ async function recover({ github, repo, cfg, evidence, lock }) {
   if (s.stage === "BLOCKED") return; // 再開は命令だけ
 
   if (s.stage === "STARTED") {
-    const busy = (await IO.listRuns(github, repo, "bantohan-command.yml")).some((r) => r.status !== "completed");
+    const busy = (await IO.listRuns(github, repo, "bantohan-claude.yml")).some((r) => r.status !== "completed");
     if (busy) return;
     const prs = await IO.findRunPRs(github, repo, s.run_id);
     const legit = prs.filter((p) => IO.isLegitPR(p, s.run_id, cfg, repo));

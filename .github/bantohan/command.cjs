@@ -89,6 +89,7 @@ async function control({ github, context, core }) {
         stage: "STARTED",
         run_id: runId,
         jira: c.jira,
+        jira_summary: jira.summary,
         criteria: jira.criteria,
         last_run_id: s.run_id ?? s.last_run_id,
       };
@@ -105,7 +106,7 @@ async function control({ github, context, core }) {
     );
     await IO.issueComment(github, repo, issue, `開始しました。run ID: \`${runId}\``);
     await IO.notify(cfg, `${c.jira} を開始しました(${runId})`);
-    return out(core, claudeOutputs("implement", runId, jira, r.lock.state, null));
+    return out(core, await startClaude(github, repo, "implement", runId, null));
   }
 
   if (c.cmd === "retry") return out(core, await retry({ github, repo, cfg, c, evidence, reply }));
@@ -122,24 +123,18 @@ async function control({ github, context, core }) {
       return { next: { ...st, counts: { ...st.counts, fix: c.round } }, summary: `bantohan-lock: fix ${c.runId} round=${c.round}` };
     });
     if (!r.done) return out(core, none);
-    return out(core, claudeOutputs("fix", c.runId, { key: s.jira, summary: "" }, r.lock.state, s.pr));
+    return out(core, await startClaude(github, repo, "fix", c.runId, s.pr));
   }
 
   if (c.cmd === "release") return out(core, await release({ github, repo, cfg, c, evidence, reply }));
   return out(core, none);
 }
 
-function claudeOutputs(mode, runId, jira, state, pr) {
-  return {
-    action: `claude-${mode}`,
-    run_id: runId,
-    jira_key: state.jira ?? jira.key,
-    jira_summary: jira.summary ?? "",
-    criteria: state.criteria,
-    branch: `bantohan/${runId}`,
-    pr_title_prefix: `[${runId}] ${state.jira ?? jira.key} `,
-    pr: pr ? String(pr) : "",
-  };
+// Claude のジョブは別ワークフロー bantohan-claude を bantohan-control が起動する
+// (Claude の GitHub 連携は起動した主体の書き込み権限を確かめるため。Dots のアカウントは Triage のまま)
+async function startClaude(github, repo, mode, runId, pr) {
+  await IO.dispatch(github, repo, "bantohan-claude.yml", { mode, run_id: runId, pr: pr ? String(pr) : "" });
+  return { action: `claude-${mode}`, run_id: runId };
 }
 
 async function ensureIssue(github, repo, jira, runId) {
@@ -201,7 +196,7 @@ async function retry({ github, repo, cfg, c, evidence, reply }) {
         : null,
     );
     if (!r.done) return none;
-    return claudeOutputs("implement", c.runId, { key: s.jira, summary: "" }, r.lock.state, null);
+    return startClaude(github, repo, "implement", c.runId, null);
   }
   if (c.what === "deploy") {
     if (!["MERGED", "DEPLOYING"].includes(s.blocked_from) || s.counts.deploy_retry >= R.LIMITS.deployRetry) {
@@ -340,8 +335,11 @@ async function release({ github, repo, cfg, c, evidence, reply }) {
 async function beforeClaude({ github, context, core }) {
   const repo = context.repo;
   const cfg = IO.cfgFromEnv();
+  const who = context.payload.sender?.login ?? context.actor;
+  if (who !== cfg.appLogin) throw new Error(`起動した主体が bantohan-control ではない(${who})`);
   const runId = process.env.RUN_ID;
   const mode = process.env.MODE;
+  if (!R.RE.runId.test(runId ?? "") || !["implement", "fix"].includes(mode)) throw new Error("入力の書式が違う");
   const lock = await IO.readLock(github, repo);
   const s = lock.state;
   if (mode === "implement") {
@@ -350,9 +348,15 @@ async function beforeClaude({ github, context, core }) {
     if (!ok.ok || prs.length) throw new Error(`実装を始めない: ${ok.why ?? "このrun IDのPRがすでにある"}`);
   } else {
     const ok = R.checkOrder(s, { runId, stages: ["PR_OPEN"] }, cfg.paused);
-    if (!ok.ok) throw new Error(`修正を始めない: ${ok.why}`);
+    if (!ok.ok || String(s.pr) !== String(process.env.PR)) throw new Error(`修正を始めない: ${ok.why ?? "PRが記録と違う"}`);
   }
-  core.setOutput("ok", "true");
+  // Claude に渡す値は、命令の文面ではなくロックの記録から作る
+  core.setOutput("jira_key", s.jira);
+  core.setOutput("jira_summary", String(s.jira_summary ?? "").replace(/[\r\n`$]/g, " "));
+  core.setOutput("criteria", JSON.stringify(s.criteria ?? []));
+  core.setOutput("branch", `bantohan/${runId}`);
+  core.setOutput("pr_title_prefix", `[${runId}] ${s.jira} `);
+  core.setOutput("pr", s.pr ? String(s.pr) : "");
 }
 
 // Claude のジョブの後: PRを記録する
