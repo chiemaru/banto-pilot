@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "PR_OPEN",
+  "stage": "MERGED",
   "blocked_from": null,
   "run_id": "AIBAGAN-19-r2",
   "jira": "AIBAGAN-19",
@@ -16,8 +16,8 @@
   ],
   "issue": 9,
   "pr": 10,
-  "head_sha": "e3a2d718ac4359e6b403c0a100a5e4cd49a473b2",
-  "merge_sha": null,
+  "head_sha": "01543eb1715b3c7267b53ead8bf2350e34e00642",
+  "merge_sha": "0f113e3a344131a4bf33b680b01d883e670b7039",
   "candidate": null,
   "accepted": {
     "version_id": "e39dc53d-3c56-4130-a960-f65a16678ebb",
@@ -44,12 +44,12 @@
   "last_run_id": "AIBAGAN-19-r1",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 48958512741,
+    "run_id": 48958590823,
     "attempt": 1,
-    "job": "judge",
+    "job": "merge",
     "actor": "chatgpt-codex-connector[bot]"
   },
-  "at": "2026-12-12T09:35:42.522Z",
+  "at": "2026-12-12T09:36:59.124Z",
   "jira_summary": "試験ページに案内文と健康確認の口を追加する",
   "gate_wait_head": "01543eb1715b3c7267b53ead8bf2350e34e00642"
 }
