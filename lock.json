@@ -41,7 +41,12 @@
   },
   "restore_pending": null,
   "restore_run": null,
-  "signoff_run": null,
+  "signoff_run": {
+    "id": 48958785637,
+    "attempt": 1,
+    "active_version": "808080d3-5fb1-4a00-a2ff-50b730f83cbd",
+    "at": "2026-12-12T09:38:44.320Z"
+  },
   "counts": {
     "implement_retry": 0,
     "fix": 0,
@@ -55,13 +60,13 @@
   "reason": null,
   "last_run_id": "AIBAGAN-19-r1",
   "evidence": {
-    "workflow": "bantohan-deploy",
-    "run_id": 48958648756,
+    "workflow": "bantohan-signoff",
+    "run_id": 48958785637,
     "attempt": 1,
-    "job": "confirm",
+    "job": "register",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-12T09:38:30.201Z",
+  "at": "2026-12-12T09:38:44.320Z",
   "jira_summary": "試験ページに案内文と健康確認の口を追加する",
   "gate_wait_head": "01543eb1715b3c7267b53ead8bf2350e34e00642"
 }
