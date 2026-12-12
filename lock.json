@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "STARTED",
+  "stage": "PR_OPEN",
   "blocked_from": null,
   "run_id": "AIBAGAN-19-r2",
   "jira": "AIBAGAN-19",
@@ -15,8 +15,8 @@
     }
   ],
   "issue": 9,
-  "pr": null,
-  "head_sha": null,
+  "pr": 10,
+  "head_sha": "e3a2d718ac4359e6b403c0a100a5e4cd49a473b2",
   "merge_sha": null,
   "candidate": null,
   "accepted": {
@@ -43,14 +43,13 @@
   "reason": null,
   "last_run_id": "AIBAGAN-19-r1",
   "evidence": {
-    "workflow": "bantohan-command",
-    "run_id": 48954263330,
+    "workflow": "bantohan-claude",
+    "run_id": 48954284492,
     "attempt": 1,
-    "job": "control",
-    "actor": "chiemaru-bantohan",
-    "command": "/bantohan start AIBAGAN-19",
-    "comment_id": 7648622381
+    "job": "record",
+    "actor": "bantohan-control[bot]",
+    "claude_result": "success"
   },
-  "at": "2026-12-12T08:49:01.586Z",
+  "at": "2026-12-12T08:50:10.709Z",
   "jira_summary": "試験ページに案内文と健康確認の口を追加する"
 }
