@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "MERGED",
+  "stage": "DEPLOYING",
   "blocked_from": null,
   "run_id": "AIBAGAN-19-r2",
   "jira": "AIBAGAN-19",
@@ -25,7 +25,10 @@
     "merge_sha": null,
     "note": "初期版(準備でShinが置いたもの)"
   },
-  "deploy_run": null,
+  "deploy_run": {
+    "id": 48958648756,
+    "attempt": 1
+  },
   "deployed": null,
   "restore_pending": null,
   "restore_run": null,
@@ -43,13 +46,13 @@
   "reason": null,
   "last_run_id": "AIBAGAN-19-r1",
   "evidence": {
-    "workflow": "bantohan-gate",
-    "run_id": 48958590823,
+    "workflow": "bantohan-deploy",
+    "run_id": 48958648756,
     "attempt": 1,
-    "job": "merge",
-    "actor": "chatgpt-codex-connector[bot]"
+    "job": "start",
+    "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-12T09:36:59.124Z",
+  "at": "2026-12-12T09:37:09.691Z",
   "jira_summary": "試験ページに案内文と健康確認の口を追加する",
   "gate_wait_head": "01543eb1715b3c7267b53ead8bf2350e34e00642"
 }
