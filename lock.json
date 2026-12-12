@@ -29,7 +29,11 @@
     "id": 48958648756,
     "attempt": 1
   },
-  "deployed": null,
+  "deployed": {
+    "version_id": "808080d3-5fb1-4a00-a2ff-50b730f83cbd",
+    "deployment_id": "65cbc830-53d5-422e-8051-465d9ca14f6c",
+    "at": "2026-12-12T09:37:51.674Z"
+  },
   "restore_pending": null,
   "restore_run": null,
   "signoff_run": null,
@@ -49,10 +53,10 @@
     "workflow": "bantohan-deploy",
     "run_id": 48958648756,
     "attempt": 1,
-    "job": "start",
+    "job": "record",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-12T09:37:09.691Z",
+  "at": "2026-12-12T09:37:51.923Z",
   "jira_summary": "試験ページに案内文と健康確認の口を追加する",
   "gate_wait_head": "01543eb1715b3c7267b53ead8bf2350e34e00642"
 }
