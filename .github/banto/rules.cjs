@@ -1,0 +1,291 @@
+// 番頭はんの判定ルール(外部とやりとりしない純粋な関数だけ)。
+// 守るファイル。PRからは変更できず、変更は管理者の手作業(設計書「守るファイルと運転スイッチ」)。
+"use strict";
+
+const STAGES = ["FREE", "STARTED", "PR_OPEN", "MERGED", "DEPLOYING", "DEPLOYED", "BLOCKED"];
+const LIMITS = {
+  implementRetry: 1,
+  fixRounds: 2,
+  deployRetry: 1,
+  signoffRetry: 2,
+  diffFiles: 20,
+  diffLines: 500,
+  gateWaitMinutes: 30,
+};
+const PROTECTED = [/^\.github\//, /^CLAUDE\.md$/, /^wrangler\.toml$/];
+
+const RE = {
+  sha: /^[0-9a-f]{40}$/,
+  runId: /^[A-Z][A-Z0-9]{0,9}-[1-9][0-9]{0,5}-r[1-9][0-9]{0,2}$/,
+  jiraKey: /^[A-Z][A-Z0-9]{0,9}-[1-9][0-9]{0,5}$/,
+  uuid: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+  deploymentId: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+};
+
+function initialState(accepted) {
+  return {
+    v: 1,
+    stage: "FREE",
+    blocked_from: null,
+    run_id: null,
+    jira: null,
+    criteria: [],
+    issue: null,
+    pr: null,
+    head_sha: null,
+    merge_sha: null,
+    candidate: null,
+    accepted: accepted ?? null,
+    deploy_run: null,
+    deployed: null,
+    restore_pending: null,
+    restore_run: null,
+    signoff_run: null,
+    counts: { implement_retry: 0, fix: 0, deploy_retry: 0, signoff_retry: 0, start_seq: {} },
+    gate_wait_since: null,
+    reason: null,
+    last_run_id: null,
+    evidence: null,
+    at: null,
+  };
+}
+
+// 番頭run ID: <Jiraキー>-r<そのキーで何回目か>
+function nextRunId(state, jiraKey) {
+  const seq = (state.counts.start_seq?.[jiraKey] ?? 0) + 1;
+  return { runId: `${jiraKey}-r${seq}`, seq };
+}
+
+// 命令コメントの解析。合わなければ null(何もしない)。本文はシェルに渡さない。
+// where: "issue" | "pr"
+function parseCommand(body, author, where, cfg) {
+  if (typeof body !== "string") return null;
+  const line = body.trim();
+  if (line.includes("\n")) return null; // 1行だけを命令として扱う
+  const dots = author === cfg.dotsLogin;
+  const shin = author === cfg.ownerLogin;
+  let m;
+  if ((m = line.match(/^\/banto start ([A-Z][A-Z0-9]{0,9}-[1-9][0-9]{0,5})$/))) {
+    if (!dots || where !== "issue") return null;
+    return { cmd: "start", jira: m[1] };
+  }
+  if ((m = line.match(/^\/banto retry (\S+) (implement|deploy|signoff)$/))) {
+    if (!dots || where !== "issue" || !RE.runId.test(m[1])) return null;
+    return { cmd: "retry", runId: m[1], what: m[2] };
+  }
+  if ((m = line.match(/^\/banto fix (\S+) round=([12])$/))) {
+    if (!dots || where !== "pr" || !RE.runId.test(m[1])) return null;
+    return { cmd: "fix", runId: m[1], round: Number(m[2]) };
+  }
+  if (line === "/banto check") {
+    if ((!dots && !shin) || where !== "issue") return null;
+    return { cmd: "check" };
+  }
+  if ((m = line.match(/^\/banto release (\S+)(?: (abandon|confirm-unknown))?$/))) {
+    if (!shin || where !== "issue" || !RE.runId.test(m[1])) return null;
+    return { cmd: "release", runId: m[1], mode: m[2] ?? "abandon" };
+  }
+  if (line === "/banto init") {
+    // 準備のときだけ。ロック用ブランチがまだ無いときに、Shinが置いた初期版を accepted として登録する
+    if (!shin || where !== "issue") return null;
+    return { cmd: "init" };
+  }
+  return null;
+}
+
+// 共通の判定順序(設計書 R9-04)。
+// op: { kind, runId, runRef?: {field, id, attempt}, restore?: bool, allowedWhilePaused?: bool,
+//       stages?: [..], allowWithRestorePending?: bool }
+// 返り値: { ok: true } または { ok: false, step, why }
+function checkOrder(state, op, paused) {
+  // 1. 持ち主と実行ID
+  if (op.runId !== undefined && state.run_id !== op.runId) {
+    return { ok: false, step: 1, why: `run ID が違う(記録 ${state.run_id}、入力 ${op.runId})` };
+  }
+  if (op.runRef) {
+    const rec = state[op.runRef.field];
+    if (!rec || rec.id !== op.runRef.id || rec.attempt !== op.runRef.attempt) {
+      return { ok: false, step: 1, why: `${op.runRef.field} がこの実行ではない` };
+    }
+  }
+  // 2. 戻す予定
+  if (state.restore_pending && !op.restore && !op.allowWithRestorePending) {
+    return { ok: false, step: 2, why: "restore_pending がある" };
+  }
+  // 3. 戻す実行
+  if (op.restore && op.restoreRunMustBe) {
+    const r = state.restore_run;
+    if (!r || r.id !== op.restoreRunMustBe.id || r.attempt !== op.restoreRunMustBe.attempt) {
+      return { ok: false, step: 3, why: "restore_run がこの実行ではない" };
+    }
+  }
+  // 4. 運転スイッチ
+  if (paused && !op.allowedWhilePaused) {
+    return { ok: false, step: 4, why: "BANTO_PAUSED が true" };
+  }
+  // 5. 段階
+  if (op.stages && !op.stages.includes(state.stage)) {
+    return { ok: false, step: 5, why: `段階が ${state.stage}(必要: ${op.stages.join("/")})` };
+  }
+  return { ok: true };
+}
+
+function isProtectedPath(path) {
+  return PROTECTED.some((re) => re.test(path));
+}
+
+// PRの変更ファイル一覧(GitHub API の pulls.listFiles の形)から、守るファイル・テスト弱体化・差分上限を判定
+function checkDiff(files, criteria, acceptanceFilesAtHead) {
+  const problems = [];
+  const prot = files.filter((f) => isProtectedPath(f.filename) || (f.previous_filename && isProtectedPath(f.previous_filename)));
+  if (prot.length) problems.push(`守るファイルの変更: ${prot.map((f) => f.filename).join(", ")}`);
+
+  const lines = files.reduce((n, f) => n + (f.additions ?? 0) + (f.deletions ?? 0), 0);
+  if (files.length > LIMITS.diffFiles) problems.push(`変更ファイル数 ${files.length} が上限 ${LIMITS.diffFiles} を超えた`);
+  if (lines > LIMITS.diffLines) problems.push(`変更行数 ${lines} が上限 ${LIMITS.diffLines} を超えた`);
+
+  for (const f of files) {
+    const isTest = /^test\//.test(f.filename) || /\.test\.[cm]?js$/.test(f.filename);
+    if (!isTest) continue;
+    if (f.status === "removed") problems.push(`テストファイルの削除: ${f.filename}`);
+    if (f.status === "renamed" && !/^test\//.test(f.filename)) problems.push(`テストを test/ の外へ移動: ${f.filename}`);
+    const added = (f.patch ?? "").split("\n").filter((l) => l.startsWith("+") && !l.startsWith("+++"));
+    if (added.some((l) => /\.(skip|only|todo)\s*\(|\{\s*(skip|only|todo)\s*:\s*true/.test(l))) {
+      problems.push(`テストの無効化(skip/only/todo)の追加: ${f.filename}`);
+    }
+    if (f.patch === undefined && f.changes > 0) problems.push(`差分が大きすぎて確認できない: ${f.filename}`);
+  }
+
+  // 受け入れ条件ごとのテスト(AC-N)が、HEADの test/acceptance/ にあるか
+  for (const c of criteria) {
+    const tag = `AC-${c.n}`;
+    const found = acceptanceFilesAtHead.some((a) => a.path.includes(tag) || a.content.includes(tag));
+    if (!found) problems.push(`受け入れ条件 ${c.n} のテスト(${tag})が無い`);
+  }
+  return problems;
+}
+
+// 受け入れテストの件数(test( の数)が減っていないか。base/head はファイル内容の配列
+function countAcceptanceTests(contents) {
+  return contents.reduce((n, c) => n + (c.match(/\btest\s*\(/g) ?? []).length, 0);
+}
+
+// 成果物名: tested-sha.<PR番号>.<イベントのHEAD>.<取り出したSHA>.<試行回数>
+function parseTestedShaName(name) {
+  const m = /^tested-sha\.([1-9][0-9]{0,6})\.([0-9a-f]{40})\.([0-9a-f]{40})\.([1-9][0-9]{0,2})$/.exec(name ?? "");
+  if (!m) return null;
+  return { pr: Number(m[1]), eventHead: m[2], checkedOut: m[3], attempt: Number(m[4]) };
+}
+
+// 成果物名: e2e-result.<試行回数>.<STGのURLのSHA-256先頭16桁>.<バージョンID>.<マージSHA>
+function parseE2eName(name) {
+  const m = /^e2e-result\.([1-9][0-9]{0,2})\.([0-9a-f]{16})\.([0-9a-f-]{36})\.([0-9a-f]{40})$/.exec(name ?? "");
+  if (!m || !RE.uuid.test(m[3])) return null;
+  return { attempt: Number(m[1]), urlHash: m[2], versionId: m[3], mergeSha: m[4] };
+}
+
+// Cloudflare のデプロイ1件が「バージョン v を100%配信」か
+function deploysOnly(deployment, versionId) {
+  const vs = deployment?.versions ?? [];
+  return vs.length === 1 && vs[0].version_id === versionId && vs[0].percentage === 100;
+}
+
+// 版の注記(wrangler deploy --tag <run ID> --message "banto run=<run ID> sha=<SHA>")
+function annotationFor(runId, mergeSha) {
+  return { tag: runId, message: `banto run=${runId} sha=${mergeSha}` };
+}
+function parseAnnotation(version) {
+  const a = version?.annotations ?? version?.metadata?.annotations ?? {};
+  const m = /^banto run=(\S+) sha=([0-9a-f]{40})$/.exec(a["workers/message"] ?? "");
+  if (!m) return null;
+  if (a["workers/tag"] !== undefined && a["workers/tag"] !== m[1]) return null;
+  return { runId: m[1], mergeSha: m[2] };
+}
+
+// 成否不明の原則: 前の実行のジョブと手順から分類する(設計書 R9-02)
+// job: GitHub API の jobs.listJobsForWorkflowRunAttempt の1件(STGジョブ)。無ければ null
+// 返り値: "not-started" | "checked-only" | "finished" | "unknown" | "running"
+function classifyWrite(job, writeStepName, resultStepName) {
+  if (!job) return "not-started";
+  if (job.status !== "completed") return job.status === "queued" ? "not-started" : "running";
+  const steps = job.steps ?? [];
+  const write = steps.find((s) => s.name === writeStepName);
+  if (!write || write.status !== "completed" || write.conclusion === "skipped") {
+    return write && write.status === "in_progress" ? "unknown" : "checked-only";
+  }
+  const result = steps.find((s) => s.name === resultStepName);
+  if (result && result.status === "completed" && result.conclusion === "success") return "finished";
+  return "unknown";
+}
+
+// 有効な承認依頼の判定(設計書 R8-05)
+function validSignoff(state, run, cfg) {
+  const why = [];
+  if (!run) return ["実行が無い"];
+  if (!String(run.path ?? "").endsWith(".github/workflows/banto-signoff.yml")) why.push("banto-signoff の実行ではない");
+  if (run.event !== "workflow_dispatch") why.push("workflow_dispatch ではない");
+  if ((run.triggering_actor?.login ?? run.actor?.login) !== cfg.appLogin) why.push("起動したのが banto-control ではない");
+  if (!state.signoff_run || state.signoff_run.id !== run.id) why.push("signoff_run と一致しない");
+  if (state.stage !== "DEPLOYED") why.push(`段階が ${state.stage}`);
+  if (state.restore_pending) why.push("restore_pending がある");
+  if (!state.candidate) why.push("candidate が無い");
+  return why;
+}
+
+// 承認履歴(GET /actions/runs/{id}/approvals)から stg-signoff の審査を1つに決める
+function judgeApprovals(approvals, run, cfg) {
+  const forEnv = (approvals ?? []).filter((a) => (a.environments ?? []).some((e) => e.name === "stg-signoff"));
+  const other = (approvals ?? []).filter((a) => !forEnv.includes(a));
+  if (other.length) return { kind: "undecidable", why: "stg-signoff 以外の審査がある" };
+  if (forEnv.length > 1) return { kind: "undecidable", why: "審査が2件以上" };
+  if (forEnv.length === 1) {
+    const a = forEnv[0];
+    if (a.user?.login !== cfg.ownerLogin) return { kind: "undecidable", why: "審査した人がShinではない" };
+    if (a.state === "rejected") {
+      return run.conclusion === "failure" ? { kind: "rejected" } : { kind: "undecidable", why: "却下なのに実行が失敗していない" };
+    }
+    if (a.state === "approved") return { kind: "approved" };
+    return { kind: "undecidable", why: `審査の状態 ${a.state}` };
+  }
+  if (["cancelled", "timed_out", "failure", "skipped", "stale", "startup_failure"].includes(run.conclusion)) {
+    return { kind: "cancelled-or-timeout" };
+  }
+  return { kind: "undecidable", why: `審査0件で結論 ${run.conclusion}` };
+}
+
+// Jira の説明文から受け入れ条件を取り出す。「受け入れ条件」の見出しの後の番号付き行
+function parseCriteria(text) {
+  const lines = String(text ?? "").split(/\r?\n/);
+  const start = lines.findIndex((l) => /受け入れ条件|Acceptance Criteria/i.test(l));
+  if (start < 0) return [];
+  const out = [];
+  for (const l of lines.slice(start + 1)) {
+    const m = /^\s*(?:AC-)?([1-9][0-9]?)[.)．、:]\s*(.+)$/.exec(l);
+    if (m) out.push({ n: Number(m[1]), text: m[2].trim().slice(0, 300) });
+    else if (out.length && /^\s*$/.test(l)) continue;
+    else if (out.length && /^\s*#|^\S.*[:：]\s*$/.test(l)) break;
+  }
+  return out.slice(0, 20);
+}
+
+module.exports = {
+  STAGES,
+  LIMITS,
+  RE,
+  initialState,
+  nextRunId,
+  parseCommand,
+  checkOrder,
+  isProtectedPath,
+  checkDiff,
+  countAcceptanceTests,
+  parseTestedShaName,
+  parseE2eName,
+  deploysOnly,
+  annotationFor,
+  parseAnnotation,
+  classifyWrite,
+  validSignoff,
+  judgeApprovals,
+  parseCriteria,
+};

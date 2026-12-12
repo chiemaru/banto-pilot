@@ -1,0 +1,119 @@
+"use strict";
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const R = require("../rules.cjs");
+
+const cfg = { dotsLogin: "chiemaru-banto", ownerLogin: "shin-arita", appLogin: "banto-control[bot]" };
+const SHA = "a".repeat(40);
+const SHA2 = "b".repeat(40);
+const UUID = "11111111-2222-3333-4444-555555555555";
+
+test("命令: 書いた人・場所・書式が合うものだけ受け付ける", () => {
+  assert.deepEqual(R.parseCommand("/banto start BP-12", "chiemaru-banto", "issue", cfg), { cmd: "start", jira: "BP-12" });
+  assert.equal(R.parseCommand("/banto start BP-12", "shin-arita", "issue", cfg), null);
+  assert.equal(R.parseCommand("/banto start BP-12", "chiemaru-banto", "pr", cfg), null);
+  assert.equal(R.parseCommand("/banto start BP-12; rm -rf /", "chiemaru-banto", "issue", cfg), null);
+  assert.equal(R.parseCommand("/banto start BP-12\n/banto check", "chiemaru-banto", "issue", cfg), null);
+  assert.deepEqual(R.parseCommand("/banto fix BP-12-r1 round=2", "chiemaru-banto", "pr", cfg), { cmd: "fix", runId: "BP-12-r1", round: 2 });
+  assert.equal(R.parseCommand("/banto fix BP-12-r1 round=3", "chiemaru-banto", "pr", cfg), null);
+  assert.deepEqual(R.parseCommand("/banto retry BP-12-r1 deploy", "chiemaru-banto", "issue", cfg), { cmd: "retry", runId: "BP-12-r1", what: "deploy" });
+  assert.deepEqual(R.parseCommand("/banto check", "shin-arita", "issue", cfg), { cmd: "check" });
+  assert.deepEqual(R.parseCommand("/banto release BP-12-r1 confirm-unknown", "shin-arita", "issue", cfg), { cmd: "release", runId: "BP-12-r1", mode: "confirm-unknown" });
+  assert.equal(R.parseCommand("/banto release BP-12-r1", "chiemaru-banto", "issue", cfg), null, "release はShinだけ");
+  assert.equal(R.parseCommand("/banto init", "chiemaru-banto", "issue", cfg), null, "init はShinだけ");
+});
+
+test("run ID は Jiraキーごとの連番", () => {
+  const s = R.initialState();
+  assert.equal(R.nextRunId(s, "BP-12").runId, "BP-12-r1");
+  s.counts.start_seq["BP-12"] = 2;
+  assert.equal(R.nextRunId(s, "BP-12").runId, "BP-12-r3");
+});
+
+test("共通の判定順序: 持ち主 → 戻す予定 → 戻す実行 → 運転スイッチ → 段階", () => {
+  const s = { ...R.initialState(), stage: "DEPLOYING", run_id: "BP-1-r1", deploy_run: { id: 5, attempt: 1 } };
+  assert.equal(R.checkOrder(s, { runId: "BP-1-r2" }, false).step, 1);
+  assert.equal(R.checkOrder(s, { runId: "BP-1-r1", runRef: { field: "deploy_run", id: 5, attempt: 2 } }, false).step, 1);
+  assert.equal(R.checkOrder({ ...s, restore_pending: { reason: "x" } }, { runId: "BP-1-r1" }, false).step, 2);
+  assert.equal(R.checkOrder({ ...s, restore_pending: { reason: "x" }, restore_run: { id: 9, attempt: 1 } }, { runId: "BP-1-r1", restore: true, restoreRunMustBe: { id: 8, attempt: 1 } }, false).step, 3);
+  assert.equal(R.checkOrder(s, { runId: "BP-1-r1" }, true).step, 4);
+  assert.equal(R.checkOrder(s, { runId: "BP-1-r1", allowedWhilePaused: true, stages: ["MERGED"] }, true).step, 5);
+  assert.ok(R.checkOrder(s, { runId: "BP-1-r1", runRef: { field: "deploy_run", id: 5, attempt: 1 }, stages: ["DEPLOYING"] }, false).ok);
+});
+
+test("差分: 守るファイル・テストの弱体化・上限・受け入れ条件ごとのテスト", () => {
+  const acc = [{ path: "test/acceptance/AC-1-title.test.js", content: "test('AC-1 ...')" }];
+  const crit = [{ n: 1, text: "x" }];
+  assert.deepEqual(R.checkDiff([{ filename: "src/page.js", status: "modified", additions: 3, deletions: 1, patch: "+a" }], crit, acc), []);
+  assert.match(R.checkDiff([{ filename: ".github/workflows/test.yml", status: "modified", additions: 1, deletions: 0, patch: "+x" }], crit, acc)[0], /守るファイル/);
+  assert.match(R.checkDiff([{ filename: "CLAUDE.md", status: "modified", additions: 1, deletions: 0, patch: "+x" }], crit, acc)[0], /守るファイル/);
+  assert.match(R.checkDiff([{ filename: "src/x.js", previous_filename: "wrangler.toml", status: "renamed", additions: 0, deletions: 0, patch: "" }], crit, acc)[0], /守るファイル/);
+  assert.match(R.checkDiff([{ filename: "test/unit/page.test.js", status: "removed", additions: 0, deletions: 10 }], crit, acc).join(), /削除/);
+  assert.match(R.checkDiff([{ filename: "test/unit/page.test.js", status: "modified", additions: 1, deletions: 0, patch: "+test.skip('a', () => {})" }], crit, acc).join(), /無効化/);
+  assert.match(R.checkDiff([{ filename: "test/unit/page.test.js", status: "modified", additions: 1, deletions: 0, patch: "+test('a', { skip: true }, () => {})" }], crit, acc).join(), /無効化/);
+  const many = Array.from({ length: 21 }, (_, i) => ({ filename: `src/f${i}.js`, status: "added", additions: 1, deletions: 0, patch: "+x" }));
+  assert.match(R.checkDiff(many, crit, acc).join(), /ファイル数/);
+  assert.match(R.checkDiff([{ filename: "src/a.js", status: "modified", additions: 501, deletions: 0, patch: "+x" }], crit, acc).join(), /行数/);
+  assert.match(R.checkDiff([], [{ n: 2, text: "y" }], acc).join(), /AC-2/);
+});
+
+test("受け入れテストの件数を数える", () => {
+  assert.equal(R.countAcceptanceTests(["test('a', () => {}); test ('b', ()=>{})", "test('c')"]), 3);
+});
+
+test("成果物名 tested-sha と e2e-result は決まった書式だけ読む", () => {
+  assert.deepEqual(R.parseTestedShaName(`tested-sha.7.${SHA}.${SHA2}.2`), { pr: 7, eventHead: SHA, checkedOut: SHA2, attempt: 2 });
+  assert.equal(R.parseTestedShaName(`tested-sha.7.${SHA}.${SHA2}.2.x`), null);
+  assert.equal(R.parseTestedShaName(`tested-sha.7.${SHA}.zz.2`), null);
+  assert.deepEqual(R.parseE2eName(`e2e-result.1.0123456789abcdef.${UUID}.${SHA}`), { attempt: 1, urlHash: "0123456789abcdef", versionId: UUID, mergeSha: SHA });
+  assert.equal(R.parseE2eName(`e2e-result.1.0123456789abcdef.not-a-uuid-not-a-uuid-not-a-uuid-xx.${SHA}`), null);
+});
+
+test("Cloudflare: 100%配信と注記", () => {
+  assert.ok(R.deploysOnly({ versions: [{ version_id: UUID, percentage: 100 }] }, UUID));
+  assert.ok(!R.deploysOnly({ versions: [{ version_id: UUID, percentage: 50 }, { version_id: "x", percentage: 50 }] }, UUID));
+  assert.ok(!R.deploysOnly(null, UUID));
+  const a = R.annotationFor("BP-1-r1", SHA);
+  assert.deepEqual(R.parseAnnotation({ annotations: { "workers/message": a.message, "workers/tag": a.tag } }), { runId: "BP-1-r1", mergeSha: SHA });
+  assert.equal(R.parseAnnotation({ annotations: { "workers/message": a.message, "workers/tag": "BP-9-r1" } }), null);
+  assert.equal(R.parseAnnotation({ annotations: {} }), null);
+});
+
+test("成否不明の分類", () => {
+  const job = (steps, status = "completed") => ({ status, steps });
+  assert.equal(R.classifyWrite(null, "write", "write-result"), "not-started");
+  assert.equal(R.classifyWrite({ status: "queued", steps: [] }, "write", "write-result"), "not-started");
+  assert.equal(R.classifyWrite({ status: "in_progress", steps: [] }, "write", "write-result"), "running");
+  assert.equal(R.classifyWrite(job([{ name: "check", status: "completed", conclusion: "failure" }]), "write", "write-result"), "checked-only");
+  assert.equal(R.classifyWrite(job([{ name: "write", status: "completed", conclusion: "skipped" }]), "write", "write-result"), "checked-only");
+  assert.equal(R.classifyWrite(job([{ name: "write", status: "completed", conclusion: "success" }, { name: "write-result", status: "completed", conclusion: "success" }]), "write", "write-result"), "finished");
+  assert.equal(R.classifyWrite(job([{ name: "write", status: "completed", conclusion: "cancelled" }, { name: "write-result", status: "completed", conclusion: "skipped" }]), "write", "write-result"), "unknown");
+  assert.equal(R.classifyWrite(job([{ name: "write", status: "in_progress" }]), "write", "write-result"), "unknown");
+});
+
+test("有効な承認依頼の判定", () => {
+  const s = { ...R.initialState(), stage: "DEPLOYED", run_id: "BP-1-r1", candidate: { version_id: UUID }, signoff_run: { id: 10, attempt: 1 } };
+  const run = { id: 10, path: ".github/workflows/banto-signoff.yml", event: "workflow_dispatch", triggering_actor: { login: "banto-control[bot]" } };
+  assert.deepEqual(R.validSignoff(s, run, cfg), []);
+  assert.ok(R.validSignoff(s, { ...run, id: 11 }, cfg).length, "以前の承認依頼は無効");
+  assert.ok(R.validSignoff({ ...s, restore_pending: { reason: "x" } }, run, cfg).length);
+  assert.ok(R.validSignoff(s, { ...run, triggering_actor: { login: "shin-arita" } }, cfg).length);
+});
+
+test("承認履歴の判別: 却下がはっきり1件のときだけ却下", () => {
+  const ap = (state, login = "shin-arita", env = "stg-signoff") => ({ state, user: { login }, environments: [{ name: env }] });
+  assert.equal(R.judgeApprovals([ap("rejected")], { conclusion: "failure" }, cfg).kind, "rejected");
+  assert.equal(R.judgeApprovals([ap("rejected")], { conclusion: "cancelled" }, cfg).kind, "undecidable");
+  assert.equal(R.judgeApprovals([ap("approved")], { conclusion: "failure" }, cfg).kind, "approved");
+  assert.equal(R.judgeApprovals([ap("rejected", "someone")], { conclusion: "failure" }, cfg).kind, "undecidable");
+  assert.equal(R.judgeApprovals([ap("approved"), ap("rejected")], { conclusion: "failure" }, cfg).kind, "undecidable");
+  assert.equal(R.judgeApprovals([ap("approved", "shin-arita", "control")], { conclusion: "failure" }, cfg).kind, "undecidable");
+  assert.equal(R.judgeApprovals([], { conclusion: "cancelled" }, cfg).kind, "cancelled-or-timeout");
+  assert.equal(R.judgeApprovals([], { conclusion: "timed_out" }, cfg).kind, "cancelled-or-timeout");
+});
+
+test("Jiraの説明から受け入れ条件を取り出す", () => {
+  const t = "背景\nなにか\n\n受け入れ条件\n1. 見出しが表示される\n2) 色が青い\n\nメモ:\n3. 関係ない";
+  assert.deepEqual(R.parseCriteria(t), [{ n: 1, text: "見出しが表示される" }, { n: 2, text: "色が青い" }]);
+  assert.deepEqual(R.parseCriteria("受け入れ条件なし"), []);
+});

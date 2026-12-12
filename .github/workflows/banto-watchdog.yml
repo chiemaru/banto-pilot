@@ -1,0 +1,46 @@
+# 守るファイル。見張り役。読むだけで、書き込みも起動もしない(通知は Slack Webhook)。
+name: banto-watchdog
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      reason:
+        required: false
+        default: manual
+permissions: {}
+concurrency:
+  group: banto-watchdog
+  cancel-in-progress: false
+env:
+  BANTO_PAUSED: ${{ vars.BANTO_PAUSED }}
+  BANTO_APP_ID: ${{ vars.BANTO_APP_ID }}
+  BANTO_DOTS_LOGIN: ${{ vars.BANTO_DOTS_LOGIN }}
+  BANTO_OWNER_LOGIN: ${{ vars.BANTO_OWNER_LOGIN }}
+  BANTO_STG_URL: ${{ vars.BANTO_STG_URL }}
+  CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
+  CF_SCRIPT_NAME: ${{ vars.CF_SCRIPT_NAME }}
+jobs:
+  watch:
+    name: watch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: notify
+    permissions:
+      contents: read
+      issues: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: .github/banto
+          persist-credentials: false
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          CF_READ_TOKEN: ${{ secrets.CF_READ_TOKEN }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        with:
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/banto/watchdog.cjs`);
+            await m.watch({ github, context, core });

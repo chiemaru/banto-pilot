@@ -1,0 +1,14 @@
+{
+  "name": "banto-pilot",
+  "version": "0.0.0",
+  "private": true,
+  "description": "番頭はん Phase 1 の試験用アプリ(1ページの静的サイト)",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test \"test/unit/**/*.test.js\"",
+    "test:acceptance": "node --test \"test/acceptance/**/*.test.js\"",
+    "test:control": "node --test \".github/banto/test/**/*.test.cjs\"",
+    "build": "node scripts/build.js"
+  }
+}
