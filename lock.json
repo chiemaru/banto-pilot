@@ -1,10 +1,19 @@
 {
   "v": 1,
-  "stage": "FREE",
+  "stage": "STARTED",
   "blocked_from": null,
-  "run_id": null,
-  "jira": null,
-  "criteria": [],
+  "run_id": "AIBAGAN-19-r1",
+  "jira": "AIBAGAN-19",
+  "criteria": [
+    {
+      "n": 1,
+      "text": "トップページの見出しの下に「番頭はんの試験チケットで追加した案内です。」という段落が表示される"
+    },
+    {
+      "n": 2,
+      "text": "/health にアクセスすると、状態コード200で本文「ok」が返る"
+    }
+  ],
   "issue": null,
   "pr": null,
   "head_sha": null,
@@ -26,19 +35,21 @@
     "fix": 0,
     "deploy_retry": 0,
     "signoff_retry": 0,
-    "start_seq": {}
+    "start_seq": {
+      "AIBAGAN-19": 1
+    }
   },
   "gate_wait_since": null,
   "reason": null,
   "last_run_id": null,
   "evidence": {
     "workflow": "bantohan-command",
-    "run_id": 48926644077,
+    "run_id": 48930886889,
     "attempt": 1,
     "job": "control",
-    "actor": "shin-arita",
-    "command": "/bantohan init",
-    "comment_id": 7643659174
+    "actor": "chiemaru-bantohan",
+    "command": "/bantohan start AIBAGAN-19",
+    "comment_id": 7644402084
   },
-  "at": "2026-12-12T03:42:51.888Z"
+  "at": "2026-12-12T04:28:23.778Z"
 }
