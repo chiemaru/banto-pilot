@@ -10,7 +10,7 @@
       "text": "ページの一番下に「© 2026 chiemaru」と表示される"
     }
   ],
-  "issue": null,
+  "issue": 13,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -53,6 +53,6 @@
     "command": "/bantohan start AIBAGAN-20",
     "comment_id": 7661769646
   },
-  "at": "2026-12-12T23:12:32.530Z",
+  "at": "2026-12-12T23:12:35.871Z",
   "jira_summary": "試験ページの一番下に著作権表示を追加する"
 }
