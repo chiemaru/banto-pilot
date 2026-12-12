@@ -1,4 +1,4 @@
-// banto-watchdog: 読むだけ。書き込みも起動もしない(復旧は banto-gate が行う)。守るファイル。
+// bantohan-watchdog: 読むだけ。書き込みも起動もしない(復旧は bantohan-gate が行う)。守るファイル。
 "use strict";
 
 const R = require("./rules.cjs");
@@ -12,7 +12,7 @@ async function watch({ github, context, core }) {
   const alerts = [];
   const lock = await IO.readLock(github, repo);
   if (!lock) {
-    alerts.push("ロック用ブランチが無い(準備の /banto init が未実施)");
+    alerts.push("ロック用ブランチが無い(準備の /bantohan init が未実施)");
   } else {
     const s = lock.state;
     const age = Date.now() - Date.parse(s.at);
@@ -22,7 +22,7 @@ async function watch({ github, context, core }) {
     if (s.stage === "BLOCKED") alerts.push(`${s.run_id} が止まっています: ${s.reason}`);
     if (s.restore_pending && age > 30 * 60 * 1000) alerts.push(`STGを戻す予定が30分以上残っている(${s.restore_pending.reason})`);
     if (s.stage === "PR_OPEN" && s.gate_wait_since && Date.now() - Date.parse(s.gate_wait_since) > 30 * 60 * 1000) {
-      alerts.push("banto-gate の待ちが30分を超えた");
+      alerts.push("bantohan-gate の待ちが30分を超えた");
     }
     if (s.stage === "DEPLOYED" && s.signoff_run && Date.now() - Date.parse(s.signoff_run.at) > 24 * HOUR) {
       alerts.push(`STG確認待ちが24時間を超えています(${s.jira}、${cfg.stgUrl})`);
@@ -37,20 +37,20 @@ async function watch({ github, context, core }) {
     }
   }
   try {
-    const why = await IO.verifyRules(github, repo, cfg, process.env.BANTO_APP_ID);
+    const why = await IO.verifyRules(github, repo, cfg, process.env.BANTOHAN_APP_ID);
     if (why.length) alerts.push(`mainのルールが設計と違う: ${why.join(" / ")}`);
   } catch (e) {
     alerts.push(`ルールを読めない: ${e.message}`);
   }
-  if (cfg.paused) alerts.push("BANTO_PAUSED が true(番頭はんは停止中)");
-  // Dots の最後の /banto check
-  const issues = await github.rest.issues.listForRepo({ ...repo, labels: "banto-control", state: "open", per_page: 5 });
+  if (cfg.paused) alerts.push("BANTOHAN_PAUSED が true(番頭はんは停止中)");
+  // Dots の最後の /bantohan check
+  const issues = await github.rest.issues.listForRepo({ ...repo, labels: "bantohan-control", state: "open", per_page: 5 });
   const ctl = issues.data.find((i) => !i.pull_request);
   if (ctl) {
     const comments = await github.paginate(github.rest.issues.listComments, { ...repo, issue_number: ctl.number, since: new Date(Date.now() - 2 * HOUR).toISOString(), per_page: 100 });
-    if (!comments.some((c) => c.user?.login === cfg.dotsLogin && c.body.trim() === "/banto check")) alerts.push("Dotsの /banto check が2時間以上ありません");
+    if (!comments.some((c) => c.user?.login === cfg.dotsLogin && c.body.trim() === "/bantohan check")) alerts.push("Dotsの /bantohan check が2時間以上ありません");
   } else {
-    alerts.push("制御用Issue(ラベル banto-control)が無い");
+    alerts.push("制御用Issue(ラベル bantohan-control)が無い");
   }
   const hourJst = (new Date().getUTCHours() + 9) % 24;
   if (alerts.length) await IO.notify(cfg, `見張り役の報告:\n- ${alerts.join("\n- ")}`);

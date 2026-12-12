@@ -1,4 +1,4 @@
-// banto-gate の判定・復旧・マージ。守るファイル。
+// bantohan-gate の判定・復旧・マージ。守るファイル。
 "use strict";
 
 const R = require("./rules.cjs");
@@ -104,7 +104,7 @@ async function judge({ github, context, core }) {
   let waitSince = s.gate_wait_since;
   if (!j.fail.length && j.pend.length && !waitSince) {
     const r = await IO.updateLock(github, repo, evidence, (st) =>
-      st.stage === "PR_OPEN" && st.run_id === s.run_id && !st.gate_wait_since ? { next: { ...st, gate_wait_since: new Date().toISOString() }, summary: `banto-lock: gate wait ${s.run_id}` } : null,
+      st.stage === "PR_OPEN" && st.run_id === s.run_id && !st.gate_wait_since ? { next: { ...st, gate_wait_since: new Date().toISOString() }, summary: `bantohan-lock: gate wait ${s.run_id}` } : null,
     );
     waitSince = r.lock?.state?.gate_wait_since ?? new Date().toISOString();
   }
@@ -138,8 +138,8 @@ async function merge({ github, context, core }) {
   const judgedHead = process.env.HEAD_SHA;
   const judgedMain = process.env.MAIN_SHA;
   if (![judgedHead, judgedMain].every((x) => R.RE.sha.test(x ?? ""))) throw new Error("SHAの書式が違う");
-  if (cfg.paused) return core.info("BANTO_PAUSED が true。マージしない");
-  const ruleProblems = await IO.verifyRules(github, repo, cfg, process.env.BANTO_APP_ID);
+  if (cfg.paused) return core.info("BANTOHAN_PAUSED が true。マージしない");
+  const ruleProblems = await IO.verifyRules(github, repo, cfg, process.env.BANTOHAN_APP_ID);
   if (ruleProblems.length) {
     await IO.notify(cfg, `ルールセットが設計どおりではないためマージしません: ${ruleProblems.join(" / ")}`, { urgent: true });
     return;
@@ -156,10 +156,10 @@ async function merge({ github, context, core }) {
   const m = await github.rest.pulls.merge({ ...repo, pull_number: s.pr, sha: judgedHead, merge_method: "squash" });
   const mergeSha = m.data.sha;
   const r = await IO.updateLock(github, repo, evidence, (st) =>
-    st.stage === "PR_OPEN" && st.run_id === runId ? { next: { ...st, stage: "MERGED", merge_sha: mergeSha, head_sha: judgedHead }, summary: `banto-lock: merged ${runId}` } : null,
+    st.stage === "PR_OPEN" && st.run_id === runId ? { next: { ...st, stage: "MERGED", merge_sha: mergeSha, head_sha: judgedHead }, summary: `bantohan-lock: merged ${runId}` } : null,
   );
   if (r.done) {
-    await IO.dispatch(github, repo, "banto-deploy.yml", { mode: "deploy", run_id: runId, target: mergeSha });
+    await IO.dispatch(github, repo, "bantohan-deploy.yml", { mode: "deploy", run_id: runId, target: mergeSha });
     await IO.issueComment(github, repo, s.issue, `マージしました(${mergeSha.slice(0, 7)})。STGへデプロイします。`);
   }
 }
@@ -168,7 +168,7 @@ async function merge({ github, context, core }) {
 async function block(github, repo, cfg, evidence, s, why, urgent = false) {
   await IO.updateLock(github, repo, evidence, (st) =>
     st.run_id === s.run_id && st.stage !== "FREE"
-      ? { next: { ...st, stage: "BLOCKED", blocked_from: st.stage === "BLOCKED" ? st.blocked_from : st.stage, reason: why }, summary: `banto-lock: blocked ${s.run_id}` }
+      ? { next: { ...st, stage: "BLOCKED", blocked_from: st.stage === "BLOCKED" ? st.blocked_from : st.stage, reason: why }, summary: `bantohan-lock: blocked ${s.run_id}` }
       : null,
   );
   await IO.issueComment(github, repo, s.issue, `止まりました: ${why}`);
@@ -192,21 +192,21 @@ async function recover({ github, repo, cfg, evidence, lock }) {
 
   // 戻す予定が残っている
   if (s.restore_pending) {
-    const restoring = (await runsFor(github, repo, "banto-deploy.yml", s.run_id)).filter((r) => r.status !== "completed" && (r.display_title ?? "").includes("restore"));
+    const restoring = (await runsFor(github, repo, "bantohan-deploy.yml", s.run_id)).filter((r) => r.status !== "completed" && (r.display_title ?? "").includes("restore"));
     if (restoring.length) return; // 戻す実行が動いている
     const k = await lastStgWrite(github, repo, s.restore_run, "write", "write-result");
     if (k === "unknown") {
       if (s.stage !== "BLOCKED" || s.reason !== "unknown-restore") await block(github, repo, cfg, evidence, { ...s }, "unknown-restore", true);
       return;
     }
-    await IO.dispatch(github, repo, "banto-deploy.yml", { mode: "restore", run_id: s.run_id, target: s.accepted.version_id, reason: s.restore_pending.reason });
+    await IO.dispatch(github, repo, "bantohan-deploy.yml", { mode: "restore", run_id: s.run_id, target: s.accepted.version_id, reason: s.restore_pending.reason });
     return;
   }
 
   if (s.stage === "BLOCKED") return; // 再開は命令だけ
 
   if (s.stage === "STARTED") {
-    const busy = (await IO.listRuns(github, repo, "banto-command.yml")).some((r) => r.status !== "completed");
+    const busy = (await IO.listRuns(github, repo, "bantohan-command.yml")).some((r) => r.status !== "completed");
     if (busy) return;
     const prs = await IO.findRunPRs(github, repo, s.run_id);
     const legit = prs.filter((p) => IO.isLegitPR(p, s.run_id, cfg, repo));
@@ -215,7 +215,7 @@ async function recover({ github, repo, cfg, evidence, lock }) {
     if (legit.length === 1) {
       const pr = legit[0];
       await IO.updateLock(github, repo, evidence, (st) =>
-        st.stage === "STARTED" && st.run_id === s.run_id ? { next: { ...st, stage: "PR_OPEN", pr: pr.number, head_sha: pr.head.sha }, summary: `banto-lock: recover pr ${s.run_id}` } : null,
+        st.stage === "STARTED" && st.run_id === s.run_id ? { next: { ...st, stage: "PR_OPEN", pr: pr.number, head_sha: pr.head.sha }, summary: `bantohan-lock: recover pr ${s.run_id}` } : null,
       );
       return;
     }
@@ -230,21 +230,21 @@ async function recover({ github, repo, cfg, evidence, lock }) {
     }
     if (pr.merged_by?.login !== cfg.appLogin) return block(github, repo, cfg, evidence, s, `想定外の主体(${pr.merged_by?.login})がマージした`, true);
     const r = await IO.updateLock(github, repo, evidence, (st) =>
-      st.stage === "PR_OPEN" && st.run_id === s.run_id ? { next: { ...st, stage: "MERGED", merge_sha: pr.merge_commit_sha }, summary: `banto-lock: recover merged ${s.run_id}` } : null,
+      st.stage === "PR_OPEN" && st.run_id === s.run_id ? { next: { ...st, stage: "MERGED", merge_sha: pr.merge_commit_sha }, summary: `bantohan-lock: recover merged ${s.run_id}` } : null,
     );
-    if (r.done && !cfg.paused) await IO.dispatch(github, repo, "banto-deploy.yml", { mode: "deploy", run_id: s.run_id, target: pr.merge_commit_sha });
+    if (r.done && !cfg.paused) await IO.dispatch(github, repo, "bantohan-deploy.yml", { mode: "deploy", run_id: s.run_id, target: pr.merge_commit_sha });
     return;
   }
 
   if (s.stage === "MERGED") {
-    const runs = await runsFor(github, repo, "banto-deploy.yml", s.run_id);
+    const runs = await runsFor(github, repo, "bantohan-deploy.yml", s.run_id);
     if (runs.some((r) => r.status !== "completed")) return;
-    if (!cfg.paused) await IO.dispatch(github, repo, "banto-deploy.yml", { mode: "deploy", run_id: s.run_id, target: s.merge_sha });
+    if (!cfg.paused) await IO.dispatch(github, repo, "bantohan-deploy.yml", { mode: "deploy", run_id: s.run_id, target: s.merge_sha });
     return;
   }
 
   if (s.stage === "DEPLOYING") {
-    const runs = await runsFor(github, repo, "banto-deploy.yml", s.run_id);
+    const runs = await runsFor(github, repo, "bantohan-deploy.yml", s.run_id);
     if (runs.some((r) => r.status !== "completed")) return;
     const k = await lastStgWrite(github, repo, s.deploy_run, "write", "write-result");
     if (k === "unknown") return block(github, repo, cfg, evidence, s, "デプロイの書き込みの成否が不明", true);
@@ -262,32 +262,32 @@ async function recover({ github, repo, cfg, evidence, lock }) {
       const why = await provenDeployed(github, repo, cfg, s);
       if (!why.length) {
         const r = await IO.updateLock(github, repo, evidence, (st) =>
-          st.stage === "DEPLOYING" && st.run_id === s.run_id && !st.restore_pending ? { next: { ...st, stage: "DEPLOYED", candidate: { ...st.deployed, merge_sha: st.merge_sha } }, summary: `banto-lock: recover deployed ${s.run_id}` } : null,
+          st.stage === "DEPLOYING" && st.run_id === s.run_id && !st.restore_pending ? { next: { ...st, stage: "DEPLOYED", candidate: { ...st.deployed, merge_sha: st.merge_sha } }, summary: `bantohan-lock: recover deployed ${s.run_id}` } : null,
         );
-        if (r.done && !cfg.paused) await IO.dispatch(github, repo, "banto-signoff.yml", { run_id: s.run_id, version_id: s.deployed.version_id });
+        if (r.done && !cfg.paused) await IO.dispatch(github, repo, "bantohan-signoff.yml", { run_id: s.run_id, version_id: s.deployed.version_id });
         return;
       }
     }
     const reason = ours ? "途中停止" : "途中停止・想定外の版";
     const r = await IO.updateLock(github, repo, evidence, (st) =>
-      st.stage === "DEPLOYING" && st.run_id === s.run_id && !st.restore_pending ? { next: { ...st, restore_pending: { reason, at: new Date().toISOString() } }, summary: `banto-lock: restore pending ${s.run_id}` } : null,
+      st.stage === "DEPLOYING" && st.run_id === s.run_id && !st.restore_pending ? { next: { ...st, restore_pending: { reason, at: new Date().toISOString() } }, summary: `bantohan-lock: restore pending ${s.run_id}` } : null,
     );
     if (!ours) await IO.notify(cfg, `${s.run_id}: STGに想定外の版が配信されています。accepted に戻します`, { urgent: true });
-    if (r.done) await IO.dispatch(github, repo, "banto-deploy.yml", { mode: "restore", run_id: s.run_id, target: s.accepted.version_id, reason });
+    if (r.done) await IO.dispatch(github, repo, "bantohan-deploy.yml", { mode: "restore", run_id: s.run_id, target: s.accepted.version_id, reason });
     return;
   }
 
   if (s.stage === "DEPLOYED") {
     if (!s.signoff_run) {
-      const runs = await runsFor(github, repo, "banto-signoff.yml", s.run_id);
+      const runs = await runsFor(github, repo, "bantohan-signoff.yml", s.run_id);
       if (runs.some((r) => r.status !== "completed")) return;
-      if (!cfg.paused) await IO.dispatch(github, repo, "banto-signoff.yml", { run_id: s.run_id, version_id: s.candidate.version_id });
+      if (!cfg.paused) await IO.dispatch(github, repo, "bantohan-signoff.yml", { run_id: s.run_id, version_id: s.candidate.version_id });
       return;
     }
     const run = (await github.rest.actions.getWorkflowRun({ ...repo, run_id: s.signoff_run.id })).data;
     if (run.status === "completed") {
-      const settling = (await IO.listRuns(github, repo, "banto-settle.yml")).some((r) => r.status !== "completed");
-      if (!settling) await IO.dispatch(github, repo, "banto-settle.yml", { signoff_run_id: String(run.id) });
+      const settling = (await IO.listRuns(github, repo, "bantohan-settle.yml")).some((r) => r.status !== "completed");
+      if (!settling) await IO.dispatch(github, repo, "bantohan-settle.yml", { signoff_run_id: String(run.id) });
     }
   }
 }

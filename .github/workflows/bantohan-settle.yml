@@ -1,23 +1,23 @@
-# 守るファイル。banto-signoff が成功以外で終わったとき、承認履歴で却下・取り消し・時間切れ・OK後の失敗を区別する。
-name: banto-settle
+# 守るファイル。bantohan-signoff が成功以外で終わったとき、承認履歴で却下・取り消し・時間切れ・OK後の失敗を区別する。
+name: bantohan-settle
 on:
   workflow_run:
-    workflows: [banto-signoff]
+    workflows: [bantohan-signoff]
     types: [completed]
   workflow_dispatch:
     inputs:
       signoff_run_id:
-        description: banto-signoff の実行ID
+        description: bantohan-signoff の実行ID
         required: true
 permissions: {}
 concurrency:
-  group: banto-settle
+  group: bantohan-settle
   cancel-in-progress: false
 env:
   SIGNOFF_RUN_ID: ${{ inputs.signoff_run_id }}
-  BANTO_APP_LOGIN: ${{ vars.BANTO_APP_LOGIN }}
-  BANTO_OWNER_LOGIN: ${{ vars.BANTO_OWNER_LOGIN }}
-  BANTO_STG_URL: ${{ vars.BANTO_STG_URL }}
+  BANTOHAN_APP_LOGIN: ${{ vars.BANTOHAN_APP_LOGIN }}
+  BANTOHAN_OWNER_LOGIN: ${{ vars.BANTOHAN_OWNER_LOGIN }}
+  BANTOHAN_STG_URL: ${{ vars.BANTOHAN_STG_URL }}
   CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
   CF_SCRIPT_NAME: ${{ vars.CF_SCRIPT_NAME }}
 jobs:
@@ -33,13 +33,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
-          sparse-checkout: .github/banto
+          sparse-checkout: .github/bantohan
           persist-credentials: false
       - id: app
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          client-id: ${{ vars.BANTO_APP_CLIENT_ID }}
-          private-key: ${{ secrets.BANTO_APP_PRIVATE_KEY }}
+          client-id: ${{ vars.BANTOHAN_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BANTOHAN_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-issues: write
           permission-actions: write
@@ -50,5 +50,5 @@ jobs:
         with:
           github-token: ${{ steps.app.outputs.token }}
           script: |
-            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/banto/signoff.cjs`);
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/bantohan/signoff.cjs`);
             await m.settle({ github, context, core });

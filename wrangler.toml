@@ -1,5 +1,5 @@
 # 守るファイル。番頭はんの自動フローでは変更できない(変えるときは管理者の手作業)。
-name = "banto-pilot-stg"
+name = "bantohan-pilot-stg"
 main = "src/worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true

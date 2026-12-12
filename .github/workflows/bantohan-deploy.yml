@@ -1,7 +1,7 @@
 # 守るファイル。STGを変えるのはこのワークフローだけ。モードは deploy(デプロイ)と restore(戻す)。
-# 起動するのは banto-control だけ(start ジョブが確かめる)。
-name: banto-deploy
-run-name: banto-deploy ${{ inputs.mode }} ${{ inputs.run_id }}
+# 起動するのは bantohan-control だけ(start ジョブが確かめる)。
+name: bantohan-deploy
+run-name: bantohan-deploy ${{ inputs.mode }} ${{ inputs.run_id }}
 on:
   workflow_dispatch:
     inputs:
@@ -20,7 +20,7 @@ on:
         default: ""
 permissions: {}
 concurrency:
-  group: banto-stg
+  group: bantohan-stg
   cancel-in-progress: false
   queue: max
 env:
@@ -28,10 +28,10 @@ env:
   RUN_ID: ${{ inputs.run_id }}
   TARGET: ${{ inputs.target }}
   REASON: ${{ inputs.reason }}
-  BANTO_PAUSED: ${{ vars.BANTO_PAUSED }}
-  BANTO_APP_LOGIN: ${{ vars.BANTO_APP_LOGIN }}
-  BANTO_OWNER_LOGIN: ${{ vars.BANTO_OWNER_LOGIN }}
-  BANTO_STG_URL: ${{ vars.BANTO_STG_URL }}
+  BANTOHAN_PAUSED: ${{ vars.BANTOHAN_PAUSED }}
+  BANTOHAN_APP_LOGIN: ${{ vars.BANTOHAN_APP_LOGIN }}
+  BANTOHAN_OWNER_LOGIN: ${{ vars.BANTOHAN_OWNER_LOGIN }}
+  BANTOHAN_STG_URL: ${{ vars.BANTOHAN_STG_URL }}
   CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
   CF_SCRIPT_NAME: ${{ vars.CF_SCRIPT_NAME }}
   WRANGLER_VERSION: 4.173.1
@@ -49,13 +49,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          sparse-checkout: .github/banto
+          sparse-checkout: .github/bantohan
           persist-credentials: false
       - id: app
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          client-id: ${{ vars.BANTO_APP_CLIENT_ID }}
-          private-key: ${{ secrets.BANTO_APP_PRIVATE_KEY }}
+          client-id: ${{ vars.BANTOHAN_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BANTOHAN_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-actions: read
       - id: s
@@ -65,7 +65,7 @@ jobs:
         with:
           github-token: ${{ steps.app.outputs.token }}
           script: |
-            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/banto/deploy.cjs`);
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/bantohan/deploy.cjs`);
             if (process.env.MODE === "deploy") await m.deployStart({ github, context, core });
             else await m.restoreStart({ github, context, core });
 
@@ -108,9 +108,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
-          sparse-checkout: .github/banto
+          sparse-checkout: .github/bantohan
           persist-credentials: false
-          path: banto-main
+          path: bantohan-main
       - id: check
         name: check
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -118,7 +118,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         with:
           script: |
-            const m = require(`${process.env.GITHUB_WORKSPACE}/banto-main/.github/banto/stg.cjs`);
+            const m = require(`${process.env.GITHUB_WORKSPACE}/bantohan-main/.github/bantohan/stg.cjs`);
             await m.check({ github, context, core });
       - if: steps.check.outputs.decision == 'write' && inputs.mode == 'deploy'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -139,7 +139,7 @@ jobs:
             cd dist && npx --yes "wrangler@${WRANGLER_VERSION}" deploy --tag "$TAG" --message "$MESSAGE"
             rc=$?
           else
-            body="$(jq -n --arg v "$TARGET" --arg m "banto restore run=$RUN_ID" '{strategy:"percentage",versions:[{version_id:$v,percentage:100}],annotations:{"workers/message":$m}}')"
+            body="$(jq -n --arg v "$TARGET" --arg m "bantohan restore run=$RUN_ID" '{strategy:"percentage",versions:[{version_id:$v,percentage:100}],annotations:{"workers/message":$m}}')"
             resp="$(curl -sS --max-time 60 -X POST \
               -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" -H "content-type: application/json" \
               "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/workers/scripts/${CF_SCRIPT_NAME}/deployments" \
@@ -176,13 +176,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          sparse-checkout: .github/banto
+          sparse-checkout: .github/bantohan
           persist-credentials: false
       - id: app
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          client-id: ${{ vars.BANTO_APP_CLIENT_ID }}
-          private-key: ${{ secrets.BANTO_APP_PRIVATE_KEY }}
+          client-id: ${{ vars.BANTOHAN_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BANTOHAN_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-actions: write
       - id: r
@@ -194,7 +194,7 @@ jobs:
         with:
           github-token: ${{ steps.app.outputs.token }}
           script: |
-            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/banto/deploy.cjs`);
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/bantohan/deploy.cjs`);
             await m.deployRecord({ github, context, core });
 
   # 受け入れテスト(秘密なし)。最初にアプリの版応答を照合する
@@ -210,7 +210,7 @@ jobs:
     permissions:
       contents: read
     env:
-      STG_URL: ${{ vars.BANTO_STG_URL }}
+      STG_URL: ${{ vars.BANTOHAN_STG_URL }}
       EXPECT_VERSION: ${{ inputs.mode == 'deploy' && needs.record.outputs.version_id || inputs.target }}
       EXPECT_SHA: ${{ inputs.mode == 'deploy' && inputs.target || needs.start.outputs.merge_sha }}
     steps:
@@ -267,13 +267,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          sparse-checkout: .github/banto
+          sparse-checkout: .github/bantohan
           persist-credentials: false
       - id: app
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          client-id: ${{ vars.BANTO_APP_CLIENT_ID }}
-          private-key: ${{ secrets.BANTO_APP_PRIVATE_KEY }}
+          client-id: ${{ vars.BANTOHAN_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BANTOHAN_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-issues: write
           permission-actions: write
@@ -286,6 +286,6 @@ jobs:
         with:
           github-token: ${{ steps.app.outputs.token }}
           script: |
-            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/banto/deploy.cjs`);
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/bantohan/deploy.cjs`);
             if (process.env.MODE === "deploy") await m.deployConfirm({ github, context, core });
             else await m.restoreRecord({ github, context, core });

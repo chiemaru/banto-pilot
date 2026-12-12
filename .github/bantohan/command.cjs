@@ -1,10 +1,10 @@
-// banto-command の制御ジョブ(命令の検証とロックの書き込み)。守るファイル。
+// bantohan-command の制御ジョブ(命令の検証とロックの書き込み)。守るファイル。
 "use strict";
 
 const R = require("./rules.cjs");
 const IO = require("./io.cjs");
 
-const CONTROL_ISSUE_LABEL = "banto-control";
+const CONTROL_ISSUE_LABEL = "bantohan-control";
 
 async function jiraIssue(key) {
   const base = process.env.JIRA_BASE_URL;
@@ -56,19 +56,19 @@ async function control({ github, context, core }) {
 
   const lock = await IO.readLock(github, repo);
   if (!lock) {
-    await reply("ロック用ブランチがまだありません。準備の `/banto init` が必要です。");
+    await reply("ロック用ブランチがまだありません。準備の `/bantohan init` が必要です。");
     return out(core, none);
   }
 
   if (c.cmd === "check") {
-    await IO.dispatch(github, repo, "banto-gate.yml", { reason: "check" });
-    await IO.dispatch(github, repo, "banto-watchdog.yml", { reason: "check" });
+    await IO.dispatch(github, repo, "bantohan-gate.yml", { reason: "check" });
+    await IO.dispatch(github, repo, "bantohan-watchdog.yml", { reason: "check" });
     return out(core, none);
   }
 
   if (c.cmd === "start") {
     if (cfg.paused) {
-      await reply("BANTO_PAUSED が true のため開始しません。");
+      await reply("BANTOHAN_PAUSED が true のため開始しません。");
       return out(core, none);
     }
     if (lock.state.stage !== "FREE") {
@@ -92,7 +92,7 @@ async function control({ github, context, core }) {
         criteria: jira.criteria,
         last_run_id: s.run_id ?? s.last_run_id,
       };
-      return { next, summary: `banto-lock: start ${runId}` };
+      return { next, summary: `bantohan-lock: start ${runId}` };
     });
     if (!r.done) {
       await reply(`ロックを取れませんでした(${r.why})。`);
@@ -101,7 +101,7 @@ async function control({ github, context, core }) {
     const runId = r.lock.state.run_id;
     const issue = await ensureIssue(github, repo, jira, runId);
     await IO.updateLock(github, repo, evidence, (s) =>
-      s.stage === "STARTED" && s.run_id === runId ? { next: { ...s, issue }, summary: `banto-lock: issue ${runId}` } : null,
+      s.stage === "STARTED" && s.run_id === runId ? { next: { ...s, issue }, summary: `bantohan-lock: issue ${runId}` } : null,
     );
     await IO.issueComment(github, repo, issue, `開始しました。run ID: \`${runId}\``);
     await IO.notify(cfg, `${c.jira} を開始しました(${runId})`);
@@ -119,7 +119,7 @@ async function control({ github, context, core }) {
     }
     const r = await IO.updateLock(github, repo, evidence, (st) => {
       if (st.stage !== "PR_OPEN" || st.run_id !== c.runId || st.counts.fix + 1 !== c.round || st.restore_pending) return null;
-      return { next: { ...st, counts: { ...st.counts, fix: c.round } }, summary: `banto-lock: fix ${c.runId} round=${c.round}` };
+      return { next: { ...st, counts: { ...st.counts, fix: c.round } }, summary: `bantohan-lock: fix ${c.runId} round=${c.round}` };
     });
     if (!r.done) return out(core, none);
     return out(core, claudeOutputs("fix", c.runId, { key: s.jira, summary: "" }, r.lock.state, s.pr));
@@ -136,7 +136,7 @@ function claudeOutputs(mode, runId, jira, state, pr) {
     jira_key: state.jira ?? jira.key,
     jira_summary: jira.summary ?? "",
     criteria: state.criteria,
-    branch: `banto/${runId}`,
+    branch: `bantohan/${runId}`,
     pr_title_prefix: `[${runId}] ${state.jira ?? jira.key} `,
     pr: pr ? String(pr) : "",
   };
@@ -144,7 +144,7 @@ function claudeOutputs(mode, runId, jira, state, pr) {
 
 async function ensureIssue(github, repo, jira, runId) {
   const title = `[${jira.key}] ${jira.summary}`.slice(0, 200);
-  const list = await github.paginate(github.rest.issues.listForRepo, { ...repo, state: "open", labels: "banto-run", per_page: 100 });
+  const list = await github.paginate(github.rest.issues.listForRepo, { ...repo, state: "open", labels: "bantohan-run", per_page: 100 });
   const found = list.find((i) => !i.pull_request && i.title.startsWith(`[${jira.key}] `) && (i.body ?? "").includes(`run ID: ${runId}`));
   if (found) return found.number;
   const body = [
@@ -153,7 +153,7 @@ async function ensureIssue(github, repo, jira, runId) {
     "受け入れ条件(Jiraから書き写したもの。ここを書き換えても判定には使われません):",
     ...jira.criteria.map((c) => `${c.n}. ${c.text}`),
   ].join("\n");
-  const created = await github.rest.issues.create({ ...repo, title, body, labels: ["banto-run"] });
+  const created = await github.rest.issues.create({ ...repo, title, body, labels: ["bantohan-run"] });
   return created.data.number;
 }
 
@@ -161,7 +161,7 @@ async function init({ github, repo, cfg, evidence, reply }) {
   const none = { action: "none" };
   const exists = await IO.readLock(github, repo);
   if (exists) {
-    await reply("ロック用ブランチはすでにあります。`/banto init` は準備のときだけ使えます。");
+    await reply("ロック用ブランチはすでにあります。`/bantohan init` は準備のときだけ使えます。");
     return none;
   }
   const { active } = await IO.cfDeployments(cfg);
@@ -192,12 +192,12 @@ async function retry({ github, repo, cfg, c, evidence, reply }) {
     }
     const prs = await IO.findRunPRs(github, repo, c.runId);
     if (prs.length) {
-      await reply("このrun IDのPRがすでにあります。再実装はせず、復旧で PR_OPEN に進めます(`/banto check`)。");
+      await reply("このrun IDのPRがすでにあります。再実装はせず、復旧で PR_OPEN に進めます(`/bantohan check`)。");
       return none;
     }
     const r = await IO.updateLock(github, repo, evidence, (st) =>
       st.stage === "BLOCKED" && st.blocked_from === "STARTED" && st.run_id === c.runId && !st.restore_pending
-        ? { next: { ...st, stage: "STARTED", blocked_from: null, reason: null, counts: { ...st.counts, implement_retry: st.counts.implement_retry + 1 } }, summary: `banto-lock: retry implement ${c.runId}` }
+        ? { next: { ...st, stage: "STARTED", blocked_from: null, reason: null, counts: { ...st.counts, implement_retry: st.counts.implement_retry + 1 } }, summary: `bantohan-lock: retry implement ${c.runId}` }
         : null,
     );
     if (!r.done) return none;
@@ -215,10 +215,10 @@ async function retry({ github, repo, cfg, c, evidence, reply }) {
     }
     const r = await IO.updateLock(github, repo, evidence, (st) =>
       st.stage === "BLOCKED" && st.run_id === c.runId && ["MERGED", "DEPLOYING"].includes(st.blocked_from) && !st.restore_pending
-        ? { next: { ...st, stage: "MERGED", blocked_from: null, reason: null, deploy_run: null, deployed: null, counts: { ...st.counts, deploy_retry: st.counts.deploy_retry + 1 } }, summary: `banto-lock: retry deploy ${c.runId}` }
+        ? { next: { ...st, stage: "MERGED", blocked_from: null, reason: null, deploy_run: null, deployed: null, counts: { ...st.counts, deploy_retry: st.counts.deploy_retry + 1 } }, summary: `bantohan-lock: retry deploy ${c.runId}` }
         : null,
     );
-    if (r.done) await IO.dispatch(github, repo, "banto-deploy.yml", { mode: "deploy", run_id: c.runId, target: s.merge_sha });
+    if (r.done) await IO.dispatch(github, repo, "bantohan-deploy.yml", { mode: "deploy", run_id: c.runId, target: s.merge_sha });
     return none;
   }
   if (c.what === "signoff") {
@@ -235,15 +235,15 @@ async function retry({ github, repo, cfg, c, evidence, reply }) {
       const approvals = (await github.request("GET /repos/{owner}/{repo}/actions/runs/{run_id}/approvals", { ...repo, run_id: run.id })).data;
       const j = R.judgeApprovals(approvals, run, cfg);
       if (j.kind === "approved") {
-        // OK後の失敗: 承認は求め直さず、その実行の banto-accept だけを再実行する
+        // OK後の失敗: 承認は求め直さず、その実行の bantohan-accept だけを再実行する
         const r = await IO.updateLock(github, repo, evidence, (st) =>
           st.stage === "BLOCKED" && st.run_id === c.runId && st.blocked_from === "DEPLOYED"
-            ? { next: { ...st, stage: "DEPLOYED", blocked_from: null, reason: null, counts: { ...st.counts, signoff_retry: st.counts.signoff_retry + 1 } }, summary: `banto-lock: retry accept ${c.runId}` }
+            ? { next: { ...st, stage: "DEPLOYED", blocked_from: null, reason: null, counts: { ...st.counts, signoff_retry: st.counts.signoff_retry + 1 } }, summary: `bantohan-lock: retry accept ${c.runId}` }
             : null,
         );
         if (!r.done) return none;
         const jobs = await IO.runJobs(github, repo, run.id, run.run_attempt);
-        const accept = jobs.find((j2) => j2.name === "banto-accept");
+        const accept = jobs.find((j2) => j2.name === "bantohan-accept");
         if (accept) await github.request("POST /repos/{owner}/{repo}/actions/jobs/{job_id}/rerun", { ...repo, job_id: accept.id });
         return none;
       }
@@ -254,10 +254,10 @@ async function retry({ github, repo, cfg, c, evidence, reply }) {
     }
     const r = await IO.updateLock(github, repo, evidence, (st) =>
       st.stage === "BLOCKED" && st.run_id === c.runId && st.blocked_from === "DEPLOYED" && !st.restore_pending
-        ? { next: { ...st, stage: "DEPLOYED", blocked_from: null, reason: null, signoff_run: null, counts: { ...st.counts, signoff_retry: st.counts.signoff_retry + 1 } }, summary: `banto-lock: retry signoff ${c.runId}` }
+        ? { next: { ...st, stage: "DEPLOYED", blocked_from: null, reason: null, signoff_run: null, counts: { ...st.counts, signoff_retry: st.counts.signoff_retry + 1 } }, summary: `bantohan-lock: retry signoff ${c.runId}` }
         : null,
     );
-    if (r.done) await IO.dispatch(github, repo, "banto-signoff.yml", { run_id: c.runId, version_id: s.candidate.version_id });
+    if (r.done) await IO.dispatch(github, repo, "bantohan-signoff.yml", { run_id: c.runId, version_id: s.candidate.version_id });
     return none;
   }
   return none;
@@ -271,12 +271,12 @@ async function release({ github, repo, cfg, c, evidence, reply }) {
     await reply("release の対象のrunではありません。");
     return none;
   }
-  const deployRuns = (await IO.listRuns(github, repo, "banto-deploy.yml")).filter((r) => (r.display_title ?? r.name ?? "").includes(c.runId));
+  const deployRuns = (await IO.listRuns(github, repo, "bantohan-deploy.yml")).filter((r) => (r.display_title ?? r.name ?? "").includes(c.runId));
   const running = deployRuns.filter((r) => r.status !== "completed");
   if (c.mode === "confirm-unknown") {
     const lacks = [];
-    if (!cfg.paused) lacks.push("BANTO_PAUSED が true ではない");
-    if (running.length) lacks.push("このrun IDの banto-deploy に完了していない実行がある");
+    if (!cfg.paused) lacks.push("BANTOHAN_PAUSED が true ではない");
+    if (running.length) lacks.push("このrun IDの bantohan-deploy に完了していない実行がある");
     const lastDone = deployRuns.map((r) => Date.parse(r.updated_at)).sort((a, b) => b - a)[0];
     if (lastDone && Date.now() - lastDone < 10 * 60 * 1000) lacks.push("最後の実行の完了から10分たっていない");
     let dep;
@@ -301,11 +301,11 @@ async function release({ github, repo, cfg, c, evidence, reply }) {
               deploy_run: null,
               restore_pending: { reason: "release", at: new Date().toISOString(), confirm_unknown: true },
             },
-            summary: `banto-lock: release confirm-unknown ${c.runId}`,
+            summary: `bantohan-lock: release confirm-unknown ${c.runId}`,
           }
         : null,
     );
-    if (r.done) await IO.dispatch(github, repo, "banto-deploy.yml", { mode: "restore", run_id: c.runId, target: s.accepted.version_id, reason: "release" });
+    if (r.done) await IO.dispatch(github, repo, "bantohan-deploy.yml", { mode: "restore", run_id: c.runId, target: s.accepted.version_id, reason: "release" });
     return none;
   }
   // abandon: BLOCKED か、動いている処理が無い使用中
@@ -317,7 +317,7 @@ async function release({ github, repo, cfg, c, evidence, reply }) {
   if (R.deploysOnly(active, s.accepted?.version_id) && !s.restore_pending) {
     await IO.updateLock(github, repo, evidence, (st) =>
       st.run_id === c.runId && st.stage !== "FREE" && !st.restore_pending
-        ? { next: { ...R.initialState(st.accepted), counts: { ...R.initialState().counts, start_seq: st.counts.start_seq }, last_run_id: c.runId, reason: "release" }, summary: `banto-lock: release ${c.runId}` }
+        ? { next: { ...R.initialState(st.accepted), counts: { ...R.initialState().counts, start_seq: st.counts.start_seq }, last_run_id: c.runId, reason: "release" }, summary: `bantohan-lock: release ${c.runId}` }
         : null,
     );
     await reply(`${c.runId} を終了し、ロックを外しました(STGは accepted のまま)。`);
@@ -329,10 +329,10 @@ async function release({ github, repo, cfg, c, evidence, reply }) {
   }
   const r = await IO.updateLock(github, repo, evidence, (st) =>
     st.run_id === c.runId && st.stage !== "FREE" && !st.restore_pending
-      ? { next: { ...st, restore_pending: { reason: "release", at: new Date().toISOString() } }, summary: `banto-lock: release ${c.runId} (restore)` }
+      ? { next: { ...st, restore_pending: { reason: "release", at: new Date().toISOString() } }, summary: `bantohan-lock: release ${c.runId} (restore)` }
       : null,
   );
-  if (r.done) await IO.dispatch(github, repo, "banto-deploy.yml", { mode: "restore", run_id: c.runId, target: s.accepted.version_id, reason: "release" });
+  if (r.done) await IO.dispatch(github, repo, "bantohan-deploy.yml", { mode: "restore", run_id: c.runId, target: s.accepted.version_id, reason: "release" });
   return none;
 }
 
@@ -373,7 +373,7 @@ async function afterClaude({ github, context, core }) {
   const odd = prs.filter((p) => !IO.isLegitPR(p, runId, cfg, repo));
   const block = async (why) => {
     await IO.updateLock(github, repo, evidence, (st) =>
-      st.stage === "STARTED" && st.run_id === runId ? { next: { ...st, stage: "BLOCKED", blocked_from: "STARTED", reason: why }, summary: `banto-lock: blocked ${runId}` } : null,
+      st.stage === "STARTED" && st.run_id === runId ? { next: { ...st, stage: "BLOCKED", blocked_from: "STARTED", reason: why }, summary: `bantohan-lock: blocked ${runId}` } : null,
     );
     await IO.issueComment(github, repo, lock.state.issue, `止まりました: ${why}`);
     await IO.notify(cfg, `${runId} が止まりました: ${why}`);
@@ -384,7 +384,7 @@ async function afterClaude({ github, context, core }) {
   const pr = legit[0];
   const r = await IO.updateLock(github, repo, evidence, (st) =>
     st.stage === "STARTED" && st.run_id === runId
-      ? { next: { ...st, stage: "PR_OPEN", pr: pr.number, head_sha: pr.head.sha }, summary: `banto-lock: pr ${runId} #${pr.number}` }
+      ? { next: { ...st, stage: "PR_OPEN", pr: pr.number, head_sha: pr.head.sha }, summary: `bantohan-lock: pr ${runId} #${pr.number}` }
       : null,
   );
   if (r.done) {

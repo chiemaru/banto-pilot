@@ -65,27 +65,27 @@ function parseCommand(body, author, where, cfg) {
   const dots = author === cfg.dotsLogin;
   const shin = author === cfg.ownerLogin;
   let m;
-  if ((m = line.match(/^\/banto start ([A-Z][A-Z0-9]{0,9}-[1-9][0-9]{0,5})$/))) {
+  if ((m = line.match(/^\/bantohan start ([A-Z][A-Z0-9]{0,9}-[1-9][0-9]{0,5})$/))) {
     if (!dots || where !== "issue") return null;
     return { cmd: "start", jira: m[1] };
   }
-  if ((m = line.match(/^\/banto retry (\S+) (implement|deploy|signoff)$/))) {
+  if ((m = line.match(/^\/bantohan retry (\S+) (implement|deploy|signoff)$/))) {
     if (!dots || where !== "issue" || !RE.runId.test(m[1])) return null;
     return { cmd: "retry", runId: m[1], what: m[2] };
   }
-  if ((m = line.match(/^\/banto fix (\S+) round=([12])$/))) {
+  if ((m = line.match(/^\/bantohan fix (\S+) round=([12])$/))) {
     if (!dots || where !== "pr" || !RE.runId.test(m[1])) return null;
     return { cmd: "fix", runId: m[1], round: Number(m[2]) };
   }
-  if (line === "/banto check") {
+  if (line === "/bantohan check") {
     if ((!dots && !shin) || where !== "issue") return null;
     return { cmd: "check" };
   }
-  if ((m = line.match(/^\/banto release (\S+)(?: (abandon|confirm-unknown))?$/))) {
+  if ((m = line.match(/^\/bantohan release (\S+)(?: (abandon|confirm-unknown))?$/))) {
     if (!shin || where !== "issue" || !RE.runId.test(m[1])) return null;
     return { cmd: "release", runId: m[1], mode: m[2] ?? "abandon" };
   }
-  if (line === "/banto init") {
+  if (line === "/bantohan init") {
     // 準備のときだけ。ロック用ブランチがまだ無いときに、Shinが置いた初期版を accepted として登録する
     if (!shin || where !== "issue") return null;
     return { cmd: "init" };
@@ -121,7 +121,7 @@ function checkOrder(state, op, paused) {
   }
   // 4. 運転スイッチ
   if (paused && !op.allowedWhilePaused) {
-    return { ok: false, step: 4, why: "BANTO_PAUSED が true" };
+    return { ok: false, step: 4, why: "BANTOHAN_PAUSED が true" };
   }
   // 5. 段階
   if (op.stages && !op.stages.includes(state.stage)) {
@@ -190,13 +190,13 @@ function deploysOnly(deployment, versionId) {
   return vs.length === 1 && vs[0].version_id === versionId && vs[0].percentage === 100;
 }
 
-// 版の注記(wrangler deploy --tag <run ID> --message "banto run=<run ID> sha=<SHA>")
+// 版の注記(wrangler deploy --tag <run ID> --message "bantohan run=<run ID> sha=<SHA>")
 function annotationFor(runId, mergeSha) {
-  return { tag: runId, message: `banto run=${runId} sha=${mergeSha}` };
+  return { tag: runId, message: `bantohan run=${runId} sha=${mergeSha}` };
 }
 function parseAnnotation(version) {
   const a = version?.annotations ?? version?.metadata?.annotations ?? {};
-  const m = /^banto run=(\S+) sha=([0-9a-f]{40})$/.exec(a["workers/message"] ?? "");
+  const m = /^bantohan run=(\S+) sha=([0-9a-f]{40})$/.exec(a["workers/message"] ?? "");
   if (!m) return null;
   if (a["workers/tag"] !== undefined && a["workers/tag"] !== m[1]) return null;
   return { runId: m[1], mergeSha: m[2] };
@@ -222,9 +222,9 @@ function classifyWrite(job, writeStepName, resultStepName) {
 function validSignoff(state, run, cfg) {
   const why = [];
   if (!run) return ["実行が無い"];
-  if (!String(run.path ?? "").endsWith(".github/workflows/banto-signoff.yml")) why.push("banto-signoff の実行ではない");
+  if (!String(run.path ?? "").endsWith(".github/workflows/bantohan-signoff.yml")) why.push("bantohan-signoff の実行ではない");
   if (run.event !== "workflow_dispatch") why.push("workflow_dispatch ではない");
-  if ((run.triggering_actor?.login ?? run.actor?.login) !== cfg.appLogin) why.push("起動したのが banto-control ではない");
+  if ((run.triggering_actor?.login ?? run.actor?.login) !== cfg.appLogin) why.push("起動したのが bantohan-control ではない");
   if (!state.signoff_run || state.signoff_run.id !== run.id) why.push("signoff_run と一致しない");
   if (state.stage !== "DEPLOYED") why.push(`段階が ${state.stage}`);
   if (state.restore_pending) why.push("restore_pending がある");

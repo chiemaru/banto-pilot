@@ -1,5 +1,5 @@
 // 受け入れテスト(STGに対して実行する)。
-// 受け入れ条件 N ごとに、ファイル名か test 名に「AC-N」を含むテストを置く(banto-gate が確かめる)。
+// 受け入れ条件 N ごとに、ファイル名か test 名に「AC-N」を含むテストを置く(bantohan-gate が確かめる)。
 // AC-0 はどのチケットにも共通の疎通確認。
 import { test } from "node:test";
 import assert from "node:assert/strict";
