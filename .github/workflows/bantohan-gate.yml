@@ -57,7 +57,7 @@ jobs:
           private-key: ${{ secrets.BANTOHAN_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-issues: write
-          permission-pull-requests: read
+          permission-pull-requests: write
           permission-statuses: write
           permission-actions: write
       - id: j
