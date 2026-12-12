@@ -37,7 +37,10 @@
     "deployment_id": "b05b9f22-ef9d-4d21-9a75-6226465ecfeb",
     "at": "2026-12-12T23:17:44.373Z"
   },
-  "restore_pending": null,
+  "restore_pending": {
+    "reason": "却下",
+    "at": "2026-12-12T23:31:52.213Z"
+  },
   "restore_run": null,
   "signoff_run": {
     "id": 49039334737,
@@ -59,15 +62,15 @@
   "gate_wait_since": "2026-12-12T23:13:54.632Z",
   "gate_wait_head": "4506de88c05a40fb71c9bc6ba1c534292004bc9b",
   "codex_requested_for": "4506de88c05a40fb71c9bc6ba1c534292004bc9b",
-  "reason": null,
+  "reason": "rejected",
   "last_run_id": "AIBAGAN-19-r2",
   "evidence": {
-    "workflow": "bantohan-signoff",
-    "run_id": 49039334737,
+    "workflow": "bantohan-settle",
+    "run_id": 49040624636,
     "attempt": 1,
-    "job": "register",
+    "job": "settle",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-12T23:18:25.504Z",
+  "at": "2026-12-12T23:31:52.213Z",
   "jira_summary": "試験ページの一番下に著作権表示を追加する"
 }
