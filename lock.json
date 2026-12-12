@@ -1,7 +1,7 @@
 {
   "v": 1,
-  "stage": "BLOCKED",
-  "blocked_from": "STARTED",
+  "stage": "STARTED",
+  "blocked_from": null,
   "run_id": "AIBAGAN-19-r1",
   "jira": "AIBAGAN-19",
   "criteria": [
@@ -31,7 +31,7 @@
   "restore_run": null,
   "signoff_run": null,
   "counts": {
-    "implement_retry": 0,
+    "implement_retry": 1,
     "fix": 0,
     "deploy_retry": 0,
     "signoff_retry": 0,
@@ -40,15 +40,16 @@
     }
   },
   "gate_wait_since": null,
-  "reason": "PRが作られなかった(Claudeのジョブ: failure)",
+  "reason": null,
   "last_run_id": null,
   "evidence": {
     "workflow": "bantohan-command",
-    "run_id": 48930886889,
+    "run_id": 48931894535,
     "attempt": 1,
-    "job": "record",
+    "job": "control",
     "actor": "chiemaru-bantohan",
-    "claude_result": "failure"
+    "command": "/bantohan retry AIBAGAN-19-r1 implement",
+    "comment_id": 7644574901
   },
-  "at": "2026-12-12T04:29:11.203Z"
+  "at": "2026-12-12T04:39:18.294Z"
 }
