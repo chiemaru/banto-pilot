@@ -15,6 +15,7 @@ export function renderPage() {
 <p id="notice">番頭はんの試験チケットで追加した案内です。</p>
 <p id="message">このページは番頭はんの動作確認用です。</p>
 </main>
+<footer id="copyright">© 2026 chiemaru</footer>
 </body>
 </html>`;
 }
