@@ -1,0 +1,110 @@
+# 守るファイル。判定(コミットステータス banto-gate)・復旧・マージ。PRのコードは取り出さない。
+name: banto-gate
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_run:
+    workflows: [test, banto-review-relay]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 起動の理由
+        required: false
+        default: manual
+  schedule:
+    - cron: "*/15 * * * *"
+permissions: {}
+concurrency:
+  group: banto-gate
+  cancel-in-progress: false
+env:
+  BANTO_PAUSED: ${{ vars.BANTO_PAUSED }}
+  BANTO_APP_ID: ${{ vars.BANTO_APP_ID }}
+  BANTO_APP_LOGIN: ${{ vars.BANTO_APP_LOGIN }}
+  BANTO_DOTS_LOGIN: ${{ vars.BANTO_DOTS_LOGIN }}
+  BANTO_OWNER_LOGIN: ${{ vars.BANTO_OWNER_LOGIN }}
+  BANTO_CLAUDE_APP_LOGIN: ${{ vars.BANTO_CLAUDE_APP_LOGIN }}
+  BANTO_CODEX_LOGIN: ${{ vars.BANTO_CODEX_LOGIN }}
+  BANTO_CODEX_CLEAN_PATTERN: ${{ vars.BANTO_CODEX_CLEAN_PATTERN }}
+  BANTO_STG_URL: ${{ vars.BANTO_STG_URL }}
+  CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
+  CF_SCRIPT_NAME: ${{ vars.CF_SCRIPT_NAME }}
+jobs:
+  judge:
+    name: judge
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: control
+    permissions:
+      contents: read
+    outputs:
+      merge: ${{ steps.j.outputs.merge }}
+      run_id: ${{ steps.j.outputs.run_id }}
+      head: ${{ steps.j.outputs.head }}
+      main: ${{ steps.j.outputs.main }}
+    steps:
+      # mainの判定スクリプトだけを取り出す(PRのブランチは取り出さない)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: .github/banto
+          persist-credentials: false
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.BANTO_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BANTO_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: read
+          permission-statuses: write
+          permission-actions: write
+      - id: j
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          CF_READ_TOKEN: ${{ secrets.CF_READ_TOKEN }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        with:
+          github-token: ${{ steps.app.outputs.token }}
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/banto/gate.cjs`);
+            await m.judge({ github, context, core });
+
+  merge:
+    name: merge
+    needs: judge
+    if: needs.judge.outputs.merge == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: control
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: .github/banto
+          persist-credentials: false
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.BANTO_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BANTO_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+          permission-actions: write
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          RUN_ID: ${{ needs.judge.outputs.run_id }}
+          HEAD_SHA: ${{ needs.judge.outputs.head }}
+          MAIN_SHA: ${{ needs.judge.outputs.main }}
+          CF_READ_TOKEN: ${{ secrets.CF_READ_TOKEN }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        with:
+          github-token: ${{ steps.app.outputs.token }}
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/banto/gate.cjs`);
+            await m.merge({ github, context, core });

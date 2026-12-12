@@ -1,0 +1,96 @@
+# 守るファイル。STG確認(Shinの承認)。起動するのは banto-control だけ。
+name: banto-signoff
+run-name: banto-signoff ${{ inputs.run_id }} ${{ inputs.version_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        required: true
+      version_id:
+        description: candidate のバージョンID
+        required: true
+permissions: {}
+concurrency:
+  group: banto-signoff
+  cancel-in-progress: false
+env:
+  RUN_ID: ${{ inputs.run_id }}
+  VERSION_ID: ${{ inputs.version_id }}
+  BANTO_PAUSED: ${{ vars.BANTO_PAUSED }}
+  BANTO_APP_LOGIN: ${{ vars.BANTO_APP_LOGIN }}
+  BANTO_OWNER_LOGIN: ${{ vars.BANTO_OWNER_LOGIN }}
+  BANTO_STG_URL: ${{ vars.BANTO_STG_URL }}
+  CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
+  CF_SCRIPT_NAME: ${{ vars.CF_SCRIPT_NAME }}
+jobs:
+  register:
+    name: register
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: control
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/banto
+          persist-credentials: false
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.BANTO_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BANTO_APP_PRIVATE_KEY }}
+          permission-contents: write
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          CF_READ_TOKEN: ${{ secrets.CF_READ_TOKEN }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        with:
+          github-token: ${{ steps.app.outputs.token }}
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/banto/signoff.cjs`);
+            await m.register({ github, context, core });
+
+  # Shinの承認待ち。何もしない。承認者はShinだけ、管理者による省略は無効(Environment の設定)
+  wait:
+    name: wait
+    needs: register
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: stg-signoff
+      url: ${{ vars.BANTO_STG_URL }}
+    permissions: {}
+    steps:
+      - run: echo "STG確認 OK を受け取りました"
+
+  banto-accept:
+    name: banto-accept
+    needs: wait
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: control
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/banto
+          persist-credentials: false
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.BANTO_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BANTO_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-issues: write
+          permission-actions: read
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          CF_READ_TOKEN: ${{ secrets.CF_READ_TOKEN }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        with:
+          github-token: ${{ steps.app.outputs.token }}
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/banto/signoff.cjs`);
+            await m.accept({ github, context, core });

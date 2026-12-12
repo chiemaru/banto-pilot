@@ -1,0 +1,291 @@
+# 守るファイル。STGを変えるのはこのワークフローだけ。モードは deploy(デプロイ)と restore(戻す)。
+# 起動するのは banto-control だけ(start ジョブが確かめる)。
+name: banto-deploy
+run-name: banto-deploy ${{ inputs.mode }} ${{ inputs.run_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [deploy, restore]
+        required: true
+      run_id:
+        required: true
+      target:
+        description: deploy はマージSHA、restore は accepted のバージョンID
+        required: true
+      reason:
+        description: restore の理由(restore_pending の理由と一致させる)
+        required: false
+        default: ""
+permissions: {}
+concurrency:
+  group: banto-stg
+  cancel-in-progress: false
+  queue: max
+env:
+  MODE: ${{ inputs.mode }}
+  RUN_ID: ${{ inputs.run_id }}
+  TARGET: ${{ inputs.target }}
+  REASON: ${{ inputs.reason }}
+  BANTO_PAUSED: ${{ vars.BANTO_PAUSED }}
+  BANTO_APP_LOGIN: ${{ vars.BANTO_APP_LOGIN }}
+  BANTO_OWNER_LOGIN: ${{ vars.BANTO_OWNER_LOGIN }}
+  BANTO_STG_URL: ${{ vars.BANTO_STG_URL }}
+  CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
+  CF_SCRIPT_NAME: ${{ vars.CF_SCRIPT_NAME }}
+  WRANGLER_VERSION: 4.173.1
+jobs:
+  start:
+    name: start
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: control
+    permissions:
+      contents: read
+    outputs:
+      ok: ${{ steps.s.outputs.ok }}
+      merge_sha: ${{ steps.s.outputs.merge_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/banto
+          persist-credentials: false
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.BANTO_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BANTO_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-actions: read
+      - id: s
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        with:
+          github-token: ${{ steps.app.outputs.token }}
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/banto/deploy.cjs`);
+            if (process.env.MODE === "deploy") await m.deployStart({ github, context, core });
+            else await m.restoreStart({ github, context, core });
+
+  build:
+    name: build
+    needs: start
+    if: needs.start.outputs.ok == 'true' && inputs.mode == 'deploy'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.target }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: node scripts/build.js "$TARGET"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          retention-days: 7
+
+  # STGへの書き込みはこのジョブだけ。リポジトリのコードは動かさない(wrangler がビルド済みの dist を送るだけ)。
+  stg:
+    name: stg
+    needs: [start, build]
+    if: always() && needs.start.outputs.ok == 'true' && (inputs.mode == 'restore' || needs.build.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: stg
+    permissions:
+      contents: read
+    outputs:
+      outcome: ${{ steps.result.outputs.outcome }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: .github/banto
+          persist-credentials: false
+          path: banto-main
+      - id: check
+        name: check
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        with:
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/banto-main/.github/banto/stg.cjs`);
+            await m.check({ github, context, core });
+      - if: steps.check.outputs.decision == 'write' && inputs.mode == 'deploy'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - id: write
+        name: write
+        if: steps.check.outputs.decision == 'write'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
+          TAG: ${{ steps.check.outputs.tag }}
+          MESSAGE: ${{ steps.check.outputs.message }}
+        run: |
+          set +e
+          if [ "$MODE" = "deploy" ]; then
+            cd dist && npx --yes "wrangler@${WRANGLER_VERSION}" deploy --tag "$TAG" --message "$MESSAGE"
+            rc=$?
+          else
+            body="$(jq -n --arg v "$TARGET" --arg m "banto restore run=$RUN_ID" '{strategy:"percentage",versions:[{version_id:$v,percentage:100}],annotations:{"workers/message":$m}}')"
+            resp="$(curl -sS --max-time 60 -X POST \
+              -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" -H "content-type: application/json" \
+              "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/workers/scripts/${CF_SCRIPT_NAME}/deployments" \
+              -d "$body")"
+            rc=$?
+            echo "$resp" | jq '{success, errors, id: .result.id}' || true
+            [ "$rc" = 0 ] && [ "$(echo "$resp" | jq -r .success)" = "true" ] || rc=1
+          fi
+          # 応答を受け取ったら必ず結果を出力する(結果が無い = 成否不明)
+          if [ "$rc" = 0 ]; then echo "outcome=success" >> "$GITHUB_OUTPUT"; else echo "outcome=failure" >> "$GITHUB_OUTPUT"; fi
+      - id: result
+        name: write-result
+        if: always() && (steps.write.outputs.outcome != '' || (steps.check.outputs.decision != '' && steps.check.outputs.decision != 'write'))
+        env:
+          W: ${{ steps.write.outputs.outcome }}
+          D: ${{ steps.check.outputs.decision }}
+        run: |
+          if [ -n "$W" ]; then o="$W"; elif [ "$D" = "skip" ]; then o="skipped"; else o="$D"; fi
+          echo "outcome=$o" >> "$GITHUB_OUTPUT"
+          echo "結果: $o"
+
+  record:
+    name: record
+    needs: [start, stg]
+    if: always() && needs.start.outputs.ok == 'true' && inputs.mode == 'deploy'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: control
+    permissions:
+      contents: read
+    outputs:
+      recorded: ${{ steps.r.outputs.recorded }}
+      version_id: ${{ steps.r.outputs.version_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/banto
+          persist-credentials: false
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.BANTO_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BANTO_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-actions: write
+      - id: r
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          WRITE_OUTCOME: ${{ needs.stg.outputs.outcome }}
+          CF_READ_TOKEN: ${{ secrets.CF_READ_TOKEN }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        with:
+          github-token: ${{ steps.app.outputs.token }}
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/banto/deploy.cjs`);
+            await m.deployRecord({ github, context, core });
+
+  # 受け入れテスト(秘密なし)。最初にアプリの版応答を照合する
+  acceptance:
+    name: acceptance
+    needs: [start, stg, record]
+    if: >-
+      always() && needs.start.outputs.ok == 'true' &&
+      ((inputs.mode == 'deploy' && needs.record.outputs.recorded == 'true') ||
+       (inputs.mode == 'restore' && (needs.stg.outputs.outcome == 'success' || needs.stg.outputs.outcome == 'skipped')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      STG_URL: ${{ vars.BANTO_STG_URL }}
+      EXPECT_VERSION: ${{ inputs.mode == 'deploy' && needs.record.outputs.version_id || inputs.target }}
+      EXPECT_SHA: ${{ inputs.mode == 'deploy' && inputs.target || needs.start.outputs.merge_sha }}
+    steps:
+      - name: 版応答の照合
+        id: v
+        run: |
+          sleep 10
+          if [ -z "$EXPECT_SHA" ]; then
+            # 初期版(マージSHAなし)は疎通だけ確かめる
+            curl -fsS -o /dev/null --max-time 20 "$STG_URL/"
+            echo "tests=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          for i in 1 2 3 4 5 6; do
+            got="$(curl -fsS --max-time 20 "$STG_URL/__version" || true)"
+            v="$(echo "$got" | jq -r .version_id 2>/dev/null)"; s="$(echo "$got" | jq -r .merge_sha 2>/dev/null)"
+            if [ "$v" = "$EXPECT_VERSION" ] && [ "$s" = "$EXPECT_SHA" ]; then echo "tests=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+            echo "待機中: 返った版 $v / $s"; sleep 10
+          done
+          echo "アプリが返した版が期待と違う"; exit 1
+      - if: steps.v.outputs.tests == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.EXPECT_SHA }}
+          persist-credentials: false
+      - if: steps.v.outputs.tests == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - if: steps.v.outputs.tests == 'true'
+        run: npm run test:acceptance
+      - name: e2e-result の名前を決める
+        if: inputs.mode == 'deploy'
+        id: n
+        run: |
+          h="$(printf %s "$STG_URL" | sha256sum | cut -c1-16)"
+          echo "name=e2e-result.${GITHUB_RUN_ATTEMPT}.${h}.${EXPECT_VERSION}.${EXPECT_SHA}" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/e2e" && printf '%s %s %s\n' "$STG_URL" "$EXPECT_VERSION" "$EXPECT_SHA" > "$RUNNER_TEMP/e2e/e2e-result.txt"
+      - if: inputs.mode == 'deploy'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.n.outputs.name }}
+          path: ${{ runner.temp }}/e2e/e2e-result.txt
+          retention-days: 30
+
+  confirm:
+    name: confirm
+    needs: [start, stg, record, acceptance]
+    if: always() && needs.start.outputs.ok == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: control
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/banto
+          persist-credentials: false
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.BANTO_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BANTO_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-issues: write
+          permission-actions: write
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          WRITE_OUTCOME: ${{ needs.stg.outputs.outcome }}
+          VERIFY_RESULT: ${{ needs.acceptance.result }}
+          CF_READ_TOKEN: ${{ secrets.CF_READ_TOKEN }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        with:
+          github-token: ${{ steps.app.outputs.token }}
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/banto/deploy.cjs`);
+            if (process.env.MODE === "deploy") await m.deployConfirm({ github, context, core });
+            else await m.restoreRecord({ github, context, core });

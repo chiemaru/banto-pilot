@@ -1,0 +1,161 @@
+# 守るファイル。命令コメント(/banto ...)を検証して実行する。定義は常にmainのもの(issue_comment)。
+name: banto-command
+on:
+  issue_comment:
+    types: [created]
+permissions: {}
+concurrency:
+  group: banto-command
+  cancel-in-progress: false
+env:
+  BANTO_PAUSED: ${{ vars.BANTO_PAUSED }}
+  BANTO_APP_ID: ${{ vars.BANTO_APP_ID }}
+  BANTO_APP_LOGIN: ${{ vars.BANTO_APP_LOGIN }}
+  BANTO_DOTS_LOGIN: ${{ vars.BANTO_DOTS_LOGIN }}
+  BANTO_OWNER_LOGIN: ${{ vars.BANTO_OWNER_LOGIN }}
+  BANTO_CLAUDE_APP_LOGIN: ${{ vars.BANTO_CLAUDE_APP_LOGIN }}
+  BANTO_STG_URL: ${{ vars.BANTO_STG_URL }}
+  CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
+  CF_SCRIPT_NAME: ${{ vars.CF_SCRIPT_NAME }}
+jobs:
+  control:
+    name: control
+    if: >-
+      startsWith(github.event.comment.body, '/banto ') &&
+      (github.event.comment.user.login == vars.BANTO_DOTS_LOGIN || github.event.comment.user.login == vars.BANTO_OWNER_LOGIN)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: control
+    permissions:
+      contents: read
+    outputs:
+      action: ${{ steps.c.outputs.action }}
+      run_id: ${{ steps.c.outputs.run_id }}
+      jira_key: ${{ steps.c.outputs.jira_key }}
+      jira_summary: ${{ steps.c.outputs.jira_summary }}
+      criteria: ${{ steps.c.outputs.criteria }}
+      branch: ${{ steps.c.outputs.branch }}
+      pr_title_prefix: ${{ steps.c.outputs.pr_title_prefix }}
+      pr: ${{ steps.c.outputs.pr }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/banto
+          persist-credentials: false
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.BANTO_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BANTO_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: read
+          permission-actions: write
+      - id: c
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          CF_READ_TOKEN: ${{ secrets.CF_READ_TOKEN }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          JIRA_BASE_URL: ${{ vars.JIRA_BASE_URL }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+        with:
+          github-token: ${{ steps.app.outputs.token }}
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/banto/command.cjs`);
+            await m.control({ github, context, core });
+
+  claude:
+    name: claude
+    needs: control
+    if: startsWith(needs.control.outputs.action, 'claude-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: claude
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      id-token: write
+    env:
+      RUN_ID: ${{ needs.control.outputs.run_id }}
+      MODE: ${{ needs.control.outputs.action == 'claude-fix' && 'fix' || 'implement' }}
+      BRANCH: ${{ needs.control.outputs.branch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      # 始める直前に、ロックの先頭を読み直す(公開リポジトリなので読み取りだけで読める)
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/banto/command.cjs`);
+            await m.beforeClaude({ github, context, core });
+      - name: 作業ブランチを用意する
+        run: |
+          [[ "$BRANCH" =~ ^banto/[A-Z][A-Z0-9]{0,9}-[0-9]{1,6}-r[0-9]{1,3}$ ]]
+          if git ls-remote --exit-code origin "refs/heads/$BRANCH" >/dev/null; then
+            git fetch origin "$BRANCH" && git checkout -B "$BRANCH" FETCH_HEAD
+          else
+            git checkout -B "$BRANCH"
+          fi
+      - uses: anthropics/claude-code-action@a052a3efa871868d76f33efdaf97d0a367b6798d # v1.0.297
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_args: >-
+            --max-turns 60
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(npm test),Bash(npm run test:*),Bash(node --test:*),Bash(git status:*),Bash(git diff:*),Bash(git add:*),Bash(git commit:*),Bash(git push origin ${{ needs.control.outputs.branch }}),Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh api repos/${{ github.repository }}/pulls/*)"
+          prompt: |
+            あなたは番頭はんの実装担当です。リポジトリの CLAUDE.md の規則に必ず従ってください。
+
+            - モード: ${{ env.MODE }}
+            - run ID: ${{ needs.control.outputs.run_id }}
+            - Jiraキー: ${{ needs.control.outputs.jira_key }}
+            - 概要: ${{ needs.control.outputs.jira_summary }}
+            - 作業ブランチ(これ以外に push しない): ${{ needs.control.outputs.branch }}
+            - PR番号(修正のとき): ${{ needs.control.outputs.pr }}
+            - 受け入れ条件(JSON。番号 n ごとに test/acceptance/ に「AC-n」を名前に含むテストを書く):
+              ${{ needs.control.outputs.criteria }}
+
+            実装(implement)のとき: 受け入れ条件を満たすよう src/ と test/ を変更し、`npm test` が通ることを確かめてから、
+            作業ブランチにコミットして `git push origin ${{ needs.control.outputs.branch }}` し、
+            `gh pr create --base main --head ${{ needs.control.outputs.branch }} --title "${{ needs.control.outputs.pr_title_prefix }}<短い説明>" --body "<変更の説明>"` でPRを1件だけ作ってください。
+            修正(fix)のとき: PRに付いたCodexの指摘を `gh api` で読み、直してから同じブランチに push してください。PRを新しく作らないでください。
+            守るファイル(.github/ 以下、CLAUDE.md、wrangler.toml)は変更しないでください。テストを消したり skip/only を付けたりしないでください。
+            公開リポジトリです。秘密・社外秘・個人情報を書かないでください。
+
+  record:
+    name: record
+    needs: [control, claude]
+    if: always() && startsWith(needs.control.outputs.action, 'claude-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: control
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/banto
+          persist-credentials: false
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.BANTO_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BANTO_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: read
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          RUN_ID: ${{ needs.control.outputs.run_id }}
+          MODE: ${{ needs.control.outputs.action == 'claude-fix' && 'fix' || 'implement' }}
+          CLAUDE_RESULT: ${{ needs.claude.result }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        with:
+          github-token: ${{ steps.app.outputs.token }}
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/banto/command.cjs`);
+            await m.afterClaude({ github, context, core });

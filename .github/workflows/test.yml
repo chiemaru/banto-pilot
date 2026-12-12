@@ -1,0 +1,54 @@
+# 守るファイル。PRのコードを動かすのはこのワークフローの test ジョブだけ(書き込み権限・秘密なし)。
+name: test
+run-name: test PR#${{ github.event.pull_request.number }} ${{ github.event.pull_request.head.sha }}
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+concurrency:
+  group: banto-test-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  checkout:
+    name: checkout
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - id: sha
+        env:
+          EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          actual="$(git rev-parse HEAD)"
+          [[ "$actual" =~ ^[0-9a-f]{40}$ && "$EVENT_HEAD" =~ ^[0-9a-f]{40}$ && "$PR" =~ ^[0-9]+$ ]]
+          echo "sha=$actual" >> "$GITHUB_OUTPUT"
+          echo "name=tested-sha.${PR}.${EVENT_HEAD}.${actual}.${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/tested" && printf '%s %s %s\n' "$PR" "$EVENT_HEAD" "$actual" > "$RUNNER_TEMP/tested/tested-sha.txt"
+      # PRのコードを動かす前に記録する
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.sha.outputs.name }}
+          path: ${{ runner.temp }}/tested/tested-sha.txt
+          retention-days: 30
+  test:
+    name: test
+    needs: checkout
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.checkout.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm test
+      - run: npm run test:control
