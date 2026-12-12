@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "DEPLOYING",
+  "stage": "DEPLOYED",
   "blocked_from": null,
   "run_id": "AIBAGAN-20-r1",
   "jira": "AIBAGAN-20",
@@ -14,7 +14,12 @@
   "pr": 14,
   "head_sha": "4506de88c05a40fb71c9bc6ba1c534292004bc9b",
   "merge_sha": "ed34463cc0099749c7cc5be7cd9e41cba56f4fa4",
-  "candidate": null,
+  "candidate": {
+    "version_id": "44487397-bb69-47e0-aa2a-53df8ee5cb44",
+    "deployment_id": "b05b9f22-ef9d-4d21-9a75-6226465ecfeb",
+    "at": "2026-12-12T23:17:44.373Z",
+    "merge_sha": "ed34463cc0099749c7cc5be7cd9e41cba56f4fa4"
+  },
   "accepted": {
     "version_id": "808080d3-5fb1-4a00-a2ff-50b730f83cbd",
     "deployment_id": "65cbc830-53d5-422e-8051-465d9ca14f6c",
@@ -55,9 +60,9 @@
     "workflow": "bantohan-deploy",
     "run_id": 49039168112,
     "attempt": 1,
-    "job": "record",
+    "job": "confirm",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-12T23:17:44.733Z",
+  "at": "2026-12-12T23:18:15.215Z",
   "jira_summary": "試験ページの一番下に著作権表示を追加する"
 }
