@@ -12,6 +12,11 @@ export function handle(request, env) {
       { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } },
     );
   }
+  if (url.pathname === "/health") {
+    return new Response("ok", {
+      headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+    });
+  }
   if (url.pathname === "/" || url.pathname === "/index.html") {
     return new Response(renderPage(), {
       headers: { "content-type": "text/html; charset=utf-8" },
