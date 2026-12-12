@@ -14,7 +14,7 @@
       "text": "/health にアクセスすると、状態コード200で本文「ok」が返る"
     }
   ],
-  "issue": null,
+  "issue": 9,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -51,6 +51,6 @@
     "command": "/bantohan start AIBAGAN-19",
     "comment_id": 7648622381
   },
-  "at": "2026-12-12T08:48:58.827Z",
+  "at": "2026-12-12T08:49:01.586Z",
   "jira_summary": "試験ページに案内文と健康確認の口を追加する"
 }
