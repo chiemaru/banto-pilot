@@ -61,13 +61,15 @@ jobs:
           else
             git checkout -B "$BRANCH"
           fi
-      - uses: anthropics/claude-code-action@a052a3efa871868d76f33efdaf97d0a367b6798d # v1.0.297
+      - id: claude
+        uses: anthropics/claude-code-action@a052a3efa871868d76f33efdaf97d0a367b6798d # v1.0.297
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           allowed_bots: ${{ vars.BANTOHAN_APP_LOGIN }}
           claude_args: >-
             --max-turns 60
-            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(npm test),Bash(npm run test:*),Bash(node --test:*),Bash(git status:*),Bash(git diff:*),Bash(git add:*),Bash(git commit:*),Bash(git push origin ${{ steps.lock.outputs.branch }}),Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh api repos/${{ github.repository }}/pulls/*)"
+            --permission-mode acceptEdits
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(ls:*),Bash(cat:*),Bash(git log:*),Bash(npm test),Bash(npm test:*),Bash(npm run test:*),Bash(node --test:*),Bash(git status:*),Bash(git diff:*),Bash(git add:*),Bash(git commit:*),Bash(git push origin ${{ steps.lock.outputs.branch }}),Bash(git push -u origin ${{ steps.lock.outputs.branch }}),Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh api repos/${{ github.repository }}/pulls/*)"
           prompt: |
             あなたは番頭はんの実装担当です。リポジトリの CLAUDE.md の規則に必ず従ってください。
 
@@ -86,6 +88,33 @@ jobs:
             修正(fix)のとき: PRに付いたCodexの指摘を `gh api` で読み、直してから同じブランチに push してください。PRを新しく作らないでください。
             守るファイル(.github/ 以下、CLAUDE.md、wrangler.toml)は変更しないでください。テストを消したり skip/only を付けたりしないでください。
             公開リポジトリです。秘密・社外秘・個人情報を書かないでください。
+
+            コマンドの書き方(許可されたコマンドだけが動きます):
+            - コマンドは1つずつ実行し、`cd ... &&`、`;`、`|`、`$(...)`、ヒアドキュメントでつながないでください。
+            - コミットは `git add <ファイル>` のあと `git commit -m "<1行のメッセージ>"` で行ってください。
+            - ファイルの作成・変更は Edit / Write を使ってください。
+
+      # 許可されずに止められた操作を、実行の画面の要約に出す(コマンドの先頭だけ。原因の調べ用)
+      - name: 止められた操作
+        if: always() && steps.claude.outputs.execution_file != ''
+        env:
+          EXEC_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            let data; try { data = JSON.parse(fs.readFileSync(process.env.EXEC_FILE, "utf8")); } catch (e) { console.log("実行記録を読めない: " + e.message); process.exit(0); }
+            const msgs = Array.isArray(data) ? data : [data];
+            const res = msgs.filter((m) => m && m.type === "result").pop() || {};
+            const ds = res.permission_denials || [];
+            const lines = ["### 止められた操作: " + ds.length + " 件"];
+            for (const d of ds) {
+              const i = d.tool_input || {};
+              const what = String(i.command ?? i.file_path ?? i.path ?? "").replace(/\s+/g, " ").slice(0, 160);
+              lines.push("- " + d.tool_name + ": `" + what.replace(/`/g, "\u02cb") + "`");
+            }
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+            console.log(lines.join("\n"));
+          '
 
   record:
     name: record
