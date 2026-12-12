@@ -12,6 +12,7 @@ export function renderPage() {
 <body>
 <main>
 <h1>${TITLE}</h1>
+<p id="notice">番頭はんの試験チケットで追加した案内です。</p>
 <p id="message">このページは番頭はんの動作確認用です。</p>
 </main>
 </body>
