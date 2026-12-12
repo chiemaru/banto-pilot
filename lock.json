@@ -1,25 +1,15 @@
 {
   "v": 1,
-  "stage": "DEPLOYED",
+  "stage": "FREE",
   "blocked_from": null,
-  "run_id": "AIBAGAN-20-r1",
-  "jira": "AIBAGAN-20",
-  "criteria": [
-    {
-      "n": 1,
-      "text": "ページの一番下に「© 2026 chiemaru」と表示される"
-    }
-  ],
-  "issue": 13,
-  "pr": 14,
-  "head_sha": "4506de88c05a40fb71c9bc6ba1c534292004bc9b",
-  "merge_sha": "ed34463cc0099749c7cc5be7cd9e41cba56f4fa4",
-  "candidate": {
-    "version_id": "44487397-bb69-47e0-aa2a-53df8ee5cb44",
-    "deployment_id": "b05b9f22-ef9d-4d21-9a75-6226465ecfeb",
-    "at": "2026-12-12T23:17:44.373Z",
-    "merge_sha": "ed34463cc0099749c7cc5be7cd9e41cba56f4fa4"
-  },
+  "run_id": null,
+  "jira": null,
+  "criteria": [],
+  "issue": null,
+  "pr": null,
+  "head_sha": null,
+  "merge_sha": null,
+  "candidate": null,
   "accepted": {
     "version_id": "808080d3-5fb1-4a00-a2ff-50b730f83cbd",
     "deployment_id": "65cbc830-53d5-422e-8051-465d9ca14f6c",
@@ -28,29 +18,11 @@
     "approved_by": "shin-arita",
     "approved_at": "2026-12-12T09:45:30.711Z"
   },
-  "deploy_run": {
-    "id": 49039168112,
-    "attempt": 1
-  },
-  "deployed": {
-    "version_id": "44487397-bb69-47e0-aa2a-53df8ee5cb44",
-    "deployment_id": "b05b9f22-ef9d-4d21-9a75-6226465ecfeb",
-    "at": "2026-12-12T23:17:44.373Z"
-  },
-  "restore_pending": {
-    "reason": "却下",
-    "at": "2026-12-12T23:31:52.213Z"
-  },
-  "restore_run": {
-    "id": 49040645847,
-    "attempt": 1
-  },
-  "signoff_run": {
-    "id": 49039334737,
-    "attempt": 1,
-    "active_version": "44487397-bb69-47e0-aa2a-53df8ee5cb44",
-    "at": "2026-12-12T23:18:25.504Z"
-  },
+  "deploy_run": null,
+  "deployed": null,
+  "restore_pending": null,
+  "restore_run": null,
+  "signoff_run": null,
   "counts": {
     "implement_retry": 0,
     "fix": 0,
@@ -62,18 +34,17 @@
       "AIBAGAN-20": 1
     }
   },
-  "gate_wait_since": "2026-12-12T23:13:54.632Z",
-  "gate_wait_head": "4506de88c05a40fb71c9bc6ba1c534292004bc9b",
-  "codex_requested_for": "4506de88c05a40fb71c9bc6ba1c534292004bc9b",
+  "gate_wait_since": null,
+  "gate_wait_head": null,
+  "codex_requested_for": null,
   "reason": "rejected",
-  "last_run_id": "AIBAGAN-19-r2",
+  "last_run_id": "AIBAGAN-20-r1",
   "evidence": {
     "workflow": "bantohan-deploy",
     "run_id": 49040645847,
     "attempt": 1,
-    "job": "start",
+    "job": "confirm",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-12T23:32:05.480Z",
-  "jira_summary": "試験ページの一番下に著作権表示を追加する"
+  "at": "2026-12-12T23:32:54.878Z"
 }
