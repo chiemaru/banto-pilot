@@ -41,7 +41,7 @@
   },
   "gate_wait_since": "2026-12-12T23:13:54.632Z",
   "gate_wait_head": "4506de88c05a40fb71c9bc6ba1c534292004bc9b",
-  "codex_requested_for": null,
+  "codex_requested_for": "4506de88c05a40fb71c9bc6ba1c534292004bc9b",
   "reason": null,
   "last_run_id": "AIBAGAN-19-r2",
   "evidence": {
@@ -51,6 +51,6 @@
     "job": "judge",
     "actor": "claude[bot]"
   },
-  "at": "2026-12-12T23:13:54.632Z",
+  "at": "2026-12-12T23:13:57.482Z",
   "jira_summary": "試験ページの一番下に著作権表示を追加する"
 }
