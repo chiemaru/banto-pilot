@@ -36,6 +36,7 @@
 
 - `/bantohan init` を追加した(準備のときに、Shinが置いた初期版を `accepted` として登録するためだけの命令。ロックがまだ無いときだけ動く)
 - `tested-sha` と `e2e-result` の中身は成果物の**名前**に入れた(成果物を取り出して展開せずに、APIの文字列だけで照合するため)
+- `bantohan-gate` は `pull_request_target` を使わない(GitHubが2026年12月2日から公開リポジトリで既定で禁止したため。PRへのpushは `test` の完了で再判定する)
 - Codex のスレッド解決はActionsの起動条件に無いため、15分ごとの判定と `/bantohan check` で拾う
 - 見張り役の通知用に Environment `notify` を足した(Slack Webhook とCloudflareの読み取りトークンだけを置く)
 - `concurrency.queue: max` は2026年5月の新機能で、手元の検査ツール(actionlint)はまだ知らない。V-38で確かめる
