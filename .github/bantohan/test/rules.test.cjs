@@ -3,24 +3,24 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const R = require("../rules.cjs");
 
-const cfg = { dotsLogin: "chiemaru-banto", ownerLogin: "shin-arita", appLogin: "banto-control[bot]" };
+const cfg = { dotsLogin: "chiemaru-bantohan", ownerLogin: "shin-arita", appLogin: "bantohan-control[bot]" };
 const SHA = "a".repeat(40);
 const SHA2 = "b".repeat(40);
 const UUID = "11111111-2222-3333-4444-555555555555";
 
 test("命令: 書いた人・場所・書式が合うものだけ受け付ける", () => {
-  assert.deepEqual(R.parseCommand("/banto start BP-12", "chiemaru-banto", "issue", cfg), { cmd: "start", jira: "BP-12" });
-  assert.equal(R.parseCommand("/banto start BP-12", "shin-arita", "issue", cfg), null);
-  assert.equal(R.parseCommand("/banto start BP-12", "chiemaru-banto", "pr", cfg), null);
-  assert.equal(R.parseCommand("/banto start BP-12; rm -rf /", "chiemaru-banto", "issue", cfg), null);
-  assert.equal(R.parseCommand("/banto start BP-12\n/banto check", "chiemaru-banto", "issue", cfg), null);
-  assert.deepEqual(R.parseCommand("/banto fix BP-12-r1 round=2", "chiemaru-banto", "pr", cfg), { cmd: "fix", runId: "BP-12-r1", round: 2 });
-  assert.equal(R.parseCommand("/banto fix BP-12-r1 round=3", "chiemaru-banto", "pr", cfg), null);
-  assert.deepEqual(R.parseCommand("/banto retry BP-12-r1 deploy", "chiemaru-banto", "issue", cfg), { cmd: "retry", runId: "BP-12-r1", what: "deploy" });
-  assert.deepEqual(R.parseCommand("/banto check", "shin-arita", "issue", cfg), { cmd: "check" });
-  assert.deepEqual(R.parseCommand("/banto release BP-12-r1 confirm-unknown", "shin-arita", "issue", cfg), { cmd: "release", runId: "BP-12-r1", mode: "confirm-unknown" });
-  assert.equal(R.parseCommand("/banto release BP-12-r1", "chiemaru-banto", "issue", cfg), null, "release はShinだけ");
-  assert.equal(R.parseCommand("/banto init", "chiemaru-banto", "issue", cfg), null, "init はShinだけ");
+  assert.deepEqual(R.parseCommand("/bantohan start BP-12", "chiemaru-bantohan", "issue", cfg), { cmd: "start", jira: "BP-12" });
+  assert.equal(R.parseCommand("/bantohan start BP-12", "shin-arita", "issue", cfg), null);
+  assert.equal(R.parseCommand("/bantohan start BP-12", "chiemaru-bantohan", "pr", cfg), null);
+  assert.equal(R.parseCommand("/bantohan start BP-12; rm -rf /", "chiemaru-bantohan", "issue", cfg), null);
+  assert.equal(R.parseCommand("/bantohan start BP-12\n/bantohan check", "chiemaru-bantohan", "issue", cfg), null);
+  assert.deepEqual(R.parseCommand("/bantohan fix BP-12-r1 round=2", "chiemaru-bantohan", "pr", cfg), { cmd: "fix", runId: "BP-12-r1", round: 2 });
+  assert.equal(R.parseCommand("/bantohan fix BP-12-r1 round=3", "chiemaru-bantohan", "pr", cfg), null);
+  assert.deepEqual(R.parseCommand("/bantohan retry BP-12-r1 deploy", "chiemaru-bantohan", "issue", cfg), { cmd: "retry", runId: "BP-12-r1", what: "deploy" });
+  assert.deepEqual(R.parseCommand("/bantohan check", "shin-arita", "issue", cfg), { cmd: "check" });
+  assert.deepEqual(R.parseCommand("/bantohan release BP-12-r1 confirm-unknown", "shin-arita", "issue", cfg), { cmd: "release", runId: "BP-12-r1", mode: "confirm-unknown" });
+  assert.equal(R.parseCommand("/bantohan release BP-12-r1", "chiemaru-bantohan", "issue", cfg), null, "release はShinだけ");
+  assert.equal(R.parseCommand("/bantohan init", "chiemaru-bantohan", "issue", cfg), null, "init はShinだけ");
 });
 
 test("run ID は Jiraキーごとの連番", () => {
@@ -93,7 +93,7 @@ test("成否不明の分類", () => {
 
 test("有効な承認依頼の判定", () => {
   const s = { ...R.initialState(), stage: "DEPLOYED", run_id: "BP-1-r1", candidate: { version_id: UUID }, signoff_run: { id: 10, attempt: 1 } };
-  const run = { id: 10, path: ".github/workflows/banto-signoff.yml", event: "workflow_dispatch", triggering_actor: { login: "banto-control[bot]" } };
+  const run = { id: 10, path: ".github/workflows/bantohan-signoff.yml", event: "workflow_dispatch", triggering_actor: { login: "bantohan-control[bot]" } };
   assert.deepEqual(R.validSignoff(s, run, cfg), []);
   assert.ok(R.validSignoff(s, { ...run, id: 11 }, cfg).length, "以前の承認依頼は無効");
   assert.ok(R.validSignoff({ ...s, restore_pending: { reason: "x" } }, run, cfg).length);

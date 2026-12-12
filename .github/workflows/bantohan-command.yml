@@ -1,28 +1,28 @@
-# 守るファイル。命令コメント(/banto ...)を検証して実行する。定義は常にmainのもの(issue_comment)。
-name: banto-command
+# 守るファイル。命令コメント(/bantohan ...)を検証して実行する。定義は常にmainのもの(issue_comment)。
+name: bantohan-command
 on:
   issue_comment:
     types: [created]
 permissions: {}
 concurrency:
-  group: banto-command
+  group: bantohan-command
   cancel-in-progress: false
 env:
-  BANTO_PAUSED: ${{ vars.BANTO_PAUSED }}
-  BANTO_APP_ID: ${{ vars.BANTO_APP_ID }}
-  BANTO_APP_LOGIN: ${{ vars.BANTO_APP_LOGIN }}
-  BANTO_DOTS_LOGIN: ${{ vars.BANTO_DOTS_LOGIN }}
-  BANTO_OWNER_LOGIN: ${{ vars.BANTO_OWNER_LOGIN }}
-  BANTO_CLAUDE_APP_LOGIN: ${{ vars.BANTO_CLAUDE_APP_LOGIN }}
-  BANTO_STG_URL: ${{ vars.BANTO_STG_URL }}
+  BANTOHAN_PAUSED: ${{ vars.BANTOHAN_PAUSED }}
+  BANTOHAN_APP_ID: ${{ vars.BANTOHAN_APP_ID }}
+  BANTOHAN_APP_LOGIN: ${{ vars.BANTOHAN_APP_LOGIN }}
+  BANTOHAN_DOTS_LOGIN: ${{ vars.BANTOHAN_DOTS_LOGIN }}
+  BANTOHAN_OWNER_LOGIN: ${{ vars.BANTOHAN_OWNER_LOGIN }}
+  BANTOHAN_CLAUDE_APP_LOGIN: ${{ vars.BANTOHAN_CLAUDE_APP_LOGIN }}
+  BANTOHAN_STG_URL: ${{ vars.BANTOHAN_STG_URL }}
   CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
   CF_SCRIPT_NAME: ${{ vars.CF_SCRIPT_NAME }}
 jobs:
   control:
     name: control
     if: >-
-      startsWith(github.event.comment.body, '/banto ') &&
-      (github.event.comment.user.login == vars.BANTO_DOTS_LOGIN || github.event.comment.user.login == vars.BANTO_OWNER_LOGIN)
+      startsWith(github.event.comment.body, '/bantohan ') &&
+      (github.event.comment.user.login == vars.BANTOHAN_DOTS_LOGIN || github.event.comment.user.login == vars.BANTOHAN_OWNER_LOGIN)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: control
@@ -40,13 +40,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          sparse-checkout: .github/banto
+          sparse-checkout: .github/bantohan
           persist-credentials: false
       - id: app
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          client-id: ${{ vars.BANTO_APP_CLIENT_ID }}
-          private-key: ${{ secrets.BANTO_APP_PRIVATE_KEY }}
+          client-id: ${{ vars.BANTOHAN_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BANTOHAN_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-issues: write
           permission-pull-requests: read
@@ -62,7 +62,7 @@ jobs:
         with:
           github-token: ${{ steps.app.outputs.token }}
           script: |
-            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/banto/command.cjs`);
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/bantohan/command.cjs`);
             await m.control({ github, context, core });
 
   claude:
@@ -91,11 +91,11 @@ jobs:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
-            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/banto/command.cjs`);
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/bantohan/command.cjs`);
             await m.beforeClaude({ github, context, core });
       - name: 作業ブランチを用意する
         run: |
-          [[ "$BRANCH" =~ ^banto/[A-Z][A-Z0-9]{0,9}-[0-9]{1,6}-r[0-9]{1,3}$ ]]
+          [[ "$BRANCH" =~ ^bantohan/[A-Z][A-Z0-9]{0,9}-[0-9]{1,6}-r[0-9]{1,3}$ ]]
           if git ls-remote --exit-code origin "refs/heads/$BRANCH" >/dev/null; then
             git fetch origin "$BRANCH" && git checkout -B "$BRANCH" FETCH_HEAD
           else
@@ -138,13 +138,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          sparse-checkout: .github/banto
+          sparse-checkout: .github/bantohan
           persist-credentials: false
       - id: app
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          client-id: ${{ vars.BANTO_APP_CLIENT_ID }}
-          private-key: ${{ secrets.BANTO_APP_PRIVATE_KEY }}
+          client-id: ${{ vars.BANTOHAN_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BANTOHAN_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-issues: write
           permission-pull-requests: read
@@ -157,5 +157,5 @@ jobs:
         with:
           github-token: ${{ steps.app.outputs.token }}
           script: |
-            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/banto/command.cjs`);
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/bantohan/command.cjs`);
             await m.afterClaude({ github, context, core });

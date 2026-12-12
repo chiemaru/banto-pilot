@@ -1,4 +1,4 @@
-// banto-deploy の stg ジョブの「確認の手順」。書き込みの前にロックとSTGの状態を読み直す。守るファイル。
+// bantohan-deploy の stg ジョブの「確認の手順」。書き込みの前にロックとSTGの状態を読み直す。守るファイル。
 // ここでは書き込まない。書き込みはワークフローの write 手順(版を固定した wrangler / curl)だけが行う。
 "use strict";
 

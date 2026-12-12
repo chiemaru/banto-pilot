@@ -5,22 +5,22 @@
 const crypto = require("node:crypto");
 const R = require("./rules.cjs");
 
-const LOCK_BRANCH = "banto-lock";
+const LOCK_BRANCH = "bantohan-lock";
 const LOCK_FILE = "lock.json";
 
 function cfgFromEnv(env = process.env) {
   return {
-    appLogin: env.BANTO_APP_LOGIN || "banto-control[bot]",
-    appSlug: env.BANTO_APP_SLUG || "banto-control",
-    dotsLogin: env.BANTO_DOTS_LOGIN || "chiemaru-banto",
-    ownerLogin: env.BANTO_OWNER_LOGIN || "shin-arita",
-    claudeAppLogin: env.BANTO_CLAUDE_APP_LOGIN || "claude[bot]",
-    codexLogin: env.BANTO_CODEX_LOGIN || "chatgpt-codex-connector[bot]",
-    codexCleanPattern: env.BANTO_CODEX_CLEAN_PATTERN || "",
-    paused: String(env.BANTO_PAUSED || "").toLowerCase() === "true",
-    stgUrl: env.BANTO_STG_URL || "",
+    appLogin: env.BANTOHAN_APP_LOGIN || "bantohan-control[bot]",
+    appSlug: env.BANTOHAN_APP_SLUG || "bantohan-control",
+    dotsLogin: env.BANTOHAN_DOTS_LOGIN || "chiemaru-bantohan",
+    ownerLogin: env.BANTOHAN_OWNER_LOGIN || "shin-arita",
+    claudeAppLogin: env.BANTOHAN_CLAUDE_APP_LOGIN || "claude[bot]",
+    codexLogin: env.BANTOHAN_CODEX_LOGIN || "chatgpt-codex-connector[bot]",
+    codexCleanPattern: env.BANTOHAN_CODEX_CLEAN_PATTERN || "",
+    paused: String(env.BANTOHAN_PAUSED || "").toLowerCase() === "true",
+    stgUrl: env.BANTOHAN_STG_URL || "",
     cfAccount: env.CF_ACCOUNT_ID || "",
-    cfScript: env.CF_SCRIPT_NAME || "banto-pilot-stg",
+    cfScript: env.CF_SCRIPT_NAME || "bantohan-pilot-stg",
     cfReadToken: env.CF_READ_TOKEN || "",
     slackWebhook: env.SLACK_WEBHOOK_URL || "",
   };
@@ -68,7 +68,7 @@ async function writeLock(github, repo, lock, nextState, summary, evidence) {
 
 async function createLock(github, repo, state, evidence) {
   const s = { ...state, evidence, at: new Date().toISOString() };
-  const sha = await commitState(github, repo, s, [], "banto-lock: init");
+  const sha = await commitState(github, repo, s, [], "bantohan-lock: init");
   await github.rest.git.createRef({ ...repo, ref: `refs/heads/${LOCK_BRANCH}`, sha });
   return { sha, state: s };
 }
@@ -139,21 +139,21 @@ async function runJobs(github, repo, runId, attempt) {
 
 async function findRunPRs(github, repo, runId) {
   const all = await github.paginate(github.rest.pulls.list, { ...repo, state: "all", per_page: 100 });
-  const related = all.filter((p) => (p.title ?? "").includes(runId) || p.head?.ref === `banto/${runId}`);
+  const related = all.filter((p) => (p.title ?? "").includes(runId) || p.head?.ref === `bantohan/${runId}`);
   return related;
 }
 
 function isLegitPR(pr, runId, cfg, repo) {
   return (
     pr.user?.login === cfg.claudeAppLogin &&
-    pr.head?.ref === `banto/${runId}` &&
+    pr.head?.ref === `bantohan/${runId}` &&
     pr.head?.repo?.full_name === `${repo.owner}/${repo.repo}` &&
     pr.base?.ref === "main" &&
     (pr.title ?? "").startsWith(`[${runId}] `)
   );
 }
 
-// ---------- Cloudflare(読み取り。書き込みは banto-deploy の stg ジョブだけ) ----------
+// ---------- Cloudflare(読み取り。書き込みは bantohan-deploy の stg ジョブだけ) ----------
 
 async function cf(cfg, token, path, init = {}) {
   const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${cfg.cfAccount}/workers/scripts/${cfg.cfScript}${path}`, {
@@ -267,8 +267,8 @@ async function verifyRules(github, repo, cfg, appId) {
   if (!has("update")) why.push("更新者の制限が無い");
   const sc = rules.find((x) => x.type === "required_status_checks");
   const checks = sc?.parameters?.required_status_checks ?? [];
-  if (!(checks.length === 1 && checks[0].context === "banto-gate" && String(checks[0].integration_id) === String(appId))) {
-    why.push("必須チェックが banto-gate(送り元 banto-control)の1つだけになっていない");
+  if (!(checks.length === 1 && checks[0].context === "bantohan-gate" && String(checks[0].integration_id) === String(appId))) {
+    why.push("必須チェックが bantohan-gate(送り元 bantohan-control)の1つだけになっていない");
   }
   if (!sc?.parameters?.strict_required_status_checks_policy) why.push("「マージ前に最新にする」が無効");
   const pr = rules.find((x) => x.type === "pull_request");
@@ -281,7 +281,7 @@ async function setGate(github, repo, sha, state, description) {
     ...repo,
     sha,
     state,
-    context: "banto-gate",
+    context: "bantohan-gate",
     description: String(description).slice(0, 139),
   });
 }

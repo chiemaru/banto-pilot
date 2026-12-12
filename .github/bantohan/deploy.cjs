@@ -1,4 +1,4 @@
-// banto-deploy の制御ジョブ(デプロイと戻す)。守るファイル。
+// bantohan-deploy の制御ジョブ(デプロイと戻す)。守るファイル。
 // STGへの書き込みそのものはワークフローの stg ジョブ(版を固定した wrangler と curl)だけが行う。
 "use strict";
 
@@ -18,10 +18,10 @@ function inputs() {
   return { mode, runId, target, reason };
 }
 
-// 起動したのが banto-control であること
+// 起動したのが bantohan-control であること
 function assertDispatcher(context, cfg) {
   const who = context.payload.sender?.login ?? context.actor;
-  if (who !== cfg.appLogin) throw new Error(`起動した主体が banto-control ではない(${who})`);
+  if (who !== cfg.appLogin) throw new Error(`起動した主体が bantohan-control ではない(${who})`);
 }
 
 
@@ -44,7 +44,7 @@ async function deployStart({ github, context, core }) {
   const r = await IO.updateLock(github, repo, IO.evidenceFrom(context), (s) => {
     const o = R.checkOrder(s, { runId, stages: ["MERGED"] }, cfg.paused);
     if (!o.ok || s.merge_sha !== target) return null;
-    return { next: { ...s, stage: "DEPLOYING", deploy_run: me, deployed: null }, summary: `banto-lock: deploying ${runId}` };
+    return { next: { ...s, stage: "DEPLOYING", deploy_run: me, deployed: null }, summary: `bantohan-lock: deploying ${runId}` };
   });
   core.setOutput("ok", r.done ? "true" : "false");
   if (!r.done) core.info(`デプロイを始めない: ${r.why}`);
@@ -70,17 +70,17 @@ async function deployRecord({ github, context, core }) {
   if (!v || !ann || ann.runId !== runId || ann.mergeSha !== target || !R.deploysOnly(active, v)) {
     await IO.updateLock(github, repo, evidence, (s) =>
       s.stage === "DEPLOYING" && s.run_id === runId && !s.restore_pending
-        ? { next: { ...s, restore_pending: { reason: "注記の不一致", at: new Date().toISOString() } }, summary: `banto-lock: restore pending ${runId}` }
+        ? { next: { ...s, restore_pending: { reason: "注記の不一致", at: new Date().toISOString() } }, summary: `bantohan-lock: restore pending ${runId}` }
         : null,
     );
-    await IO.dispatch(github, repo, "banto-deploy.yml", { mode: "restore", run_id: runId, target: lock.state.accepted.version_id, reason: "注記の不一致" });
+    await IO.dispatch(github, repo, "bantohan-deploy.yml", { mode: "restore", run_id: runId, target: lock.state.accepted.version_id, reason: "注記の不一致" });
     core.setOutput("recorded", "false");
     return;
   }
   const deployed = { version_id: v, deployment_id: active.id, at: new Date().toISOString() };
   const r = await IO.updateLock(github, repo, evidence, (s) =>
     s.stage === "DEPLOYING" && s.run_id === runId && s.deploy_run?.id === me.id && s.deploy_run?.attempt === me.attempt
-      ? { next: { ...s, deployed }, summary: `banto-lock: deployed ${runId}` }
+      ? { next: { ...s, deployed }, summary: `bantohan-lock: deployed ${runId}` }
       : null,
   );
   core.setOutput("recorded", r.done ? "true" : "false");
@@ -100,14 +100,14 @@ async function deployConfirm({ github, context, core }) {
   const writeOutcome = await writeOutcomeOf(github, repo, me);
   if (writeOutcome === "stop") {
     await IO.updateLock(github, repo, evidence, (st) =>
-      st.stage === "DEPLOYING" && st.run_id === runId ? { next: { ...st, stage: "BLOCKED", blocked_from: "DEPLOYING", reason: "デプロイの書き込み前に止まった(STGは変わっていない)" }, summary: `banto-lock: blocked ${runId}` } : null,
+      st.stage === "DEPLOYING" && st.run_id === runId ? { next: { ...st, stage: "BLOCKED", blocked_from: "DEPLOYING", reason: "デプロイの書き込み前に止まった(STGは変わっていない)" }, summary: `bantohan-lock: blocked ${runId}` } : null,
     );
-    return IO.notify(cfg, `${runId}: デプロイが書き込みの前に止まりました(STGは変わっていない)。/banto retry で再試行できます`);
+    return IO.notify(cfg, `${runId}: デプロイが書き込みの前に止まりました(STGは変わっていない)。/bantohan retry で再試行できます`);
   }
   if (!writeOutcome) {
     // 書き込みの手順が結果を出さずに終わった = 成否不明
     await IO.updateLock(github, repo, evidence, (st) =>
-      st.stage === "DEPLOYING" && st.run_id === runId ? { next: { ...st, stage: "BLOCKED", blocked_from: "DEPLOYING", reason: "unknown-deploy" }, summary: `banto-lock: blocked ${runId}` } : null,
+      st.stage === "DEPLOYING" && st.run_id === runId ? { next: { ...st, stage: "BLOCKED", blocked_from: "DEPLOYING", reason: "unknown-deploy" }, summary: `bantohan-lock: blocked ${runId}` } : null,
     );
     return IO.notify(cfg, `${runId}: デプロイの成否が不明です。管理者手順で確認してください`, { urgent: true });
   }
@@ -115,9 +115,9 @@ async function deployConfirm({ github, context, core }) {
     const { active } = await IO.cfDeployments(cfg);
     if (R.deploysOnly(active, s.accepted?.version_id)) {
       await IO.updateLock(github, repo, evidence, (st) =>
-        st.stage === "DEPLOYING" && st.run_id === runId ? { next: { ...st, stage: "BLOCKED", blocked_from: "DEPLOYING", reason: "デプロイ失敗(STGは変わっていない)" }, summary: `banto-lock: blocked ${runId}` } : null,
+        st.stage === "DEPLOYING" && st.run_id === runId ? { next: { ...st, stage: "BLOCKED", blocked_from: "DEPLOYING", reason: "デプロイ失敗(STGは変わっていない)" }, summary: `bantohan-lock: blocked ${runId}` } : null,
       );
-      await IO.issueComment(github, repo, s.issue, "デプロイに失敗しました(STGは変わっていません)。`/banto retry` で再試行できます。");
+      await IO.issueComment(github, repo, s.issue, "デプロイに失敗しました(STGは変わっていません)。`/bantohan retry` で再試行できます。");
       return IO.notify(cfg, `${runId}: デプロイに失敗しました(STGは変わっていない)`);
     }
   }
@@ -125,11 +125,11 @@ async function deployConfirm({ github, context, core }) {
   if (!why.length) {
     const r = await IO.updateLock(github, repo, evidence, (st) =>
       st.stage === "DEPLOYING" && st.run_id === runId && !st.restore_pending && st.deploy_run?.id === me.id
-        ? { next: { ...st, stage: "DEPLOYED", candidate: { ...st.deployed, merge_sha: st.merge_sha } }, summary: `banto-lock: deployed ok ${runId}` }
+        ? { next: { ...st, stage: "DEPLOYED", candidate: { ...st.deployed, merge_sha: st.merge_sha } }, summary: `bantohan-lock: deployed ok ${runId}` }
         : null,
     );
     if (r.done) {
-      await IO.dispatch(github, repo, "banto-signoff.yml", { run_id: runId, version_id: s.deployed.version_id });
+      await IO.dispatch(github, repo, "bantohan-signoff.yml", { run_id: runId, version_id: s.deployed.version_id });
       await IO.issueComment(github, repo, s.issue, `STGにデプロイし、受け入れテストに合格しました(バージョン \`${s.deployed.version_id}\`)。STG確認をお願いします。`);
     }
     return;
@@ -137,10 +137,10 @@ async function deployConfirm({ github, context, core }) {
   const reason = "受け入れ失敗";
   const r = await IO.updateLock(github, repo, evidence, (st) =>
     st.stage === "DEPLOYING" && st.run_id === runId && !st.restore_pending
-      ? { next: { ...st, restore_pending: { reason, detail: why.slice(0, 5), at: new Date().toISOString() } }, summary: `banto-lock: restore pending ${runId}` }
+      ? { next: { ...st, restore_pending: { reason, detail: why.slice(0, 5), at: new Date().toISOString() } }, summary: `bantohan-lock: restore pending ${runId}` }
       : null,
   );
-  if (r.done) await IO.dispatch(github, repo, "banto-deploy.yml", { mode: "restore", run_id: runId, target: s.accepted.version_id, reason });
+  if (r.done) await IO.dispatch(github, repo, "bantohan-deploy.yml", { mode: "restore", run_id: runId, target: s.accepted.version_id, reason });
   await IO.issueComment(github, repo, s.issue, `受け入れの確認に失敗したため、STGを戻します:\n- ${why.join("\n- ")}`);
 }
 
@@ -169,7 +169,7 @@ async function restoreStart({ github, context, core }) {
     if (st.restore_pending.reason !== reason) return null;
     if (st.accepted?.version_id !== target) return null;
     if ((st.restore_run?.id ?? null) !== (s.restore_run?.id ?? null)) return null; // 読んだ後に誰かが取った
-    return { next: { ...st, restore_run: me }, summary: `banto-lock: restoring ${runId}` };
+    return { next: { ...st, restore_run: me }, summary: `bantohan-lock: restoring ${runId}` };
   });
   core.setOutput("ok", r.done ? "true" : "false");
   core.setOutput("merge_sha", r.done ? r.lock.state.accepted.merge_sha ?? "" : "");
@@ -196,7 +196,7 @@ async function restoreRecord({ github, context, core }) {
   }
   if (!writeOutcome) {
     await IO.updateLock(github, repo, evidence, (st) =>
-      st.run_id === runId && st.restore_run?.id === me.id ? { next: { ...st, stage: "BLOCKED", blocked_from: st.stage === "BLOCKED" ? st.blocked_from : st.stage, reason: "unknown-restore" }, summary: `banto-lock: blocked ${runId}` } : null,
+      st.run_id === runId && st.restore_run?.id === me.id ? { next: { ...st, stage: "BLOCKED", blocked_from: st.stage === "BLOCKED" ? st.blocked_from : st.stage, reason: "unknown-restore" }, summary: `bantohan-lock: blocked ${runId}` } : null,
     );
     return IO.notify(cfg, `${runId}: STGを戻す処理の成否が不明です。管理者手順で確認してください`, { urgent: true });
   }
@@ -207,16 +207,16 @@ async function restoreRecord({ github, context, core }) {
       if (free) {
         return {
           next: { ...R.initialState(st.accepted), counts: { ...R.initialState().counts, start_seq: st.counts.start_seq }, last_run_id: runId, reason: reason === "release" ? "release" : "rejected" },
-          summary: `banto-lock: restored and closed ${runId}`,
+          summary: `bantohan-lock: restored and closed ${runId}`,
         };
       }
-      return { next: { ...st, stage: "BLOCKED", blocked_from: st.stage === "BLOCKED" ? st.blocked_from : st.stage, restore_pending: null, restore_run: null, reason: `戻した(${reason})` }, summary: `banto-lock: restored ${runId}` };
+      return { next: { ...st, stage: "BLOCKED", blocked_from: st.stage === "BLOCKED" ? st.blocked_from : st.stage, restore_pending: null, restore_run: null, reason: `戻した(${reason})` }, summary: `bantohan-lock: restored ${runId}` };
     });
     await IO.issueComment(github, repo, s.issue, `STGを accepted(\`${s.accepted.version_id}\`)に戻しました(理由: ${reason})。mainのコミットは戻っていません。`);
     return IO.notify(cfg, `${runId}: STGを accepted に戻しました(理由: ${reason})。mainのコミットは戻っていません`);
   }
   await IO.updateLock(github, repo, evidence, (st) =>
-    st.run_id === runId && st.restore_run?.id === me.id ? { next: { ...st, stage: "BLOCKED", blocked_from: st.stage === "BLOCKED" ? st.blocked_from : st.stage, reason: `戻す処理の確認に失敗(${writeOutcome})` }, summary: `banto-lock: blocked ${runId}` } : null,
+    st.run_id === runId && st.restore_run?.id === me.id ? { next: { ...st, stage: "BLOCKED", blocked_from: st.stage === "BLOCKED" ? st.blocked_from : st.stage, reason: `戻す処理の確認に失敗(${writeOutcome})` }, summary: `bantohan-lock: blocked ${runId}` } : null,
   );
   await IO.notify(cfg, `${runId}: STGを戻す処理の確認に失敗しました(書き込み ${writeOutcome}、確認 ${process.env.VERIFY_RESULT}、稼働中が accepted: ${activeOk})`, { urgent: true });
 }

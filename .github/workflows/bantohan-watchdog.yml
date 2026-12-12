@@ -1,5 +1,5 @@
 # 守るファイル。見張り役。読むだけで、書き込みも起動もしない(通知は Slack Webhook)。
-name: banto-watchdog
+name: bantohan-watchdog
 on:
   schedule:
     - cron: "17 * * * *"
@@ -10,14 +10,14 @@ on:
         default: manual
 permissions: {}
 concurrency:
-  group: banto-watchdog
+  group: bantohan-watchdog
   cancel-in-progress: false
 env:
-  BANTO_PAUSED: ${{ vars.BANTO_PAUSED }}
-  BANTO_APP_ID: ${{ vars.BANTO_APP_ID }}
-  BANTO_DOTS_LOGIN: ${{ vars.BANTO_DOTS_LOGIN }}
-  BANTO_OWNER_LOGIN: ${{ vars.BANTO_OWNER_LOGIN }}
-  BANTO_STG_URL: ${{ vars.BANTO_STG_URL }}
+  BANTOHAN_PAUSED: ${{ vars.BANTOHAN_PAUSED }}
+  BANTOHAN_APP_ID: ${{ vars.BANTOHAN_APP_ID }}
+  BANTOHAN_DOTS_LOGIN: ${{ vars.BANTOHAN_DOTS_LOGIN }}
+  BANTOHAN_OWNER_LOGIN: ${{ vars.BANTOHAN_OWNER_LOGIN }}
+  BANTOHAN_STG_URL: ${{ vars.BANTOHAN_STG_URL }}
   CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
   CF_SCRIPT_NAME: ${{ vars.CF_SCRIPT_NAME }}
 jobs:
@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
-          sparse-checkout: .github/banto
+          sparse-checkout: .github/bantohan
           persist-credentials: false
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
@@ -42,5 +42,5 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         with:
           script: |
-            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/banto/watchdog.cjs`);
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/bantohan/watchdog.cjs`);
             await m.watch({ github, context, core });

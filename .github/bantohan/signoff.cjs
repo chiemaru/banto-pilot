@@ -1,4 +1,4 @@
-// banto-signoff(登録・banto-accept)と banto-settle。守るファイル。
+// bantohan-signoff(登録・bantohan-accept)と bantohan-settle。守るファイル。
 "use strict";
 
 const R = require("./rules.cjs");
@@ -6,7 +6,7 @@ const IO = require("./io.cjs");
 
 function assertDispatcher(context, cfg) {
   const who = context.payload.sender?.login ?? context.actor;
-  if (who !== cfg.appLogin) throw new Error(`起動した主体が banto-control ではない(${who})`);
+  if (who !== cfg.appLogin) throw new Error(`起動した主体が bantohan-control ではない(${who})`);
 }
 
 async function register({ github, context, core }) {
@@ -16,7 +16,7 @@ async function register({ github, context, core }) {
   const runId = process.env.RUN_ID;
   const versionId = process.env.VERSION_ID;
   if (!R.RE.runId.test(runId ?? "") || !R.RE.uuid.test(versionId ?? "")) throw new Error("入力の書式が違う");
-  if (cfg.paused) throw new Error("BANTO_PAUSED が true。承認依頼を出さない");
+  if (cfg.paused) throw new Error("BANTOHAN_PAUSED が true。承認依頼を出さない");
   const evidence = IO.evidenceFrom(context);
   const { active } = await IO.cfDeployments(cfg);
   const me = IO.thisRun(context);
@@ -24,9 +24,9 @@ async function register({ github, context, core }) {
     const o = R.checkOrder(s, { runId, stages: ["DEPLOYED"] }, false);
     if (!o.ok || s.candidate?.version_id !== versionId || s.signoff_run) return null;
     if (!R.deploysOnly(active, versionId)) {
-      return { next: { ...s, stage: "BLOCKED", blocked_from: "DEPLOYED", reason: "承認依頼の時点でSTGの稼働中が候補ではない" }, summary: `banto-lock: blocked ${runId}` };
+      return { next: { ...s, stage: "BLOCKED", blocked_from: "DEPLOYED", reason: "承認依頼の時点でSTGの稼働中が候補ではない" }, summary: `bantohan-lock: blocked ${runId}` };
     }
-    return { next: { ...s, signoff_run: { ...me, active_version: active.versions[0].version_id, at: new Date().toISOString() } }, summary: `banto-lock: signoff ${runId}` };
+    return { next: { ...s, signoff_run: { ...me, active_version: active.versions[0].version_id, at: new Date().toISOString() } }, summary: `bantohan-lock: signoff ${runId}` };
   });
   if (!r.done || r.lock.state.stage !== "DEPLOYED") throw new Error("承認依頼を登録できなかった");
   const s = r.lock.state;
@@ -54,14 +54,14 @@ async function accept({ github, context, core }) {
     // 有効な承認依頼でない古い実行は何も書き換えない
     if (R.validSignoff(s, run, cfg).length) return core.info(`何もしない: ${why.join(" / ")}`);
     await IO.updateLock(github, repo, evidence, (st) =>
-      st.stage === "DEPLOYED" && st.run_id === runId ? { next: { ...st, stage: "BLOCKED", blocked_from: "DEPLOYED", reason: `OKを確定できない: ${why.join(" / ")}` }, summary: `banto-lock: blocked ${runId}` } : null,
+      st.stage === "DEPLOYED" && st.run_id === runId ? { next: { ...st, stage: "BLOCKED", blocked_from: "DEPLOYED", reason: `OKを確定できない: ${why.join(" / ")}` }, summary: `bantohan-lock: blocked ${runId}` } : null,
     );
     return IO.notify(cfg, `${runId}: OKを確定できませんでした: ${why.join(" / ")}`, { urgent: true });
   }
   const accepted = { ...s.candidate, approved_by: forEnv[0].user.login, approved_at: new Date().toISOString() };
   const r = await IO.updateLock(github, repo, evidence, (st) =>
     st.stage === "DEPLOYED" && st.run_id === runId && !st.restore_pending && st.signoff_run?.id === context.runId
-      ? { next: { ...R.initialState(accepted), counts: { ...R.initialState().counts, start_seq: st.counts.start_seq }, last_run_id: runId, reason: "accepted" }, summary: `banto-lock: accepted ${runId}` }
+      ? { next: { ...R.initialState(accepted), counts: { ...R.initialState().counts, start_seq: st.counts.start_seq }, last_run_id: runId, reason: "accepted" }, summary: `bantohan-lock: accepted ${runId}` }
       : null,
   );
   if (!r.done) throw new Error(`OKの記録に失敗: ${r.why}`);
@@ -80,35 +80,35 @@ async function settle({ github, context, core }) {
     assertDispatcher(context, cfg);
     runIdNum = Number(process.env.SIGNOFF_RUN_ID);
   }
-  if (!Number.isSafeInteger(runIdNum)) throw new Error("banto-signoff の実行IDが無い");
+  if (!Number.isSafeInteger(runIdNum)) throw new Error("bantohan-signoff の実行IDが無い");
   const run = (await github.rest.actions.getWorkflowRun({ ...repo, run_id: runIdNum })).data;
   if (run.status !== "completed") return core.info("まだ終わっていない");
   const lock = await IO.readLock(github, repo);
   const s = lock.state;
   const invalid = R.validSignoff(s, run, cfg);
   if (invalid.length) return core.info(`有効な承認依頼ではないので何もしない: ${invalid.join(" / ")}`);
-  if (run.conclusion === "success") return core.info("成功で終わった実行。banto-accept が記録済みのはず");
+  if (run.conclusion === "success") return core.info("成功で終わった実行。bantohan-accept が記録済みのはず");
   const approvals = (await github.request("GET /repos/{owner}/{repo}/actions/runs/{run_id}/approvals", { ...repo, run_id: run.id })).data;
   const j = R.judgeApprovals(approvals, run, cfg);
   const toBlocked = (why, urgent) =>
     IO.updateLock(github, repo, evidence, (st) =>
       st.stage === "DEPLOYED" && st.run_id === s.run_id && st.signoff_run?.id === run.id
-        ? { next: { ...st, stage: "BLOCKED", blocked_from: "DEPLOYED", reason: why }, summary: `banto-lock: blocked ${s.run_id}` }
+        ? { next: { ...st, stage: "BLOCKED", blocked_from: "DEPLOYED", reason: why }, summary: `bantohan-lock: blocked ${s.run_id}` }
         : null,
     ).then(() => IO.notify(cfg, `${s.run_id}: ${why}`, { urgent }));
   if (j.kind === "rejected") {
     const r = await IO.updateLock(github, repo, evidence, (st) =>
       st.stage === "DEPLOYED" && st.run_id === s.run_id && st.signoff_run?.id === run.id && !st.restore_pending
-        ? { next: { ...st, reason: "rejected", restore_pending: { reason: "却下", at: new Date().toISOString() } }, summary: `banto-lock: rejected ${s.run_id}` }
+        ? { next: { ...st, reason: "rejected", restore_pending: { reason: "却下", at: new Date().toISOString() } }, summary: `bantohan-lock: rejected ${s.run_id}` }
         : null,
     );
     if (r.done) {
-      await IO.dispatch(github, repo, "banto-deploy.yml", { mode: "restore", run_id: s.run_id, target: s.accepted.version_id, reason: "却下" });
+      await IO.dispatch(github, repo, "bantohan-deploy.yml", { mode: "restore", run_id: s.run_id, target: s.accepted.version_id, reason: "却下" });
       await IO.issueComment(github, repo, s.issue, "Shinが却下しました。STGを accepted に戻します。");
     }
     return;
   }
-  if (j.kind === "approved") return toBlocked("OKの後で banto-accept が失敗しました。`/banto retry <run ID> signoff` で banto-accept だけを再実行します", false);
+  if (j.kind === "approved") return toBlocked("OKの後で bantohan-accept が失敗しました。`/bantohan retry <run ID> signoff` で bantohan-accept だけを再実行します", false);
   if (j.kind === "cancelled-or-timeout") return toBlocked("STG確認が取り消し・時間切れで終わりました(STGには候補が載ったまま)", false);
   return toBlocked(`STG確認の結果を判定できません(${j.why})`, true);
 }

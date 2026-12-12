@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: banto-test-${{ github.event.pull_request.number }}
+  group: bantohan-test-${{ github.event.pull_request.number }}
   cancel-in-progress: false
 jobs:
   checkout:
