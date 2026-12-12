@@ -14,7 +14,7 @@
       "text": "/health にアクセスすると、状態コード200で本文「ok」が返る"
     }
   ],
-  "issue": null,
+  "issue": 6,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -51,5 +51,5 @@
     "command": "/bantohan start AIBAGAN-19",
     "comment_id": 7644402084
   },
-  "at": "2026-12-12T04:28:23.778Z"
+  "at": "2026-12-12T04:28:26.917Z"
 }
