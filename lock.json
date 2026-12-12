@@ -1,10 +1,15 @@
 {
   "v": 1,
-  "stage": "FREE",
+  "stage": "STARTED",
   "blocked_from": null,
-  "run_id": null,
-  "jira": null,
-  "criteria": [],
+  "run_id": "AIBAGAN-20-r1",
+  "jira": "AIBAGAN-20",
+  "criteria": [
+    {
+      "n": 1,
+      "text": "ページの一番下に「© 2026 chiemaru」と表示される"
+    }
+  ],
   "issue": null,
   "pr": null,
   "head_sha": null,
@@ -28,21 +33,26 @@
     "fix": 0,
     "deploy_retry": 0,
     "signoff_retry": 0,
+    "update_branch": 0,
     "start_seq": {
-      "AIBAGAN-19": 2
+      "AIBAGAN-19": 2,
+      "AIBAGAN-20": 1
     }
   },
   "gate_wait_since": null,
   "gate_wait_head": null,
   "codex_requested_for": null,
-  "reason": "accepted",
+  "reason": null,
   "last_run_id": "AIBAGAN-19-r2",
   "evidence": {
-    "workflow": "bantohan-signoff",
-    "run_id": 48958785637,
+    "workflow": "bantohan-command",
+    "run_id": 49038755571,
     "attempt": 1,
-    "job": "bantohan-accept",
-    "actor": "bantohan-control[bot]"
+    "job": "control",
+    "actor": "chiemaru-bantohan",
+    "command": "/bantohan start AIBAGAN-20",
+    "comment_id": 7661769646
   },
-  "at": "2026-12-12T09:45:31.138Z"
+  "at": "2026-12-12T23:12:32.530Z",
+  "jira_summary": "試験ページの一番下に著作権表示を追加する"
 }
