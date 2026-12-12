@@ -1,20 +1,11 @@
 {
   "v": 1,
-  "stage": "BLOCKED",
-  "blocked_from": "STARTED",
-  "run_id": "AIBAGAN-19-r1",
-  "jira": "AIBAGAN-19",
-  "criteria": [
-    {
-      "n": 1,
-      "text": "トップページの見出しの下に「番頭はんの試験チケットで追加した案内です。」という段落が表示される"
-    },
-    {
-      "n": 2,
-      "text": "/health にアクセスすると、状態コード200で本文「ok」が返る"
-    }
-  ],
-  "issue": 6,
+  "stage": "FREE",
+  "blocked_from": null,
+  "run_id": null,
+  "jira": null,
+  "criteria": [],
+  "issue": null,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -31,7 +22,7 @@
   "restore_run": null,
   "signoff_run": null,
   "counts": {
-    "implement_retry": 1,
+    "implement_retry": 0,
     "fix": 0,
     "deploy_retry": 0,
     "signoff_retry": 0,
@@ -40,15 +31,16 @@
     }
   },
   "gate_wait_since": null,
-  "reason": "PRが作られなかった(Claudeのジョブ: success)",
-  "last_run_id": null,
+  "reason": "release",
+  "last_run_id": "AIBAGAN-19-r1",
   "evidence": {
-    "workflow": "bantohan-claude",
-    "run_id": 48931910560,
+    "workflow": "bantohan-command",
+    "run_id": 48953011191,
     "attempt": 1,
-    "job": "record",
-    "actor": "bantohan-control[bot]",
-    "claude_result": "success"
+    "job": "control",
+    "actor": "shin-arita",
+    "command": "/bantohan release AIBAGAN-19-r1",
+    "comment_id": 7648358938
   },
-  "at": "2026-12-12T04:40:37.428Z"
+  "at": "2026-12-12T08:35:14.958Z"
 }
