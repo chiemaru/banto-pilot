@@ -266,6 +266,12 @@ async function release({ github, repo, cfg, c, evidence, reply }) {
     await reply("release の対象のrunではありません。");
     return none;
   }
+  // Claude の実装・修正はこの命令の実行とは別に動くので、動いている間は release しない
+  // (この命令の実行自身は数えない。命令は直列なので、先の命令が起動した Claude はもう一覧に出ている)
+  if (await IO.claudeBusy(github, repo, { runId: c.runId, includeCommand: false })) {
+    await reply("このrun IDの Claude の実装・修正が動いているため release しません。終わるのを待つか、Actions の画面で bantohan-claude の実行を取り消してから、もう一度書いてください。");
+    return none;
+  }
   const deployRuns = (await IO.listRuns(github, repo, "bantohan-deploy.yml")).filter((r) => (r.display_title ?? r.name ?? "").includes(c.runId));
   const running = deployRuns.filter((r) => r.status !== "completed");
   if (c.mode === "confirm-unknown") {
