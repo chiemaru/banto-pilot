@@ -39,7 +39,12 @@
   },
   "restore_pending": null,
   "restore_run": null,
-  "signoff_run": null,
+  "signoff_run": {
+    "id": 49039334737,
+    "attempt": 1,
+    "active_version": "44487397-bb69-47e0-aa2a-53df8ee5cb44",
+    "at": "2026-12-12T23:18:25.504Z"
+  },
   "counts": {
     "implement_retry": 0,
     "fix": 0,
@@ -57,12 +62,12 @@
   "reason": null,
   "last_run_id": "AIBAGAN-19-r2",
   "evidence": {
-    "workflow": "bantohan-deploy",
-    "run_id": 49039168112,
+    "workflow": "bantohan-signoff",
+    "run_id": 49039334737,
     "attempt": 1,
-    "job": "confirm",
+    "job": "register",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-12T23:18:15.215Z",
+  "at": "2026-12-12T23:18:25.504Z",
   "jira_summary": "試験ページの一番下に著作権表示を追加する"
 }
