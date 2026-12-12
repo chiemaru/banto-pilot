@@ -1,13 +1,17 @@
 # 守るファイル。何もしない。スレッドの解決はActionsの起動条件に無いので、15分ごとの判定と /bantohan check で拾う。
+# Codex は指摘なしのとき、レビューを出さずに要約コメントを書き換えるだけなので、そのコメントも起点にする。
 #レビューの出来事を bantohan-gate の workflow_run に渡す起点。
 name: bantohan-review-relay
-run-name: relay PR#${{ github.event.pull_request.number }}
+run-name: relay #${{ github.event.pull_request.number || github.event.issue.number }}
 on:
   pull_request_review:
     types: [submitted, edited, dismissed]
+  issue_comment:
+    types: [created, edited]
 permissions: {}
 jobs:
   relay:
+    if: github.event_name == 'pull_request_review' || github.event.comment.user.login == (vars.BANTOHAN_CODEX_LOGIN || 'chatgpt-codex-connector[bot]')
     runs-on: ubuntu-latest
     steps:
       - run: echo "relay"
