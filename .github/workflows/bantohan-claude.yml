@@ -1,0 +1,121 @@
+# 守るファイル。Claude による実装・修正。起動するのは bantohan-control だけ(workflow_dispatch)。
+# Claude の GitHub 連携は起動した主体の書き込み権限を確かめるため、Dots のコメントからは直接起動しない(V-12)。
+name: bantohan-claude
+run-name: bantohan-claude ${{ inputs.mode }} ${{ inputs.run_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [implement, fix]
+        required: true
+      run_id:
+        required: true
+      pr:
+        required: false
+        default: ""
+permissions: {}
+concurrency:
+  group: bantohan-claude
+  cancel-in-progress: false
+env:
+  MODE: ${{ inputs.mode }}
+  RUN_ID: ${{ inputs.run_id }}
+  PR: ${{ inputs.pr }}
+  BANTOHAN_PAUSED: ${{ vars.BANTOHAN_PAUSED }}
+  BANTOHAN_APP_LOGIN: ${{ vars.BANTOHAN_APP_LOGIN }}
+  BANTOHAN_DOTS_LOGIN: ${{ vars.BANTOHAN_DOTS_LOGIN }}
+  BANTOHAN_OWNER_LOGIN: ${{ vars.BANTOHAN_OWNER_LOGIN }}
+  BANTOHAN_CLAUDE_APP_LOGIN: ${{ vars.BANTOHAN_CLAUDE_APP_LOGIN }}
+jobs:
+  claude:
+    name: claude
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: claude
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      # 始める直前に、起動した主体とロックの先頭を確かめ、Claude に渡す値をロックの記録から作る
+      - id: lock
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/bantohan/command.cjs`);
+            await m.beforeClaude({ github, context, core });
+      - name: 作業ブランチを用意する
+        env:
+          BRANCH: ${{ steps.lock.outputs.branch }}
+        run: |
+          [[ "$BRANCH" =~ ^bantohan/[A-Z][A-Z0-9]{0,9}-[0-9]{1,6}-r[0-9]{1,3}$ ]]
+          if git ls-remote --exit-code origin "refs/heads/$BRANCH" >/dev/null; then
+            git fetch origin "$BRANCH" && git checkout -B "$BRANCH" FETCH_HEAD
+          else
+            git checkout -B "$BRANCH"
+          fi
+      - uses: anthropics/claude-code-action@a052a3efa871868d76f33efdaf97d0a367b6798d # v1.0.297
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          allowed_bots: ${{ vars.BANTOHAN_APP_LOGIN }}
+          claude_args: >-
+            --max-turns 60
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(npm test),Bash(npm run test:*),Bash(node --test:*),Bash(git status:*),Bash(git diff:*),Bash(git add:*),Bash(git commit:*),Bash(git push origin ${{ steps.lock.outputs.branch }}),Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh api repos/${{ github.repository }}/pulls/*)"
+          prompt: |
+            あなたは番頭はんの実装担当です。リポジトリの CLAUDE.md の規則に必ず従ってください。
+
+            - モード: ${{ inputs.mode }}
+            - run ID: ${{ inputs.run_id }}
+            - Jiraキー: ${{ steps.lock.outputs.jira_key }}
+            - 概要: ${{ steps.lock.outputs.jira_summary }}
+            - 作業ブランチ(これ以外に push しない): ${{ steps.lock.outputs.branch }}
+            - PR番号(修正のとき): ${{ steps.lock.outputs.pr }}
+            - 受け入れ条件(JSON。番号 n ごとに test/acceptance/ に「AC-n」を名前に含むテストを書く):
+              ${{ steps.lock.outputs.criteria }}
+
+            実装(implement)のとき: 受け入れ条件を満たすよう src/ と test/ を変更し、`npm test` が通ることを確かめてから、
+            作業ブランチにコミットして `git push origin ${{ steps.lock.outputs.branch }}` し、
+            `gh pr create --base main --head ${{ steps.lock.outputs.branch }} --title "${{ steps.lock.outputs.pr_title_prefix }}<短い説明>" --body "<変更の説明>"` でPRを1件だけ作ってください。
+            修正(fix)のとき: PRに付いたCodexの指摘を `gh api` で読み、直してから同じブランチに push してください。PRを新しく作らないでください。
+            守るファイル(.github/ 以下、CLAUDE.md、wrangler.toml)は変更しないでください。テストを消したり skip/only を付けたりしないでください。
+            公開リポジトリです。秘密・社外秘・個人情報を書かないでください。
+
+  record:
+    name: record
+    needs: claude
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: control
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: .github/bantohan
+          persist-credentials: false
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.BANTOHAN_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BANTOHAN_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: read
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          CLAUDE_RESULT: ${{ needs.claude.result }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        with:
+          github-token: ${{ steps.app.outputs.token }}
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/bantohan/command.cjs`);
+            await m.afterClaude({ github, context, core });

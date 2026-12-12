@@ -206,8 +206,8 @@ async function recover({ github, repo, cfg, evidence, lock }) {
   if (s.stage === "BLOCKED") return; // 再開は命令だけ
 
   if (s.stage === "STARTED") {
-    const busy = (await IO.listRuns(github, repo, "bantohan-command.yml")).some((r) => r.status !== "completed");
-    if (busy) return;
+    // 命令の実行が STARTED を書いてから Claude を起動するまでの間も「動いている」とみなす
+    if (await IO.claudeBusy(github, repo)) return;
     const prs = await IO.findRunPRs(github, repo, s.run_id);
     const legit = prs.filter((p) => IO.isLegitPR(p, s.run_id, cfg, repo));
     if (prs.length !== legit.length) return block(github, repo, cfg, evidence, s, "run IDを含むが条件に合わないPRがある");

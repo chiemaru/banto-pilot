@@ -130,6 +130,20 @@ async function listRuns(github, repo, workflowFile, params = {}) {
   return r.data.workflow_runs;
 }
 
+// Claude の実装・修正が動いている(か、起動直後で一覧に出る前)かどうか。
+// 命令の実行(bantohan-command)は STARTED を書いてから bantohan-claude を起動するので、両方を見る。
+// 起動要求から実行が一覧に出るまでの遅れに備え、命令の実行の完了から graceMs の間も動いているとみなす。
+async function claudeBusy(github, repo, { runId = null, includeCommand = true, graceMs = 3 * 60 * 1000 } = {}) {
+  const mine = (r) => !runId || (r.display_title ?? r.name ?? "").includes(runId);
+  const claude = (await listRuns(github, repo, "bantohan-claude.yml")).filter(mine);
+  if (claude.some((r) => r.status !== "completed")) return true;
+  if (!includeCommand) return false;
+  const command = await listRuns(github, repo, "bantohan-command.yml");
+  if (command.some((r) => r.status !== "completed")) return true;
+  const lastCommand = command.map((r) => Date.parse(r.updated_at)).filter(Number.isFinite).sort((a, b) => b - a)[0];
+  return Boolean(lastCommand && Date.now() - lastCommand < graceMs);
+}
+
 async function runJobs(github, repo, runId, attempt) {
   const r = await github.rest.actions.listJobsForWorkflowRunAttempt({ ...repo, run_id: runId, attempt_number: attempt, per_page: 100 });
   return r.data.jobs;
@@ -303,6 +317,7 @@ module.exports = {
   issueComment,
   dispatch,
   listRuns,
+  claudeBusy,
   runJobs,
   findRunPRs,
   isLegitPR,
