@@ -11,6 +11,7 @@ const LIMITS = {
   diffFiles: 20,
   diffLines: 500,
   gateWaitMinutes: 30,
+  updateBranch: 3,
 };
 const PROTECTED = [/^\.github\//, /^CLAUDE\.md$/, /^wrangler\.toml$/];
 
@@ -41,7 +42,7 @@ function initialState(accepted) {
     restore_pending: null,
     restore_run: null,
     signoff_run: null,
-    counts: { implement_retry: 0, fix: 0, deploy_retry: 0, signoff_retry: 0, start_seq: {} },
+    counts: { implement_retry: 0, fix: 0, deploy_retry: 0, signoff_retry: 0, update_branch: 0, start_seq: {} },
     gate_wait_since: null,
     gate_wait_head: null,
     codex_requested_for: null,

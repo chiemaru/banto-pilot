@@ -57,11 +57,13 @@ async function judgePR(github, repo, cfg, s) {
     fail.push("受け入れテストの件数が減った");
   }
   const [ghHead, ghMain] = await Promise.all([IO.treeSha(github, repo, head, ".github"), IO.treeSha(github, repo, mainHead, ".github")]);
-  if (!ghHead || ghHead !== ghMain) fail.push(".github の中身がmainと違う");
+  const GH_DIFF = ".github の中身がmainと違う";
+  if (!ghHead || ghHead !== ghMain) fail.push(GH_DIFF);
   if (s.counts.fix > R.LIMITS.fixRounds) fail.push("修正が上限を超えた");
   // 4. mainより遅れていない
   const cmp = (await github.rest.repos.compareCommitsWithBasehead({ ...repo, basehead: `${mainHead}...${head}` })).data;
-  if (cmp.behind_by > 0) fail.push("mainより遅れている");
+  const BEHIND = "mainより遅れている";
+  if (cmp.behind_by > 0) fail.push(BEHIND);
   // 3. test
   const t = await IO.verifyTested(github, repo, prNumber, head);
   if (!t.ok) (t.pending ? pend : fail).push(...t.why);
@@ -69,7 +71,9 @@ async function judgePR(github, repo, cfg, s) {
   const cx = await IO.verifyCodex(github, repo, prNumber, head, cfg);
   if (!cx.ok) (cx.pending ? pend : fail).push(...cx.why);
 
-  return { pr, head, mainHead, fail, pend, testRun: t.testRun, codexMissing: Boolean(cx.missing) };
+  // mainが先に進んだだけで落ちている(PR自身は守るファイルに触れていない)なら、mainを取り込めば直る
+  const onlyBehind = cmp.behind_by > 0 && fail.every((f) => f === BEHIND || f === GH_DIFF);
+  return { pr, head, mainHead, fail, pend, testRun: t.testRun, codexMissing: Boolean(cx.missing), onlyBehind };
 }
 
 async function judge({ github, context, core }) {
@@ -115,6 +119,21 @@ async function judge({ github, context, core }) {
   }
   if (!j.fail.length && j.pend.length && Date.now() - Date.parse(waitSince) > R.LIMITS.gateWaitMinutes * 60000) {
     j.fail.push(`待ちが${R.LIMITS.gateWaitMinutes}分を超えた(${j.pend.join(" / ")})`);
+  }
+  // mainより遅れているだけなら、bantohan-control が main をPRのブランチに取り込む(回数に上限あり)
+  if (j.fail.length && j.onlyBehind && !cfg.paused && (s.counts.update_branch ?? 0) < R.LIMITS.updateBranch) {
+    const r = await IO.updateLock(github, repo, evidence, (st) =>
+      st.stage === "PR_OPEN" && st.run_id === s.run_id && (st.counts.update_branch ?? 0) === (s.counts.update_branch ?? 0) && !st.restore_pending
+        ? { next: { ...st, counts: { ...st.counts, update_branch: (st.counts.update_branch ?? 0) + 1 } }, summary: `bantohan-lock: update branch ${s.run_id}` }
+        : null,
+    );
+    if (r.done) {
+      await IO.setGate(github, repo, j.head, "pending", "mainを取り込み中");
+      await github.rest.pulls.updateBranch({ ...repo, pull_number: s.pr, expected_head_sha: j.head });
+      await IO.issueComment(github, repo, s.issue, `PRが main より遅れていたので、main を取り込みました(${j.head.slice(0, 7)} → 新しいHEADで判定し直します)。`);
+    }
+    core.setOutput("merge", "false");
+    return;
   }
   if (j.fail.length) {
     await IO.setGate(github, repo, j.head, "failure", j.fail[0]);
