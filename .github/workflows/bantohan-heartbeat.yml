@@ -51,7 +51,7 @@ jobs:
     environment: control
     permissions: {}
     outputs:
-      result: ${{ steps.p.outputs.result }}
+      items: ${{ steps.p.outputs.items }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -89,7 +89,7 @@ jobs:
     environment: claude
     permissions: {}
     outputs:
-      result: ${{ steps.p.outputs.result }}
+      items: ${{ steps.p.outputs.items }}
     steps:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -111,7 +111,7 @@ jobs:
             const ok = code === 0 && j.is_error === false && /OK/i.test(String(j.result ?? ""));
             const why = code === 124 ? "3分で返事がない" : String(j.result ?? fs.readFileSync("claude.err", "utf8")).replace(/\s+/g, " ").slice(0, 120);
             const item = ok ? { name: "Claude", ok: true, detail: "CLAUDE_CODE_OAUTH_TOKEN で返事あり" } : { name: "Claude", ok: false, detail: "返事がない(終了コード " + code + "): " + why };
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, "result=" + JSON.stringify([item]) + "\n");
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, "items=" + JSON.stringify([item]) + "\n");
             console.log(JSON.stringify(item));
           ' "$code"
 
@@ -125,7 +125,7 @@ jobs:
     environment: codex-request
     permissions: {}
     outputs:
-      result: ${{ steps.p.outputs.result }}
+      items: ${{ steps.p.outputs.items }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
