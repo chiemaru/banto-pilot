@@ -52,9 +52,8 @@ async function watch({ github, context, core }) {
   } else {
     alerts.push("制御用Issue(ラベル bantohan-control)が無い");
   }
-  const hourJst = (new Date().getUTCHours() + 9) % 24;
+  // 異常が無いときの朝の報告は「息してまっか」(bantohan-heartbeat)にまとめた
   if (alerts.length) await IO.notify(cfg, `見張り役の報告:\n- ${alerts.join("\n- ")}`);
-  else if (hourJst === 8 && context.eventName === "schedule") await IO.notify(cfg, "見張り役: 異常なし");
   core.setOutput("alerts", String(alerts.length));
   core.summary.addHeading("番頭はん 見張り役").addList(alerts.length ? alerts : ["異常なし"]);
   await core.summary.write();
