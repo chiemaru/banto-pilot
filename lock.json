@@ -36,7 +36,14 @@
     "deployment_id": "0baa403e-6545-4958-a4f8-e2db7a2ac760",
     "at": "2026-12-13T09:10:51.973Z"
   },
-  "restore_pending": null,
+  "restore_pending": {
+    "reason": "受け入れ失敗",
+    "detail": [
+      "同じ実行・試行の受け入れテストが success ではない",
+      "e2e-result が 0 件"
+    ],
+    "at": "2026-12-13T09:11:30.923Z"
+  },
   "restore_run": null,
   "signoff_run": null,
   "counts": {
@@ -60,9 +67,9 @@
     "workflow": "bantohan-deploy",
     "run_id": 49091070499,
     "attempt": 1,
-    "job": "record",
+    "job": "confirm",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-13T09:10:52.323Z",
+  "at": "2026-12-13T09:11:30.924Z",
   "jira_summary": "/health の返事に version を足す"
 }
