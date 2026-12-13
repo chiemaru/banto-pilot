@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "MERGED",
+  "stage": "DEPLOYING",
   "blocked_from": null,
   "run_id": "AIBAGAN-21-r1",
   "jira": "AIBAGAN-21",
@@ -27,7 +27,10 @@
     "approved_by": "shin-arita",
     "approved_at": "2026-12-12T09:45:30.711Z"
   },
-  "deploy_run": null,
+  "deploy_run": {
+    "id": 49095083922,
+    "attempt": 1
+  },
   "deployed": null,
   "restore_pending": null,
   "restore_run": null,
@@ -50,14 +53,12 @@
   "reason": null,
   "last_run_id": "AIBAGAN-20-r1",
   "evidence": {
-    "workflow": "bantohan-command",
-    "run_id": 49095069168,
+    "workflow": "bantohan-deploy",
+    "run_id": 49095083922,
     "attempt": 1,
-    "job": "control",
-    "actor": "chiemaru-bantohan",
-    "command": "/bantohan retry AIBAGAN-21-r1 deploy",
-    "comment_id": 7670078083
+    "job": "start",
+    "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-13T09:52:46.230Z",
+  "at": "2026-12-13T09:52:56.292Z",
   "jira_summary": "/health の返事に version を足す"
 }
