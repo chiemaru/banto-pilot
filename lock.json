@@ -1,10 +1,19 @@
 {
   "v": 1,
-  "stage": "FREE",
+  "stage": "STARTED",
   "blocked_from": null,
-  "run_id": null,
-  "jira": null,
-  "criteria": [],
+  "run_id": "AIBAGAN-21-r1",
+  "jira": "AIBAGAN-21",
+  "criteria": [
+    {
+      "n": 1,
+      "text": "/health の本文は今までどおり「ok」のまま"
+    },
+    {
+      "n": 2,
+      "text": "/health の返事のヘッダー X-App-Version に、アプリの版(マージのコミットSHA)が入る"
+    }
+  ],
   "issue": null,
   "pr": null,
   "head_sha": null,
@@ -31,20 +40,24 @@
     "update_branch": 0,
     "start_seq": {
       "AIBAGAN-19": 2,
-      "AIBAGAN-20": 1
+      "AIBAGAN-20": 1,
+      "AIBAGAN-21": 1
     }
   },
   "gate_wait_since": null,
   "gate_wait_head": null,
   "codex_requested_for": null,
-  "reason": "rejected",
+  "reason": null,
   "last_run_id": "AIBAGAN-20-r1",
   "evidence": {
-    "workflow": "bantohan-deploy",
-    "run_id": 49040645847,
+    "workflow": "bantohan-command",
+    "run_id": 49090656552,
     "attempt": 1,
-    "job": "confirm",
-    "actor": "bantohan-control[bot]"
+    "job": "control",
+    "actor": "chiemaru-bantohan",
+    "command": "/bantohan start AIBAGAN-21",
+    "comment_id": 7669450579
   },
-  "at": "2026-12-12T23:32:54.878Z"
+  "at": "2026-12-13T09:05:40.602Z",
+  "jira_summary": "/health の返事に version を足す"
 }
