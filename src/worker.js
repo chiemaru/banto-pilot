@@ -14,10 +14,14 @@ export function handle(request, env) {
   }
   if (url.pathname === "/health") {
     return new Response("ok", {
-      headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+      headers: {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "no-store",
+        "x-app-version": MERGE_SHA,
+      },
     });
   }
-  if (url.pathname === "/" || url.pathname === "/index.html") {
+  if (url.pathname === "/"|| url.pathname === "/index.html") {
     return new Response(renderPage(), {
       headers: { "content-type": "text/html; charset=utf-8" },
     });

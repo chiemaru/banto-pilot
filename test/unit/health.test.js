@@ -9,6 +9,11 @@ test("/health は200で ok を返す", async () => {
   assert.equal(await res.text(), "ok");
 });
 
+test("/health は X-App-Version ヘッダーに版を入れる", () => {
+  const res = handle(new Request("https://example.com/health"), {});
+  assert.ok(res.headers.get("x-app-version"));
+});
+
 test("トップページに案内の段落がある", () => {
   assert.match(renderPage(), /<\/h1>\s*<p[^>]*>番頭はんの試験チケットで追加した案内です。<\/p>/);
 });
