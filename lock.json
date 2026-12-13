@@ -44,19 +44,18 @@
       "AIBAGAN-21": 1
     }
   },
-  "gate_wait_since": null,
-  "gate_wait_head": null,
+  "gate_wait_since": "2026-12-13T09:07:01.384Z",
+  "gate_wait_head": "ccee7b12fbd14d8a5958b3066a8c4afb4f648e5a",
   "codex_requested_for": null,
   "reason": null,
   "last_run_id": "AIBAGAN-20-r1",
   "evidence": {
-    "workflow": "bantohan-claude",
-    "run_id": 49090681056,
+    "workflow": "bantohan-gate",
+    "run_id": 49090776233,
     "attempt": 1,
-    "job": "record",
-    "actor": "bantohan-control[bot]",
-    "claude_result": "success"
+    "job": "judge",
+    "actor": "claude[bot]"
   },
-  "at": "2026-12-13T09:06:42.126Z",
+  "at": "2026-12-13T09:07:01.384Z",
   "jira_summary": "/health の返事に version を足す"
 }
