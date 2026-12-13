@@ -223,11 +223,20 @@ jobs:
             curl -fsS -o /dev/null --max-time 20 "$STG_URL/"
             echo "tests=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          for i in 1 2 3 4 5 6; do
-            got="$(curl -fsS --max-time 20 "$STG_URL/__version" || true)"
+          # Cloudflare は新しい版が全体に行き渡るまで数十秒、古い版と新しい版が混ざって返ることがある。
+          # 1回の一致では足りないので、3秒おきに10回続けて期待の版が返るまで待つ(最大3分)。
+          ok=0
+          for i in $(seq 1 60); do
+            got="$(curl -fsS --max-time 20 -H 'cache-control: no-cache' "$STG_URL/__version?n=$i" || true)"
             v="$(echo "$got" | jq -r .version_id 2>/dev/null)"; s="$(echo "$got" | jq -r .merge_sha 2>/dev/null)"
-            if [ "$v" = "$EXPECT_VERSION" ] && [ "$s" = "$EXPECT_SHA" ]; then echo "tests=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-            echo "待機中: 返った版 $v / $s"; sleep 10
+            if [ "$v" = "$EXPECT_VERSION" ] && [ "$s" = "$EXPECT_SHA" ]; then
+              ok=$((ok + 1))
+              if [ "$ok" -ge 10 ]; then echo "版が$ok回続けて一致"; echo "tests=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+            else
+              [ "$ok" -gt 0 ] && echo "一致が途切れた($ok回目のあと)"
+              ok=0; echo "待機中: 返った版 $v / $s"
+            fi
+            sleep 3
           done
           echo "アプリが返した版が期待と違う"; exit 1
       - if: steps.v.outputs.tests == 'true'
