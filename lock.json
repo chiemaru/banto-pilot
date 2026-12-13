@@ -46,7 +46,7 @@
   },
   "gate_wait_since": "2026-12-13T09:07:01.384Z",
   "gate_wait_head": "ccee7b12fbd14d8a5958b3066a8c4afb4f648e5a",
-  "codex_requested_for": null,
+  "codex_requested_for": "ccee7b12fbd14d8a5958b3066a8c4afb4f648e5a",
   "reason": null,
   "last_run_id": "AIBAGAN-20-r1",
   "evidence": {
@@ -56,6 +56,6 @@
     "job": "judge",
     "actor": "claude[bot]"
   },
-  "at": "2026-12-13T09:07:01.384Z",
+  "at": "2026-12-13T09:07:04.132Z",
   "jira_summary": "/health の返事に version を足す"
 }
