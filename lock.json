@@ -31,7 +31,11 @@
     "id": 49091070499,
     "attempt": 1
   },
-  "deployed": null,
+  "deployed": {
+    "version_id": "bd850901-3084-4665-9c9a-782f26120b25",
+    "deployment_id": "0baa403e-6545-4958-a4f8-e2db7a2ac760",
+    "at": "2026-12-13T09:10:51.973Z"
+  },
   "restore_pending": null,
   "restore_run": null,
   "signoff_run": null,
@@ -56,9 +60,9 @@
     "workflow": "bantohan-deploy",
     "run_id": 49091070499,
     "attempt": 1,
-    "job": "start",
+    "job": "record",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-13T09:10:08.863Z",
+  "at": "2026-12-13T09:10:52.323Z",
   "jira_summary": "/health の返事に version を足す"
 }
