@@ -43,7 +43,12 @@
   },
   "restore_pending": null,
   "restore_run": null,
-  "signoff_run": null,
+  "signoff_run": {
+    "id": 49095266323,
+    "attempt": 1,
+    "active_version": "8ed00ae0-7085-4de6-a343-c923a40ba1aa",
+    "at": "2026-12-13T09:55:08.649Z"
+  },
   "counts": {
     "implement_retry": 0,
     "fix": 0,
@@ -62,12 +67,12 @@
   "reason": null,
   "last_run_id": "AIBAGAN-20-r1",
   "evidence": {
-    "workflow": "bantohan-deploy",
-    "run_id": 49095083922,
+    "workflow": "bantohan-signoff",
+    "run_id": 49095266323,
     "attempt": 1,
-    "job": "confirm",
+    "job": "register",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-13T09:54:51.183Z",
+  "at": "2026-12-13T09:55:08.650Z",
   "jira_summary": "/health の返事に version を足す"
 }
