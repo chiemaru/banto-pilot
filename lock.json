@@ -14,7 +14,7 @@
       "text": "/health の返事のヘッダー X-App-Version に、アプリの版(マージのコミットSHA)が入る"
     }
   ],
-  "issue": null,
+  "issue": 17,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -58,6 +58,6 @@
     "command": "/bantohan start AIBAGAN-21",
     "comment_id": 7669450579
   },
-  "at": "2026-12-13T09:05:40.602Z",
+  "at": "2026-12-13T09:05:43.833Z",
   "jira_summary": "/health の返事に version を足す"
 }
