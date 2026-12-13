@@ -1,7 +1,7 @@
 {
   "v": 1,
-  "stage": "BLOCKED",
-  "blocked_from": "DEPLOYING",
+  "stage": "MERGED",
+  "blocked_from": null,
   "run_id": "AIBAGAN-21-r1",
   "jira": "AIBAGAN-21",
   "criteria": [
@@ -27,22 +27,15 @@
     "approved_by": "shin-arita",
     "approved_at": "2026-12-12T09:45:30.711Z"
   },
-  "deploy_run": {
-    "id": 49091070499,
-    "attempt": 1
-  },
-  "deployed": {
-    "version_id": "bd850901-3084-4665-9c9a-782f26120b25",
-    "deployment_id": "0baa403e-6545-4958-a4f8-e2db7a2ac760",
-    "at": "2026-12-13T09:10:51.973Z"
-  },
+  "deploy_run": null,
+  "deployed": null,
   "restore_pending": null,
   "restore_run": null,
   "signoff_run": null,
   "counts": {
     "implement_retry": 0,
     "fix": 0,
-    "deploy_retry": 0,
+    "deploy_retry": 1,
     "signoff_retry": 0,
     "update_branch": 0,
     "start_seq": {
@@ -54,15 +47,17 @@
   "gate_wait_since": "2026-12-13T09:07:01.384Z",
   "gate_wait_head": "ccee7b12fbd14d8a5958b3066a8c4afb4f648e5a",
   "codex_requested_for": "ccee7b12fbd14d8a5958b3066a8c4afb4f648e5a",
-  "reason": "戻した(受け入れ失敗)",
+  "reason": null,
   "last_run_id": "AIBAGAN-20-r1",
   "evidence": {
-    "workflow": "bantohan-deploy",
-    "run_id": 49091225320,
+    "workflow": "bantohan-command",
+    "run_id": 49095069168,
     "attempt": 1,
-    "job": "confirm",
-    "actor": "bantohan-control[bot]"
+    "job": "control",
+    "actor": "chiemaru-bantohan",
+    "command": "/bantohan retry AIBAGAN-21-r1 deploy",
+    "comment_id": 7670078083
   },
-  "at": "2026-12-13T09:12:26.989Z",
+  "at": "2026-12-13T09:52:46.230Z",
   "jira_summary": "/health の返事に version を足す"
 }
