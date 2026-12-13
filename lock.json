@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "PR_OPEN",
+  "stage": "MERGED",
   "blocked_from": null,
   "run_id": "AIBAGAN-21-r1",
   "jira": "AIBAGAN-21",
@@ -17,7 +17,7 @@
   "issue": 17,
   "pr": 18,
   "head_sha": "ccee7b12fbd14d8a5958b3066a8c4afb4f648e5a",
-  "merge_sha": null,
+  "merge_sha": "f2e9d59c59dac69cbec9dafe86a4dad8015d70bf",
   "candidate": null,
   "accepted": {
     "version_id": "808080d3-5fb1-4a00-a2ff-50b730f83cbd",
@@ -51,11 +51,11 @@
   "last_run_id": "AIBAGAN-20-r1",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 49090776233,
+    "run_id": 49091015393,
     "attempt": 1,
-    "job": "judge",
-    "actor": "claude[bot]"
+    "job": "merge",
+    "actor": "chatgpt-codex-connector[bot]"
   },
-  "at": "2026-12-13T09:07:04.132Z",
+  "at": "2026-12-13T09:09:57.082Z",
   "jira_summary": "/health の返事に version を足す"
 }
