@@ -1,58 +1,32 @@
 {
   "v": 1,
-  "stage": "DEPLOYED",
+  "stage": "FREE",
   "blocked_from": null,
-  "run_id": "AIBAGAN-21-r1",
-  "jira": "AIBAGAN-21",
-  "criteria": [
-    {
-      "n": 1,
-      "text": "/health の本文は今までどおり「ok」のまま"
-    },
-    {
-      "n": 2,
-      "text": "/health の返事のヘッダー X-App-Version に、アプリの版(マージのコミットSHA)が入る"
-    }
-  ],
-  "issue": 17,
-  "pr": 18,
-  "head_sha": "ccee7b12fbd14d8a5958b3066a8c4afb4f648e5a",
-  "merge_sha": "f2e9d59c59dac69cbec9dafe86a4dad8015d70bf",
-  "candidate": {
+  "run_id": null,
+  "jira": null,
+  "criteria": [],
+  "issue": null,
+  "pr": null,
+  "head_sha": null,
+  "merge_sha": null,
+  "candidate": null,
+  "accepted": {
     "version_id": "8ed00ae0-7085-4de6-a343-c923a40ba1aa",
     "deployment_id": "ade6d52a-702c-4607-b29f-de914fb0637e",
     "at": "2026-12-13T09:53:50.009Z",
-    "merge_sha": "f2e9d59c59dac69cbec9dafe86a4dad8015d70bf"
-  },
-  "accepted": {
-    "version_id": "808080d3-5fb1-4a00-a2ff-50b730f83cbd",
-    "deployment_id": "65cbc830-53d5-422e-8051-465d9ca14f6c",
-    "at": "2026-12-12T09:37:51.674Z",
-    "merge_sha": "0f113e3a344131a4bf33b680b01d883e670b7039",
+    "merge_sha": "f2e9d59c59dac69cbec9dafe86a4dad8015d70bf",
     "approved_by": "shin-arita",
-    "approved_at": "2026-12-12T09:45:30.711Z"
+    "approved_at": "2026-12-13T10:16:30.614Z"
   },
-  "deploy_run": {
-    "id": 49095083922,
-    "attempt": 1
-  },
-  "deployed": {
-    "version_id": "8ed00ae0-7085-4de6-a343-c923a40ba1aa",
-    "deployment_id": "ade6d52a-702c-4607-b29f-de914fb0637e",
-    "at": "2026-12-13T09:53:50.009Z"
-  },
+  "deploy_run": null,
+  "deployed": null,
   "restore_pending": null,
   "restore_run": null,
-  "signoff_run": {
-    "id": 49095266323,
-    "attempt": 1,
-    "active_version": "8ed00ae0-7085-4de6-a343-c923a40ba1aa",
-    "at": "2026-12-13T09:55:08.649Z"
-  },
+  "signoff_run": null,
   "counts": {
     "implement_retry": 0,
     "fix": 0,
-    "deploy_retry": 1,
+    "deploy_retry": 0,
     "signoff_retry": 0,
     "update_branch": 0,
     "start_seq": {
@@ -61,18 +35,17 @@
       "AIBAGAN-21": 1
     }
   },
-  "gate_wait_since": "2026-12-13T09:07:01.384Z",
-  "gate_wait_head": "ccee7b12fbd14d8a5958b3066a8c4afb4f648e5a",
-  "codex_requested_for": "ccee7b12fbd14d8a5958b3066a8c4afb4f648e5a",
-  "reason": null,
-  "last_run_id": "AIBAGAN-20-r1",
+  "gate_wait_since": null,
+  "gate_wait_head": null,
+  "codex_requested_for": null,
+  "reason": "accepted",
+  "last_run_id": "AIBAGAN-21-r1",
   "evidence": {
     "workflow": "bantohan-signoff",
     "run_id": 49095266323,
     "attempt": 1,
-    "job": "register",
+    "job": "bantohan-accept",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-13T09:55:08.650Z",
-  "jira_summary": "/health の返事に version を足す"
+  "at": "2026-12-13T10:16:30.935Z"
 }
