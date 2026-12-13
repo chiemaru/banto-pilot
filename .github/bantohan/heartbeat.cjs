@@ -57,14 +57,14 @@ function expiryItem(name, date, now) {
   return { name: `期限 ${name}`, ok: true, detail: `${day} まで(あと${d}日)` };
 }
 
-// 各確認ジョブの結果(needs)を1つの一覧にまとめる。ジョブ自体が失敗したら、その名前で異常にする
+// 各確認ジョブの結果(needs の outputs.items)を1つの一覧にまとめる。ジョブ自体が失敗したら、その名前で異常にする
 function collect(needs, labels) {
   const items = [];
   for (const [job, label] of Object.entries(labels)) {
     const n = needs?.[job];
     let r = null;
     try {
-      r = JSON.parse(n?.outputs?.result || "null");
+      r = JSON.parse(n?.outputs?.items || "null");
     } catch {
       r = null;
     }
@@ -107,7 +107,7 @@ async function due({ github, context, core }) {
   core.setOutput("go", "true");
 }
 
-// ---------- 各環境での確認(結果は result に JSON で出す。秘密は出さない) ----------
+// ---------- 各環境での確認(結果は items に JSON で出す。github-script は自分の result を上書きするので別名にする。秘密は出さない) ----------
 
 async function ghFetch(token, path) {
   return fetch(`https://api.github.com${path}`, {
@@ -157,7 +157,7 @@ async function probeControl({ core }) {
   } catch (e) {
     items.push({ name: "Cloudflare 読み取り用トークン", ok: false, detail: `確かめられない: ${e.message}` });
   }
-  core.setOutput("result", JSON.stringify(items));
+  core.setOutput("items", JSON.stringify(items));
 }
 
 // environment: codex-request … Dots 用 PAT(BANTOHAN_DOTS_TOKEN)
@@ -176,7 +176,7 @@ async function probeDotsToken({ core }) {
   } catch (e) {
     items.push({ name: "Dots用PAT", ok: false, detail: `確かめられない: ${e.message}` });
   }
-  core.setOutput("result", JSON.stringify(items));
+  core.setOutput("items", JSON.stringify(items));
 }
 
 // ---------- まとめて報告(environment: notify) ----------

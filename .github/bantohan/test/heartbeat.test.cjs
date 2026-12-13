@@ -44,9 +44,9 @@ test("期限は30日前から予告、7日前から緊急、過ぎたら異常",
 
 test("確認ジョブの結果をまとめる。失敗したジョブは異常にする", () => {
   const needs = {
-    control: { result: "success", outputs: { result: JSON.stringify([{ name: "Jira", ok: true, detail: "x" }]) } },
+    control: { result: "success", outputs: { items: JSON.stringify([{ name: "Jira", ok: true, detail: "x" }]) } },
     claude: { result: "failure", outputs: {} },
-    dots_token: { result: "success", outputs: { result: "壊れた" } },
+    dots_token: { result: "success", outputs: { items: "壊れた" } },
   };
   const items = H.collect(needs, { control: "C", claude: "Claude", dots_token: "PAT" });
   assert.deepEqual(items.map((i) => [i.name, i.ok]), [["Jira", true], ["Claude", false], ["PAT", false]]);
