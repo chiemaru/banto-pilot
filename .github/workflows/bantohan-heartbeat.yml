@@ -1,0 +1,170 @@
+# 守るファイル。「息してまっか」(bantohan-heartbeat): 番頭はんが頼っている相手が生きているかを1日1回確かめ、Slack に報告する。
+# 読むだけで、ロック・PR・Issue には書かない。GitHub の定期実行は抜けることがあるので、Dots の毎時の
+# /bantohan check(bantohan-command)の後にも起動し、その日(JST 8:00 から)の報告が済んでいなければ確かめる。
+name: bantohan-heartbeat
+on:
+  schedule:
+    - cron: "3 23 * * *" # JST 8:03
+  workflow_run:
+    workflows: [bantohan-command]
+    types: [completed]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: bantohan-heartbeat
+  cancel-in-progress: false
+env:
+  BANTOHAN_PAUSED: ${{ vars.BANTOHAN_PAUSED }}
+  BANTOHAN_DOTS_LOGIN: ${{ vars.BANTOHAN_DOTS_LOGIN }}
+  BANTOHAN_STG_URL: ${{ vars.BANTOHAN_STG_URL }}
+  CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
+jobs:
+  due:
+    name: due
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      go: ${{ steps.d.outputs.go }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: .github/bantohan
+          persist-credentials: false
+      - id: d
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/bantohan/heartbeat.cjs`);
+            await m.due({ github, context, core });
+
+  # App bantohan-control、Jira、Cloudflare 読み取り用トークン
+  control:
+    name: control
+    needs: due
+    if: needs.due.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: control
+    permissions: {}
+    outputs:
+      result: ${{ steps.p.outputs.result }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: .github/bantohan
+          persist-credentials: false
+      - id: app
+        continue-on-error: true
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.BANTOHAN_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BANTOHAN_APP_PRIVATE_KEY }}
+          permission-metadata: read
+      - id: p
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          APP_OUTCOME: ${{ steps.app.outcome }}
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+          JIRA_BASE_URL: ${{ vars.JIRA_BASE_URL }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          CF_READ_TOKEN: ${{ secrets.CF_READ_TOKEN }}
+        with:
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/bantohan/heartbeat.cjs`);
+            await m.probeControl({ core });
+
+  # Claude: CLAUDE_CODE_OAUTH_TOKEN で1語だけ返事させる(道具は使わせない)
+  claude:
+    name: claude
+    needs: due
+    if: needs.due.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: claude
+    permissions: {}
+    outputs:
+      result: ${{ steps.p.outputs.result }}
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm install -g @anthropic-ai/claude-code@2.1.346
+      - id: p
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          cd "$RUNNER_TEMP"
+          set +e
+          timeout 180 claude -p "「OK」とだけ答えてください。" --tools "" --output-format json > claude.json 2> claude.err
+          code=$?
+          set -e
+          node -e '
+            const fs = require("fs");
+            let j = {}; try { j = JSON.parse(fs.readFileSync("claude.json", "utf8")); } catch {}
+            const code = Number(process.argv[1]);
+            const ok = code === 0 && j.is_error === false && /OK/i.test(String(j.result ?? ""));
+            const why = code === 124 ? "3分で返事がない" : String(j.result ?? fs.readFileSync("claude.err", "utf8")).replace(/\s+/g, " ").slice(0, 120);
+            const item = ok ? { name: "Claude", ok: true, detail: "CLAUDE_CODE_OAUTH_TOKEN で返事あり" } : { name: "Claude", ok: false, detail: "返事がない(終了コード " + code + "): " + why };
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, "result=" + JSON.stringify([item]) + "\n");
+            console.log(JSON.stringify(item));
+          ' "$code"
+
+  # Dots 用 PAT(Codex への依頼に使う)が有効か、期限はいつか
+  dots_token:
+    name: dots_token
+    needs: due
+    if: needs.due.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: codex-request
+    permissions: {}
+    outputs:
+      result: ${{ steps.p.outputs.result }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: .github/bantohan
+          persist-credentials: false
+      - id: p
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          DOTS_TOKEN: ${{ secrets.BANTOHAN_DOTS_TOKEN }}
+        with:
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/bantohan/heartbeat.cjs`);
+            await m.probeDotsToken({ core });
+
+  # まとめて Slack に報告。Slack に送れなければ失敗にする(GitHub からメールが届く)
+  report:
+    name: report
+    needs: [due, control, claude, dots_token]
+    if: always() && needs.due.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: notify
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: .github/bantohan
+          persist-credentials: false
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+          BANTOHAN_TOKEN_EXPIRES: ${{ vars.BANTOHAN_TOKEN_EXPIRES }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        with:
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/bantohan/heartbeat.cjs`);
+            await m.report({ github, context, core });
