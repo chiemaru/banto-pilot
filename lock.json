@@ -44,7 +44,10 @@
     ],
     "at": "2026-12-13T09:11:30.923Z"
   },
-  "restore_run": null,
+  "restore_run": {
+    "id": 49091225320,
+    "attempt": 1
+  },
   "signoff_run": null,
   "counts": {
     "implement_retry": 0,
@@ -65,11 +68,11 @@
   "last_run_id": "AIBAGAN-20-r1",
   "evidence": {
     "workflow": "bantohan-deploy",
-    "run_id": 49091070499,
+    "run_id": 49091225320,
     "attempt": 1,
-    "job": "confirm",
+    "job": "start",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-13T09:11:30.924Z",
+  "at": "2026-12-13T09:11:45.924Z",
   "jira_summary": "/health の返事に version を足す"
 }
