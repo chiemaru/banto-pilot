@@ -9,6 +9,18 @@ test("トップページが表示される", async () => {
   assert.match(html, /<h1>番頭はん 試験ページ<\/h1>/);
 });
 
+test("name があればあいさつし、記号はエスケープされる", async () => {
+  const res = handle(new Request("https://example.test/?name=" + encodeURIComponent("<script>")), {});
+  const html = await res.text();
+  assert.match(html, /こんにちは、&lt;script&gt;さん/);
+  assert.ok(!html.includes("<script>"));
+});
+
+test("name が無ければあいさつは出ない", async () => {
+  const html = await handle(new Request("https://example.test/"), {}).text();
+  assert.ok(!html.includes("こんにちは"));
+});
+
 test("/__version が版IDとマージSHAを返す", async () => {
   const res = handle(new Request("https://example.test/__version"), {
     CF_VERSION_METADATA: { id: "00000000-0000-0000-0000-000000000000" },
