@@ -35,7 +35,11 @@
     "id": 49265788941,
     "attempt": 1
   },
-  "deployed": null,
+  "deployed": {
+    "version_id": "5baf09b2-35e7-456c-a283-cecf0e5399a3",
+    "deployment_id": "4027adf0-c1af-4f52-8caf-6ff021f68493",
+    "at": "2026-12-14T10:32:17.773Z"
+  },
   "restore_pending": null,
   "restore_run": null,
   "signoff_run": null,
@@ -65,9 +69,9 @@
     "workflow": "bantohan-deploy",
     "run_id": 49265788941,
     "attempt": 1,
-    "job": "start",
+    "job": "record",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-14T10:31:27.239Z",
+  "at": "2026-12-14T10:32:18.206Z",
   "jira_summary": "試験ページの見出しの下に「試験運用中」と表示する"
 }
