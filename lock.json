@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "STARTED",
+  "stage": "PR_OPEN",
   "blocked_from": null,
   "run_id": "AIBAGAN-27-r1",
   "jira": "AIBAGAN-27",
@@ -19,8 +19,8 @@
     }
   ],
   "issue": 33,
-  "pr": null,
-  "head_sha": null,
+  "pr": 34,
+  "head_sha": "cb49e1fe2cdf6922363eb75d1ed8f0ac973d0320",
   "merge_sha": null,
   "candidate": null,
   "accepted": {
@@ -61,14 +61,13 @@
   "reason": null,
   "last_run_id": "AIBAGAN-26-r1",
   "evidence": {
-    "workflow": "bantohan-command",
-    "run_id": 49304496191,
+    "workflow": "bantohan-claude",
+    "run_id": 49304554920,
     "attempt": 1,
-    "job": "control",
-    "actor": "chiemaru-bantohan",
-    "command": "/bantohan start AIBAGAN-27",
-    "comment_id": 7701563667
+    "job": "record",
+    "actor": "bantohan-control[bot]",
+    "claude_result": "success"
   },
-  "at": "2026-12-14T14:05:36.141Z",
+  "at": "2026-12-14T14:06:48.665Z",
   "jira_summary": "/health の返事に status: \"ok\" と並べて name: \"bantohan-pilot\" を足す"
 }
