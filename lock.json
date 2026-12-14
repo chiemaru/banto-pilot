@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "PR_OPEN",
+  "stage": "MERGED",
   "blocked_from": null,
   "run_id": "AIBAGAN-22-r1",
   "jira": "AIBAGAN-22",
@@ -21,7 +21,7 @@
   "issue": 21,
   "pr": 22,
   "head_sha": "c198cb581c4378ff4c3afdf6c5d1017fc976d533",
-  "merge_sha": null,
+  "merge_sha": "99c97492227c1dbea99e8f195daa9d78a9918bd4",
   "candidate": null,
   "accepted": {
     "version_id": "8ed00ae0-7085-4de6-a343-c923a40ba1aa",
@@ -57,11 +57,11 @@
   "last_run_id": "AIBAGAN-21-r1",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 49250866268,
+    "run_id": 49251306073,
     "attempt": 1,
-    "job": "judge",
-    "actor": "claude[bot]"
+    "job": "merge",
+    "actor": "chatgpt-codex-connector[bot]"
   },
-  "at": "2026-12-14T09:07:54.694Z",
+  "at": "2026-12-14T09:10:40.196Z",
   "jira_summary": "試験ページで、URL の name に入れた名前にあいさつする"
 }
