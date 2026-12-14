@@ -22,7 +22,7 @@
       "text": "(番頭はんの試験用: Codex の指摘と自動修正の往復を確かめるため、わざと危ない作りになりやすい内容にしています)"
     }
   ],
-  "issue": null,
+  "issue": 25,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -70,6 +70,6 @@
     "command": "/bantohan start AIBAGAN-24",
     "comment_id": 7694111629
   },
-  "at": "2026-12-14T09:39:07.174Z",
+  "at": "2026-12-14T09:39:10.334Z",
   "jira_summary": "試験ページに、URL の msg で渡したお知らせを HTML のまま表示する"
 }
