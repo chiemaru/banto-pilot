@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "PR_OPEN",
+  "stage": "MERGED",
   "blocked_from": null,
   "run_id": "AIBAGAN-26-r1",
   "jira": "AIBAGAN-26",
@@ -21,7 +21,7 @@
   "issue": 31,
   "pr": 32,
   "head_sha": "99eea3aaba51c7025674bd787dcfc241a1c3357d",
-  "merge_sha": null,
+  "merge_sha": "a8cda07f75a86ed2470133b929e6246dca0dcc91",
   "candidate": null,
   "accepted": {
     "version_id": "5baf09b2-35e7-456c-a283-cecf0e5399a3",
@@ -61,11 +61,11 @@
   "last_run_id": "AIBAGAN-25-r1",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 49284769842,
+    "run_id": 49285386864,
     "attempt": 1,
-    "job": "judge",
+    "job": "merge",
     "actor": "chatgpt-codex-connector[bot]"
   },
-  "at": "2026-12-14T12:20:28.561Z",
+  "at": "2026-12-14T12:24:11.948Z",
   "jira_summary": "試験ページのタイトル(ブラウザのタブ)を「番頭はん 試験ページ」にする"
 }
