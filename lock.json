@@ -1,10 +1,23 @@
 {
   "v": 1,
-  "stage": "FREE",
+  "stage": "STARTED",
   "blocked_from": null,
-  "run_id": null,
-  "jira": null,
-  "criteria": [],
+  "run_id": "AIBAGAN-25-r1",
+  "jira": "AIBAGAN-25",
+  "criteria": [
+    {
+      "n": 1,
+      "text": "試験ページの見出しのすぐ下に「試験運用中」という文字が表示される"
+    },
+    {
+      "n": 2,
+      "text": "既存の表示(お知らせ、表示日時、著作権表示など)はそのまま表示される"
+    },
+    {
+      "n": 3,
+      "text": "(番頭はん第1段階の試験用チケット。途中で試験のための変更を加えます)"
+    }
+  ],
   "issue": null,
   "pr": null,
   "head_sha": null,
@@ -35,21 +48,25 @@
       "AIBAGAN-21": 1,
       "AIBAGAN-22": 1,
       "AIBAGAN-23": 1,
-      "AIBAGAN-24": 1
+      "AIBAGAN-24": 1,
+      "AIBAGAN-25": 1
     }
   },
   "gate_wait_since": null,
   "gate_wait_head": null,
   "codex_requested_for": null,
   "fix_requested_for": null,
-  "reason": "accepted",
+  "reason": null,
   "last_run_id": "AIBAGAN-24-r1",
   "evidence": {
-    "workflow": "bantohan-signoff",
-    "run_id": 49261448738,
+    "workflow": "bantohan-command",
+    "run_id": 49262813621,
     "attempt": 1,
-    "job": "bantohan-accept",
-    "actor": "bantohan-control[bot]"
+    "job": "control",
+    "actor": "chiemaru-bantohan",
+    "command": "/bantohan start AIBAGAN-25",
+    "comment_id": 7695093605
   },
-  "at": "2026-12-14T10:09:06.397Z"
+  "at": "2026-12-14T10:14:43.219Z",
+  "jira_summary": "試験ページの見出しの下に「試験運用中」と表示する"
 }
