@@ -1,58 +1,28 @@
 {
   "v": 1,
-  "stage": "DEPLOYED",
+  "stage": "FREE",
   "blocked_from": null,
-  "run_id": "AIBAGAN-27-r1",
-  "jira": "AIBAGAN-27",
-  "criteria": [
-    {
-      "n": 1,
-      "text": "/health の JSON に name: \"bantohan-pilot\" が含まれる"
-    },
-    {
-      "n": 2,
-      "text": "/health の既存の項目はそのまま返る"
-    },
-    {
-      "n": 3,
-      "text": "(番頭はん第1段階の試験用: 2枚同時に開始したとき1枚だけ進むかを確かめる)"
-    }
-  ],
-  "issue": 33,
-  "pr": 34,
-  "head_sha": "cb49e1fe2cdf6922363eb75d1ed8f0ac973d0320",
-  "merge_sha": "e406e80c7585e1da9206efd5daf875e15d6b34eb",
-  "candidate": {
+  "run_id": null,
+  "jira": null,
+  "criteria": [],
+  "issue": null,
+  "pr": null,
+  "head_sha": null,
+  "merge_sha": null,
+  "candidate": null,
+  "accepted": {
     "version_id": "3c21a21f-ad25-4ab7-82b4-2a1213e00a37",
     "deployment_id": "61c02ae6-5dc4-4e56-a55c-0ed6cd228265",
     "at": "2026-12-14T14:12:18.619Z",
-    "merge_sha": "e406e80c7585e1da9206efd5daf875e15d6b34eb"
-  },
-  "accepted": {
-    "version_id": "fe8b9758-b422-46a0-918f-5fa67157f6ac",
-    "deployment_id": "b66c0085-9af0-4a79-b80d-68419bd310cf",
-    "at": "2026-12-14T12:25:26.193Z",
-    "merge_sha": "a8cda07f75a86ed2470133b929e6246dca0dcc91",
+    "merge_sha": "e406e80c7585e1da9206efd5daf875e15d6b34eb",
     "approved_by": "shin-arita",
-    "approved_at": "2026-12-14T13:21:51.433Z"
+    "approved_at": "2026-12-14T23:23:42.321Z"
   },
-  "deploy_run": {
-    "id": 49305722275,
-    "attempt": 1
-  },
-  "deployed": {
-    "version_id": "3c21a21f-ad25-4ab7-82b4-2a1213e00a37",
-    "deployment_id": "61c02ae6-5dc4-4e56-a55c-0ed6cd228265",
-    "at": "2026-12-14T14:12:18.619Z"
-  },
+  "deploy_run": null,
+  "deployed": null,
   "restore_pending": null,
   "restore_run": null,
-  "signoff_run": {
-    "id": 49306148491,
-    "attempt": 1,
-    "active_version": "3c21a21f-ad25-4ab7-82b4-2a1213e00a37",
-    "at": "2026-12-14T14:13:34.961Z"
-  },
+  "signoff_run": null,
   "counts": {
     "implement_retry": 0,
     "fix": 0,
@@ -71,19 +41,18 @@
       "AIBAGAN-27": 1
     }
   },
-  "gate_wait_since": "2026-12-14T14:07:34.452Z",
-  "gate_wait_head": "cb49e1fe2cdf6922363eb75d1ed8f0ac973d0320",
-  "codex_requested_for": "cb49e1fe2cdf6922363eb75d1ed8f0ac973d0320",
+  "gate_wait_since": null,
+  "gate_wait_head": null,
+  "codex_requested_for": null,
   "fix_requested_for": null,
-  "reason": null,
-  "last_run_id": "AIBAGAN-26-r1",
+  "reason": "accepted",
+  "last_run_id": "AIBAGAN-27-r1",
   "evidence": {
     "workflow": "bantohan-signoff",
     "run_id": 49306148491,
     "attempt": 1,
-    "job": "register",
+    "job": "bantohan-accept",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-14T14:13:34.962Z",
-  "jira_summary": "/health の返事に status: \"ok\" と並べて name: \"bantohan-pilot\" を足す"
+  "at": "2026-12-14T23:23:42.722Z"
 }
