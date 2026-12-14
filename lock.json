@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "PR_OPEN",
+  "stage": "MERGED",
   "blocked_from": null,
   "run_id": "AIBAGAN-27-r1",
   "jira": "AIBAGAN-27",
@@ -21,7 +21,7 @@
   "issue": 33,
   "pr": 34,
   "head_sha": "cb49e1fe2cdf6922363eb75d1ed8f0ac973d0320",
-  "merge_sha": null,
+  "merge_sha": "e406e80c7585e1da9206efd5daf875e15d6b34eb",
   "candidate": null,
   "accepted": {
     "version_id": "fe8b9758-b422-46a0-918f-5fa67157f6ac",
@@ -62,11 +62,11 @@
   "last_run_id": "AIBAGAN-26-r1",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 49304826760,
+    "run_id": 49305518495,
     "attempt": 1,
-    "job": "judge",
-    "actor": "claude[bot]"
+    "job": "merge",
+    "actor": "chatgpt-codex-connector[bot]"
   },
-  "at": "2026-12-14T14:07:37.564Z",
+  "at": "2026-12-14T14:11:17.868Z",
   "jira_summary": "/health の返事に status: \"ok\" と並べて name: \"bantohan-pilot\" を足す"
 }
