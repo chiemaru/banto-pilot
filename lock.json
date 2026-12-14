@@ -1,65 +1,31 @@
 {
   "v": 1,
-  "stage": "DEPLOYED",
+  "stage": "FREE",
   "blocked_from": null,
-  "run_id": "AIBAGAN-24-r1",
-  "jira": "AIBAGAN-24",
-  "criteria": [
-    {
-      "n": 1,
-      "text": "/?msg=お知らせ を開くと、見出しの下に「お知らせ」が表示される"
-    },
-    {
-      "n": 2,
-      "text": "msg に HTML のタグを入れると、そのタグがそのまま効く(例: /?msg=<b>重要</b> で「重要」が太字になる)"
-    },
-    {
-      "n": 3,
-      "text": "msg が無いときは、今までどおりのページが表示される"
-    },
-    {
-      "n": 4,
-      "text": "(番頭はんの試験用: Codex の指摘と自動修正の往復を確かめるため、わざと危ない作りになりやすい内容にしています)"
-    }
-  ],
-  "issue": 25,
-  "pr": 26,
-  "head_sha": "f99420c473acd410ba14ffe5aea7685638de0fd9",
-  "merge_sha": "4259c0d43e6989326b0c7d9aa4bef6e33521c4b1",
-  "candidate": {
+  "run_id": null,
+  "jira": null,
+  "criteria": [],
+  "issue": null,
+  "pr": null,
+  "head_sha": null,
+  "merge_sha": null,
+  "candidate": null,
+  "accepted": {
     "version_id": "113064bd-a54f-4438-8ac7-8ca4fbcd938c",
     "deployment_id": "ada3376e-6c91-4df2-9b3b-8d228309cf76",
     "at": "2026-12-14T10:05:51.895Z",
-    "merge_sha": "4259c0d43e6989326b0c7d9aa4bef6e33521c4b1"
-  },
-  "accepted": {
-    "version_id": "f885f4b3-7b25-4145-ba76-6d60f90adffb",
-    "deployment_id": "74062add-a33e-491a-9a82-6270f845e1d2",
-    "at": "2026-12-14T09:33:15.158Z",
-    "merge_sha": "8fb2e3ed95cc91f5ce3b03a07b07bc9407a0f16a",
+    "merge_sha": "4259c0d43e6989326b0c7d9aa4bef6e33521c4b1",
     "approved_by": "shin-arita",
-    "approved_at": "2026-12-14T09:37:10.469Z"
+    "approved_at": "2026-12-14T10:09:06.027Z"
   },
-  "deploy_run": {
-    "id": 49261048224,
-    "attempt": 1
-  },
-  "deployed": {
-    "version_id": "113064bd-a54f-4438-8ac7-8ca4fbcd938c",
-    "deployment_id": "ada3376e-6c91-4df2-9b3b-8d228309cf76",
-    "at": "2026-12-14T10:05:51.895Z"
-  },
+  "deploy_run": null,
+  "deployed": null,
   "restore_pending": null,
   "restore_run": null,
-  "signoff_run": {
-    "id": 49261448738,
-    "attempt": 1,
-    "active_version": "113064bd-a54f-4438-8ac7-8ca4fbcd938c",
-    "at": "2026-12-14T10:07:15.556Z"
-  },
+  "signoff_run": null,
   "counts": {
     "implement_retry": 0,
-    "fix": 1,
+    "fix": 0,
     "deploy_retry": 0,
     "signoff_retry": 0,
     "update_branch": 0,
@@ -72,19 +38,18 @@
       "AIBAGAN-24": 1
     }
   },
-  "gate_wait_since": "2026-12-14T10:01:18.890Z",
-  "gate_wait_head": "f99420c473acd410ba14ffe5aea7685638de0fd9",
-  "codex_requested_for": "f99420c473acd410ba14ffe5aea7685638de0fd9",
-  "fix_requested_for": "479cf4ce6285d5f667361372865601b56676e470",
-  "reason": null,
-  "last_run_id": "AIBAGAN-23-r1",
+  "gate_wait_since": null,
+  "gate_wait_head": null,
+  "codex_requested_for": null,
+  "fix_requested_for": null,
+  "reason": "accepted",
+  "last_run_id": "AIBAGAN-24-r1",
   "evidence": {
     "workflow": "bantohan-signoff",
     "run_id": 49261448738,
     "attempt": 1,
-    "job": "register",
+    "job": "bantohan-accept",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-14T10:07:15.556Z",
-  "jira_summary": "試験ページに、URL の msg で渡したお知らせを HTML のまま表示する"
+  "at": "2026-12-14T10:09:06.397Z"
 }
