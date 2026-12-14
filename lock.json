@@ -35,7 +35,11 @@
     "id": 49251414891,
     "attempt": 1
   },
-  "deployed": null,
+  "deployed": {
+    "version_id": "b3384f04-57a6-4125-bd78-ffd0a02fdc5a",
+    "deployment_id": "b72c6b21-32fd-4d69-8e51-e0b972a46c4a",
+    "at": "2026-12-14T09:12:01.338Z"
+  },
   "restore_pending": null,
   "restore_run": null,
   "signoff_run": null,
@@ -62,9 +66,9 @@
     "workflow": "bantohan-deploy",
     "run_id": 49251414891,
     "attempt": 1,
-    "job": "start",
+    "job": "record",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-14T09:10:59.384Z",
+  "at": "2026-12-14T09:12:01.667Z",
   "jira_summary": "試験ページで、URL の name に入れた名前にあいさつする"
 }
