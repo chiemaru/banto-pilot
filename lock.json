@@ -1,10 +1,23 @@
 {
   "v": 1,
-  "stage": "FREE",
+  "stage": "STARTED",
   "blocked_from": null,
-  "run_id": null,
-  "jira": null,
-  "criteria": [],
+  "run_id": "AIBAGAN-27-r1",
+  "jira": "AIBAGAN-27",
+  "criteria": [
+    {
+      "n": 1,
+      "text": "/health の JSON に name: \"bantohan-pilot\" が含まれる"
+    },
+    {
+      "n": 2,
+      "text": "/health の既存の項目はそのまま返る"
+    },
+    {
+      "n": 3,
+      "text": "(番頭はん第1段階の試験用: 2枚同時に開始したとき1枚だけ進むかを確かめる)"
+    }
+  ],
   "issue": null,
   "pr": null,
   "head_sha": null,
@@ -37,21 +50,25 @@
       "AIBAGAN-23": 1,
       "AIBAGAN-24": 1,
       "AIBAGAN-25": 1,
-      "AIBAGAN-26": 1
+      "AIBAGAN-26": 1,
+      "AIBAGAN-27": 1
     }
   },
   "gate_wait_since": null,
   "gate_wait_head": null,
   "codex_requested_for": null,
   "fix_requested_for": null,
-  "reason": "accepted",
+  "reason": null,
   "last_run_id": "AIBAGAN-26-r1",
   "evidence": {
-    "workflow": "bantohan-signoff",
-    "run_id": 49285933133,
+    "workflow": "bantohan-command",
+    "run_id": 49304496191,
     "attempt": 1,
-    "job": "bantohan-accept",
-    "actor": "bantohan-control[bot]"
+    "job": "control",
+    "actor": "chiemaru-bantohan",
+    "command": "/bantohan start AIBAGAN-27",
+    "comment_id": 7701563667
   },
-  "at": "2026-12-14T13:21:51.809Z"
+  "at": "2026-12-14T14:05:32.452Z",
+  "jira_summary": "/health の返事に status: \"ok\" と並べて name: \"bantohan-pilot\" を足す"
 }
