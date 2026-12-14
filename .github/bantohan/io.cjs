@@ -250,7 +250,7 @@ async function verifyCodex(github, repo, prNumber, headSha, cfg) {
     if (st.status !== "completed") return { ok: false, pending: true, why: ["HEADに対するCodexのレビューが実行中"] };
   }
   const clean = approved || (st.has_unresolved_findings === false && st.has_any_findings !== null);
-  const q = `query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){reviewThreads(first:100){nodes{isResolved resolvedBy{login} comments(first:1){nodes{author{login}}}}}}}}`;
+  const q = `query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){reviewThreads(first:100){nodes{isResolved isOutdated resolvedBy{login} comments(first:1){nodes{author{login}}}}}}}}`;
   const g = await github.graphql(q, { o: repo.owner, r: repo.repo, n: prNumber });
   const threads = g.repository.pullRequest.reviewThreads.nodes;
   const codexBare = cfg.codexLogin.replace(/\[bot\]$/, "");
@@ -258,7 +258,11 @@ async function verifyCodex(github, repo, prNumber, headSha, cfg) {
     const author = t.comments.nodes[0]?.author?.login;
     if (author !== codexBare && author !== cfg.codexLogin) return false;
     const by = t.resolvedBy?.login;
-    return !t.isResolved || !(by === codexBare || by === cfg.codexLogin || by === cfg.ownerLogin);
+    if (t.isResolved && (by === codexBare || by === cfg.codexLogin || by === cfg.ownerLogin)) return false;
+    // HEADに対するCodexの再レビューが「未解決の指摘なし」なら、前の指摘のスレッドは片付いたとみなす
+    // (Claude はスレッドを解決できない。修正後も行が変わらずに outdated にならないスレッドがある: PR #20 で確認)
+    if (st?.commit_sha === headSha && st.has_unresolved_findings === false && st.has_any_findings !== null) return false;
+    return true;
   });
   const why = [];
   if (!clean) why.push("Codexのレビューが「指摘なし」の形ではない");

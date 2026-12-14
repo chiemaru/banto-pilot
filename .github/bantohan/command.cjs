@@ -118,12 +118,25 @@ async function control({ github, context, core }) {
       await reply(`修正の命令を受け付けません(${order.why ?? "PR・回数が合わない"})。`);
       return out(core, none);
     }
+    // 自動の修正(bantohan-gate)と同じHEADで二重に頼まないよう、頼んだHEADを記録する
+    const prHead = (await github.rest.pulls.get({ ...repo, pull_number: s.pr })).data.head.sha;
     const r = await IO.updateLock(github, repo, evidence, (st) => {
       if (st.stage !== "PR_OPEN" || st.run_id !== c.runId || st.counts.fix + 1 !== c.round || st.restore_pending) return null;
-      return { next: { ...st, counts: { ...st.counts, fix: c.round } }, summary: `bantohan-lock: fix ${c.runId} round=${c.round}` };
+      if (st.fix_requested_for === prHead) return null;
+      return { next: { ...st, fix_requested_for: prHead, counts: { ...st.counts, fix: c.round } }, summary: `bantohan-lock: fix ${c.runId} round=${c.round}` };
     });
     if (!r.done) return out(core, none);
-    return out(core, await startClaude(github, repo, "fix", c.runId, s.pr));
+    try {
+      return out(core, await startClaude(github, repo, "fix", c.runId, s.pr));
+    } catch (e) {
+      // 起動できなかったら予約と回数を戻す(同じ回数の命令でやり直せるように)
+      await IO.updateLock(github, repo, evidence, (st) =>
+        st.stage === "PR_OPEN" && st.run_id === c.runId && st.fix_requested_for === prHead && st.counts.fix === c.round
+          ? { next: { ...st, fix_requested_for: s.fix_requested_for ?? null, counts: { ...st.counts, fix: c.round - 1 } }, summary: `bantohan-lock: fix cancel ${c.runId} round=${c.round}` }
+          : null,
+      );
+      throw e;
+    }
   }
 
   if (c.cmd === "release") return out(core, await release({ github, repo, cfg, c, evidence, reply }));
