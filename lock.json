@@ -55,19 +55,19 @@
       "AIBAGAN-24": 1
     }
   },
-  "gate_wait_since": "2026-12-14T09:40:45.925Z",
-  "gate_wait_head": "f518f634fd8b618b9e62af9eaabca965d5d213bd",
+  "gate_wait_since": "2026-12-14T09:58:22.587Z",
+  "gate_wait_head": "479cf4ce6285d5f667361372865601b56676e470",
   "codex_requested_for": "f518f634fd8b618b9e62af9eaabca965d5d213bd",
   "fix_requested_for": null,
   "reason": null,
   "last_run_id": "AIBAGAN-23-r1",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 49256683174,
+    "run_id": 49259819447,
     "attempt": 1,
     "job": "judge",
-    "actor": "claude[bot]"
+    "actor": "chatgpt-codex-connector[bot]"
   },
-  "at": "2026-12-14T09:40:48.915Z",
+  "at": "2026-12-14T09:58:22.587Z",
   "jira_summary": "試験ページに、URL の msg で渡したお知らせを HTML のまま表示する"
 }
