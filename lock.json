@@ -56,7 +56,7 @@
   },
   "gate_wait_since": "2026-12-14T14:07:34.452Z",
   "gate_wait_head": "cb49e1fe2cdf6922363eb75d1ed8f0ac973d0320",
-  "codex_requested_for": null,
+  "codex_requested_for": "cb49e1fe2cdf6922363eb75d1ed8f0ac973d0320",
   "fix_requested_for": null,
   "reason": null,
   "last_run_id": "AIBAGAN-26-r1",
@@ -67,6 +67,6 @@
     "job": "judge",
     "actor": "claude[bot]"
   },
-  "at": "2026-12-14T14:07:34.453Z",
+  "at": "2026-12-14T14:07:37.564Z",
   "jira_summary": "/health の返事に status: \"ok\" と並べて name: \"bantohan-pilot\" を足す"
 }
