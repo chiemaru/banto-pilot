@@ -18,7 +18,7 @@
       "text": "(番頭はん第1段階の試験用: 2枚同時に開始したとき1枚だけ進むかを確かめる)"
     }
   ],
-  "issue": null,
+  "issue": 33,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -69,6 +69,6 @@
     "command": "/bantohan start AIBAGAN-27",
     "comment_id": 7701563667
   },
-  "at": "2026-12-14T14:05:32.452Z",
+  "at": "2026-12-14T14:05:36.141Z",
   "jira_summary": "/health の返事に status: \"ok\" と並べて name: \"bantohan-pilot\" を足す"
 }
