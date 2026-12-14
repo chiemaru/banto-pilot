@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "DEPLOYING",
+  "stage": "DEPLOYED",
   "blocked_from": null,
   "run_id": "AIBAGAN-23-r1",
   "jira": "AIBAGAN-23",
@@ -22,7 +22,12 @@
   "pr": 24,
   "head_sha": "7885deadb9aedb6bfd7e7b15023de25741115a3b",
   "merge_sha": "8fb2e3ed95cc91f5ce3b03a07b07bc9407a0f16a",
-  "candidate": null,
+  "candidate": {
+    "version_id": "f885f4b3-7b25-4145-ba76-6d60f90adffb",
+    "deployment_id": "74062add-a33e-491a-9a82-6270f845e1d2",
+    "at": "2026-12-14T09:33:15.158Z",
+    "merge_sha": "8fb2e3ed95cc91f5ce3b03a07b07bc9407a0f16a"
+  },
   "accepted": {
     "version_id": "b3384f04-57a6-4125-bd78-ffd0a02fdc5a",
     "deployment_id": "b72c6b21-32fd-4d69-8e51-e0b972a46c4a",
@@ -67,9 +72,9 @@
     "workflow": "bantohan-deploy",
     "run_id": 49255218704,
     "attempt": 1,
-    "job": "record",
+    "job": "confirm",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-14T09:33:15.508Z",
+  "at": "2026-12-14T09:34:17.856Z",
   "jira_summary": "試験ページの下に、表示した日時(日本時間)を出す"
 }
