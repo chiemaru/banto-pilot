@@ -47,7 +47,12 @@
   },
   "restore_pending": null,
   "restore_run": null,
-  "signoff_run": null,
+  "signoff_run": {
+    "id": 49251804068,
+    "attempt": 1,
+    "active_version": "b3384f04-57a6-4125-bd78-ffd0a02fdc5a",
+    "at": "2026-12-14T09:13:16.043Z"
+  },
   "counts": {
     "implement_retry": 0,
     "fix": 0,
@@ -68,12 +73,12 @@
   "reason": null,
   "last_run_id": "AIBAGAN-21-r1",
   "evidence": {
-    "workflow": "bantohan-deploy",
-    "run_id": 49251414891,
+    "workflow": "bantohan-signoff",
+    "run_id": 49251804068,
     "attempt": 1,
-    "job": "confirm",
+    "job": "register",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-14T09:12:59.591Z",
+  "at": "2026-12-14T09:13:16.044Z",
   "jira_summary": "試験ページで、URL の name に入れた名前にあいさつする"
 }
