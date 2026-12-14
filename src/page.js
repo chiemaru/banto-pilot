@@ -17,10 +17,21 @@ export function formatJst(date) {
   return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
 }
 
-export function renderPage(name, now = new Date()) {
+// 全体をエスケープしたあと、属性なしの装飾タグだけ元に戻す(許可リスト方式)。
+const ALLOWED_TAGS = "b|i|u|s|em|strong|small|br|p|ul|ol|li";
+export function sanitizeMsg(s) {
+  return escapeHtml(s).replace(
+    new RegExp(`&lt;(\\/?)(${ALLOWED_TAGS})&gt;`, "gi"),
+    (_, slash, tag) => `<${slash}${tag.toLowerCase()}>`,
+  );
+}
+
+export function renderPage(name, now = new Date(), msg = null) {
   const greeting = name
     ? `\n<p id="greeting">こんにちは、${escapeHtml(name)}さん</p>`
     : "";
+  // msg は装飾タグだけ許可して出す(スクリプトや属性は無効化)。
+  const announcement = msg ? `\n<div id="announcement">${sanitizeMsg(msg)}</div>` : "";
   return `<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -30,7 +41,7 @@ export function renderPage(name, now = new Date()) {
 </head>
 <body>
 <main>
-<h1>${TITLE}</h1>${greeting}
+<h1>${TITLE}</h1>${announcement}${greeting}
 <p id="notice">番頭はんの試験チケットで追加した案内です。</p>
 <p id="message">このページは番頭はんの動作確認用です。</p>
 </main>

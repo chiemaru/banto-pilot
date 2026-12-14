@@ -22,7 +22,7 @@ export function handle(request, env) {
     });
   }
   if (url.pathname === "/"|| url.pathname === "/index.html") {
-    return new Response(renderPage(url.searchParams.get("name")), {
+    return new Response(renderPage(url.searchParams.get("name"), new Date(), url.searchParams.get("msg")), {
       headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
     });
   }
