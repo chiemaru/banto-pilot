@@ -55,7 +55,7 @@
   },
   "gate_wait_since": "2026-12-14T12:20:25.958Z",
   "gate_wait_head": "99eea3aaba51c7025674bd787dcfc241a1c3357d",
-  "codex_requested_for": null,
+  "codex_requested_for": "99eea3aaba51c7025674bd787dcfc241a1c3357d",
   "fix_requested_for": null,
   "reason": null,
   "last_run_id": "AIBAGAN-25-r1",
@@ -66,6 +66,6 @@
     "job": "judge",
     "actor": "chatgpt-codex-connector[bot]"
   },
-  "at": "2026-12-14T12:20:25.958Z",
+  "at": "2026-12-14T12:20:28.561Z",
   "jira_summary": "試験ページのタイトル(ブラウザのタブ)を「番頭はん 試験ページ」にする"
 }
