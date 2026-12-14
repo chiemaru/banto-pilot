@@ -52,7 +52,7 @@
   },
   "gate_wait_since": "2026-12-14T09:29:13.072Z",
   "gate_wait_head": "7885deadb9aedb6bfd7e7b15023de25741115a3b",
-  "codex_requested_for": null,
+  "codex_requested_for": "7885deadb9aedb6bfd7e7b15023de25741115a3b",
   "fix_requested_for": null,
   "reason": null,
   "last_run_id": "AIBAGAN-22-r1",
@@ -63,6 +63,6 @@
     "job": "judge",
     "actor": "claude[bot]"
   },
-  "at": "2026-12-14T09:29:13.072Z",
+  "at": "2026-12-14T09:29:16.537Z",
   "jira_summary": "試験ページの下に、表示した日時(日本時間)を出す"
 }
