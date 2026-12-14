@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "STARTED",
+  "stage": "PR_OPEN",
   "blocked_from": null,
   "run_id": "AIBAGAN-25-r1",
   "jira": "AIBAGAN-25",
@@ -19,8 +19,8 @@
     }
   ],
   "issue": 29,
-  "pr": null,
-  "head_sha": null,
+  "pr": 30,
+  "head_sha": "28c1abd525fe1380cdc0ad63dfa65945c7be5bec",
   "merge_sha": null,
   "candidate": null,
   "accepted": {
@@ -59,14 +59,13 @@
   "reason": null,
   "last_run_id": "AIBAGAN-24-r1",
   "evidence": {
-    "workflow": "bantohan-command",
-    "run_id": 49262813621,
+    "workflow": "bantohan-claude",
+    "run_id": 49262865670,
     "attempt": 1,
-    "job": "control",
-    "actor": "chiemaru-bantohan",
-    "command": "/bantohan start AIBAGAN-25",
-    "comment_id": 7695093605
+    "job": "record",
+    "actor": "bantohan-control[bot]",
+    "claude_result": "success"
   },
-  "at": "2026-12-14T10:14:46.784Z",
+  "at": "2026-12-14T10:15:51.811Z",
   "jira_summary": "試験ページの見出しの下に「試験運用中」と表示する"
 }
