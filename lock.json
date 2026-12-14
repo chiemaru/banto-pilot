@@ -57,7 +57,7 @@
   },
   "gate_wait_since": "2026-12-14T09:40:45.925Z",
   "gate_wait_head": "f518f634fd8b618b9e62af9eaabca965d5d213bd",
-  "codex_requested_for": null,
+  "codex_requested_for": "f518f634fd8b618b9e62af9eaabca965d5d213bd",
   "fix_requested_for": null,
   "reason": null,
   "last_run_id": "AIBAGAN-23-r1",
@@ -68,6 +68,6 @@
     "job": "judge",
     "actor": "claude[bot]"
   },
-  "at": "2026-12-14T09:40:45.925Z",
+  "at": "2026-12-14T09:40:48.915Z",
   "jira_summary": "試験ページに、URL の msg で渡したお知らせを HTML のまま表示する"
 }
