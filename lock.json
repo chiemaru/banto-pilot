@@ -52,19 +52,19 @@
       "AIBAGAN-25": 1
     }
   },
-  "gate_wait_since": "2026-12-14T10:23:33.161Z",
-  "gate_wait_head": "80f0598cfb1ec14ef9d20c89e2fcab586e38e35a",
+  "gate_wait_since": "2026-12-14T10:28:07.744Z",
+  "gate_wait_head": "d9f5df497750f7a10890ae30bfb1a4b953d57729",
   "codex_requested_for": "80f0598cfb1ec14ef9d20c89e2fcab586e38e35a",
   "fix_requested_for": "80f0598cfb1ec14ef9d20c89e2fcab586e38e35a",
   "reason": null,
   "last_run_id": "AIBAGAN-24-r1",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 49264895214,
+    "run_id": 49265161261,
     "attempt": 1,
     "job": "judge",
-    "actor": "chatgpt-codex-connector[bot]"
+    "actor": "claude[bot]"
   },
-  "at": "2026-12-14T10:26:40.029Z",
+  "at": "2026-12-14T10:28:07.745Z",
   "jira_summary": "試験ページの見出しの下に「試験運用中」と表示する"
 }
