@@ -1,10 +1,27 @@
 {
   "v": 1,
-  "stage": "FREE",
+  "stage": "STARTED",
   "blocked_from": null,
-  "run_id": null,
-  "jira": null,
-  "criteria": [],
+  "run_id": "AIBAGAN-24-r1",
+  "jira": "AIBAGAN-24",
+  "criteria": [
+    {
+      "n": 1,
+      "text": "/?msg=お知らせ を開くと、見出しの下に「お知らせ」が表示される"
+    },
+    {
+      "n": 2,
+      "text": "msg に HTML のタグを入れると、そのタグがそのまま効く(例: /?msg=<b>重要</b> で「重要」が太字になる)"
+    },
+    {
+      "n": 3,
+      "text": "msg が無いときは、今までどおりのページが表示される"
+    },
+    {
+      "n": 4,
+      "text": "(番頭はんの試験用: Codex の指摘と自動修正の往復を確かめるため、わざと危ない作りになりやすい内容にしています)"
+    }
+  ],
   "issue": null,
   "pr": null,
   "head_sha": null,
@@ -34,21 +51,25 @@
       "AIBAGAN-20": 1,
       "AIBAGAN-21": 1,
       "AIBAGAN-22": 1,
-      "AIBAGAN-23": 1
+      "AIBAGAN-23": 1,
+      "AIBAGAN-24": 1
     }
   },
   "gate_wait_since": null,
   "gate_wait_head": null,
   "codex_requested_for": null,
   "fix_requested_for": null,
-  "reason": "accepted",
+  "reason": null,
   "last_run_id": "AIBAGAN-23-r1",
   "evidence": {
-    "workflow": "bantohan-signoff",
-    "run_id": 49255585937,
+    "workflow": "bantohan-command",
+    "run_id": 49256406240,
     "attempt": 1,
-    "job": "bantohan-accept",
-    "actor": "bantohan-control[bot]"
+    "job": "control",
+    "actor": "chiemaru-bantohan",
+    "command": "/bantohan start AIBAGAN-24",
+    "comment_id": 7694111629
   },
-  "at": "2026-12-14T09:37:10.884Z"
+  "at": "2026-12-14T09:39:07.174Z",
+  "jira_summary": "試験ページに、URL の msg で渡したお知らせを HTML のまま表示する"
 }
