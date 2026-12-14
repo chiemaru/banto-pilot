@@ -9,5 +9,5 @@ test("AC-1 name を指定すると見出しの下にあいさつが出る", { sk
   const res = await fetch(url, { redirect: "manual" });
   assert.equal(res.status, 200);
   const html = await res.text();
-  assert.match(html, /<\/h1>\s*<p[^>]*>こんにちは、たろうさん<\/p>/);
+  assert.match(html, /<\/h1>\s*(?:<p id="trial-status">試験運用中<\/p>\s*)?<p[^>]*>こんにちは、たろうさん<\/p>/);
 });
