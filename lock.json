@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "DEPLOYING",
+  "stage": "DEPLOYED",
   "blocked_from": null,
   "run_id": "AIBAGAN-22-r1",
   "jira": "AIBAGAN-22",
@@ -22,7 +22,12 @@
   "pr": 22,
   "head_sha": "c198cb581c4378ff4c3afdf6c5d1017fc976d533",
   "merge_sha": "99c97492227c1dbea99e8f195daa9d78a9918bd4",
-  "candidate": null,
+  "candidate": {
+    "version_id": "b3384f04-57a6-4125-bd78-ffd0a02fdc5a",
+    "deployment_id": "b72c6b21-32fd-4d69-8e51-e0b972a46c4a",
+    "at": "2026-12-14T09:12:01.338Z",
+    "merge_sha": "99c97492227c1dbea99e8f195daa9d78a9918bd4"
+  },
   "accepted": {
     "version_id": "8ed00ae0-7085-4de6-a343-c923a40ba1aa",
     "deployment_id": "ade6d52a-702c-4607-b29f-de914fb0637e",
@@ -66,9 +71,9 @@
     "workflow": "bantohan-deploy",
     "run_id": 49251414891,
     "attempt": 1,
-    "job": "record",
+    "job": "confirm",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-14T09:12:01.667Z",
+  "at": "2026-12-14T09:12:59.591Z",
   "jira_summary": "試験ページで、URL の name に入れた名前にあいさつする"
 }
