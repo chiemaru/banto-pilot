@@ -51,7 +51,12 @@
   },
   "restore_pending": null,
   "restore_run": null,
-  "signoff_run": null,
+  "signoff_run": {
+    "id": 49261448738,
+    "attempt": 1,
+    "active_version": "113064bd-a54f-4438-8ac7-8ca4fbcd938c",
+    "at": "2026-12-14T10:07:15.556Z"
+  },
   "counts": {
     "implement_retry": 0,
     "fix": 1,
@@ -74,12 +79,12 @@
   "reason": null,
   "last_run_id": "AIBAGAN-23-r1",
   "evidence": {
-    "workflow": "bantohan-deploy",
-    "run_id": 49261048224,
+    "workflow": "bantohan-signoff",
+    "run_id": 49261448738,
     "attempt": 1,
-    "job": "confirm",
+    "job": "register",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-14T10:06:56.477Z",
+  "at": "2026-12-14T10:07:15.556Z",
   "jira_summary": "試験ページに、URL の msg で渡したお知らせを HTML のまま表示する"
 }
