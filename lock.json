@@ -52,19 +52,19 @@
       "AIBAGAN-25": 1
     }
   },
-  "gate_wait_since": "2026-12-14T10:16:12.716Z",
-  "gate_wait_head": "28c1abd525fe1380cdc0ad63dfa65945c7be5bec",
+  "gate_wait_since": "2026-12-14T10:23:33.161Z",
+  "gate_wait_head": "80f0598cfb1ec14ef9d20c89e2fcab586e38e35a",
   "codex_requested_for": "28c1abd525fe1380cdc0ad63dfa65945c7be5bec",
   "fix_requested_for": null,
   "reason": null,
   "last_run_id": "AIBAGAN-24-r1",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 49263073325,
+    "run_id": 49264347312,
     "attempt": 1,
     "job": "judge",
-    "actor": "claude[bot]"
+    "actor": "shin-arita"
   },
-  "at": "2026-12-14T10:16:15.447Z",
+  "at": "2026-12-14T10:23:33.161Z",
   "jira_summary": "試験ページの見出しの下に「試験運用中」と表示する"
 }
