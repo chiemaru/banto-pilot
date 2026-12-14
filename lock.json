@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "STARTED",
+  "stage": "PR_OPEN",
   "blocked_from": null,
   "run_id": "AIBAGAN-24-r1",
   "jira": "AIBAGAN-24",
@@ -23,8 +23,8 @@
     }
   ],
   "issue": 25,
-  "pr": null,
-  "head_sha": null,
+  "pr": 26,
+  "head_sha": "f518f634fd8b618b9e62af9eaabca965d5d213bd",
   "merge_sha": null,
   "candidate": null,
   "accepted": {
@@ -62,14 +62,13 @@
   "reason": null,
   "last_run_id": "AIBAGAN-23-r1",
   "evidence": {
-    "workflow": "bantohan-command",
-    "run_id": 49256406240,
+    "workflow": "bantohan-claude",
+    "run_id": 49256450859,
     "attempt": 1,
-    "job": "control",
-    "actor": "chiemaru-bantohan",
-    "command": "/bantohan start AIBAGAN-24",
-    "comment_id": 7694111629
+    "job": "record",
+    "actor": "bantohan-control[bot]",
+    "claude_result": "success"
   },
-  "at": "2026-12-14T09:39:10.334Z",
+  "at": "2026-12-14T09:40:25.427Z",
   "jira_summary": "試験ページに、URL の msg で渡したお知らせを HTML のまま表示する"
 }
