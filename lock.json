@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "PR_OPEN",
+  "stage": "MERGED",
   "blocked_from": null,
   "run_id": "AIBAGAN-25-r1",
   "jira": "AIBAGAN-25",
@@ -20,8 +20,8 @@
   ],
   "issue": 29,
   "pr": 30,
-  "head_sha": "28c1abd525fe1380cdc0ad63dfa65945c7be5bec",
-  "merge_sha": null,
+  "head_sha": "d9f5df497750f7a10890ae30bfb1a4b953d57729",
+  "merge_sha": "850b8cb48cf8869ae9548c4ee2fbb09a80b33bdd",
   "candidate": null,
   "accepted": {
     "version_id": "113064bd-a54f-4438-8ac7-8ca4fbcd938c",
@@ -60,11 +60,11 @@
   "last_run_id": "AIBAGAN-24-r1",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 49265161261,
+    "run_id": 49265631499,
     "attempt": 1,
-    "job": "judge",
-    "actor": "claude[bot]"
+    "job": "merge",
+    "actor": "chatgpt-codex-connector[bot]"
   },
-  "at": "2026-12-14T10:28:10.735Z",
+  "at": "2026-12-14T10:31:15.100Z",
   "jira_summary": "試験ページの見出しの下に「試験運用中」と表示する"
 }
