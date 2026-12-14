@@ -1,58 +1,28 @@
 {
   "v": 1,
-  "stage": "DEPLOYED",
+  "stage": "FREE",
   "blocked_from": null,
-  "run_id": "AIBAGAN-22-r1",
-  "jira": "AIBAGAN-22",
-  "criteria": [
-    {
-      "n": 1,
-      "text": "/?name=たろう を開くと、ページの見出しの下に「こんにちは、たろうさん」と表示される"
-    },
-    {
-      "n": 2,
-      "text": "name が無いときは、今までどおりのページが表示される(あいさつは出ない)"
-    },
-    {
-      "n": 3,
-      "text": "name に HTML の記号(< や > など)が入っても、そのまま文字として表示され、ページの作りは壊れない"
-    }
-  ],
-  "issue": 21,
-  "pr": 22,
-  "head_sha": "c198cb581c4378ff4c3afdf6c5d1017fc976d533",
-  "merge_sha": "99c97492227c1dbea99e8f195daa9d78a9918bd4",
-  "candidate": {
+  "run_id": null,
+  "jira": null,
+  "criteria": [],
+  "issue": null,
+  "pr": null,
+  "head_sha": null,
+  "merge_sha": null,
+  "candidate": null,
+  "accepted": {
     "version_id": "b3384f04-57a6-4125-bd78-ffd0a02fdc5a",
     "deployment_id": "b72c6b21-32fd-4d69-8e51-e0b972a46c4a",
     "at": "2026-12-14T09:12:01.338Z",
-    "merge_sha": "99c97492227c1dbea99e8f195daa9d78a9918bd4"
-  },
-  "accepted": {
-    "version_id": "8ed00ae0-7085-4de6-a343-c923a40ba1aa",
-    "deployment_id": "ade6d52a-702c-4607-b29f-de914fb0637e",
-    "at": "2026-12-13T09:53:50.009Z",
-    "merge_sha": "f2e9d59c59dac69cbec9dafe86a4dad8015d70bf",
+    "merge_sha": "99c97492227c1dbea99e8f195daa9d78a9918bd4",
     "approved_by": "shin-arita",
-    "approved_at": "2026-12-13T10:16:30.614Z"
+    "approved_at": "2026-12-14T09:26:11.107Z"
   },
-  "deploy_run": {
-    "id": 49251414891,
-    "attempt": 1
-  },
-  "deployed": {
-    "version_id": "b3384f04-57a6-4125-bd78-ffd0a02fdc5a",
-    "deployment_id": "b72c6b21-32fd-4d69-8e51-e0b972a46c4a",
-    "at": "2026-12-14T09:12:01.338Z"
-  },
+  "deploy_run": null,
+  "deployed": null,
   "restore_pending": null,
   "restore_run": null,
-  "signoff_run": {
-    "id": 49251804068,
-    "attempt": 1,
-    "active_version": "b3384f04-57a6-4125-bd78-ffd0a02fdc5a",
-    "at": "2026-12-14T09:13:16.043Z"
-  },
+  "signoff_run": null,
   "counts": {
     "implement_retry": 0,
     "fix": 0,
@@ -66,19 +36,18 @@
       "AIBAGAN-22": 1
     }
   },
-  "gate_wait_since": "2026-12-14T09:07:51.791Z",
-  "gate_wait_head": "c198cb581c4378ff4c3afdf6c5d1017fc976d533",
-  "codex_requested_for": "c198cb581c4378ff4c3afdf6c5d1017fc976d533",
+  "gate_wait_since": null,
+  "gate_wait_head": null,
+  "codex_requested_for": null,
   "fix_requested_for": null,
-  "reason": null,
-  "last_run_id": "AIBAGAN-21-r1",
+  "reason": "accepted",
+  "last_run_id": "AIBAGAN-22-r1",
   "evidence": {
     "workflow": "bantohan-signoff",
     "run_id": 49251804068,
     "attempt": 1,
-    "job": "register",
+    "job": "bantohan-accept",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-14T09:13:16.044Z",
-  "jira_summary": "試験ページで、URL の name に入れた名前にあいさつする"
+  "at": "2026-12-14T09:26:11.421Z"
 }
