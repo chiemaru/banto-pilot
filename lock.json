@@ -53,20 +53,19 @@
       "AIBAGAN-26": 1
     }
   },
-  "gate_wait_since": null,
-  "gate_wait_head": null,
+  "gate_wait_since": "2026-12-14T12:20:25.958Z",
+  "gate_wait_head": "99eea3aaba51c7025674bd787dcfc241a1c3357d",
   "codex_requested_for": null,
   "fix_requested_for": null,
   "reason": null,
   "last_run_id": "AIBAGAN-25-r1",
   "evidence": {
-    "workflow": "bantohan-claude",
-    "run_id": 49284632031,
+    "workflow": "bantohan-gate",
+    "run_id": 49284769842,
     "attempt": 1,
-    "job": "record",
-    "actor": "bantohan-control[bot]",
-    "claude_result": "success"
+    "job": "judge",
+    "actor": "chatgpt-codex-connector[bot]"
   },
-  "at": "2026-12-14T12:20:09.174Z",
+  "at": "2026-12-14T12:20:25.958Z",
   "jira_summary": "試験ページのタイトル(ブラウザのタブ)を「番頭はん 試験ページ」にする"
 }
