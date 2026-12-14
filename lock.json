@@ -35,7 +35,11 @@
     "id": 49255218704,
     "attempt": 1
   },
-  "deployed": null,
+  "deployed": {
+    "version_id": "f885f4b3-7b25-4145-ba76-6d60f90adffb",
+    "deployment_id": "74062add-a33e-491a-9a82-6270f845e1d2",
+    "at": "2026-12-14T09:33:15.158Z"
+  },
   "restore_pending": null,
   "restore_run": null,
   "signoff_run": null,
@@ -63,9 +67,9 @@
     "workflow": "bantohan-deploy",
     "run_id": 49255218704,
     "attempt": 1,
-    "job": "start",
+    "job": "record",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-14T09:32:23.858Z",
+  "at": "2026-12-14T09:33:15.508Z",
   "jira_summary": "試験ページの下に、表示した日時(日本時間)を出す"
 }
