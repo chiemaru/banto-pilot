@@ -68,6 +68,7 @@ async function accept({ github, context, core }) {
   const after = (await IO.cfDeployments(cfg)).active;
   if (!R.deploysOnly(after, accepted.version_id)) await IO.notify(cfg, `${runId}: OK直後にSTGの稼働中が accepted と違います`, { urgent: true });
   await IO.issueComment(github, repo, s.issue, `ShinのOKを記録しました。run を終了します(accepted = \`${accepted.version_id}\`)。`);
+  await IO.closeRunIssue(github, repo, s.issue, "accepted");
   await IO.notify(cfg, `${s.jira}(${runId})はShinのOKで完了しました`);
 }
 

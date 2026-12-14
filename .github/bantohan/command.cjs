@@ -329,12 +329,13 @@ async function release({ github, repo, cfg, c, evidence, reply }) {
   }
   const { active } = await IO.cfDeployments(cfg);
   if (R.deploysOnly(active, s.accepted?.version_id) && !s.restore_pending) {
-    await IO.updateLock(github, repo, evidence, (st) =>
+    const freed = await IO.updateLock(github, repo, evidence, (st) =>
       st.run_id === c.runId && st.stage !== "FREE" && !st.restore_pending
         ? { next: { ...R.initialState(st.accepted), counts: { ...R.initialState().counts, start_seq: st.counts.start_seq }, last_run_id: c.runId, reason: "release" }, summary: `bantohan-lock: release ${c.runId}` }
         : null,
     );
     await reply(`${c.runId} を終了し、ロックを外しました(STGは accepted のまま)。`);
+    if (freed.done) await IO.closeRunIssue(github, repo, s.issue, "release");
     return none;
   }
   if (s.restore_pending) {
