@@ -259,8 +259,9 @@ async function verifyCodex(github, repo, prNumber, headSha, cfg) {
     if (author !== codexBare && author !== cfg.codexLogin) return false;
     const by = t.resolvedBy?.login;
     if (t.isResolved && (by === codexBare || by === cfg.codexLogin || by === cfg.ownerLogin)) return false;
-    // 修正で該当箇所が変わり(outdated)、HEADに対するCodexの再レビューが「未解決の指摘なし」なら、片付いたとみなす
-    if (t.isOutdated && clean) return false;
+    // HEADに対するCodexの再レビューが「未解決の指摘なし」なら、前の指摘のスレッドは片付いたとみなす
+    // (Claude はスレッドを解決できない。修正後も行が変わらずに outdated にならないスレッドがある: PR #20 で確認)
+    if (st?.commit_sha === headSha && st.has_unresolved_findings === false && st.has_any_findings !== null) return false;
     return true;
   });
   const why = [];
