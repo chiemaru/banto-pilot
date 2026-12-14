@@ -73,7 +73,9 @@ async function judgePR(github, repo, cfg, s) {
 
   // mainが先に進んだだけで落ちている(PR自身は守るファイルに触れていない)なら、mainを取り込めば直る
   const onlyBehind = cmp.behind_by > 0 && fail.every((f) => f === BEHIND || f === GH_DIFF);
-  return { pr, head, mainHead, fail, pend, testRun: t.testRun, codexMissing: Boolean(cx.missing), onlyBehind };
+  // 落ちた理由が Codex の指摘だけなら、Claude に直させれば進める
+  const onlyCodex = fail.length > 0 && !cx.ok && !cx.pending && fail.every((f) => cx.why.includes(f));
+  return { pr, head, mainHead, fail, pend, testRun: t.testRun, codexMissing: Boolean(cx.missing), onlyBehind, onlyCodex };
 }
 
 async function judge({ github, context, core }) {
@@ -131,6 +133,22 @@ async function judge({ github, context, core }) {
       await IO.setGate(github, repo, j.head, "pending", "mainを取り込み中");
       await github.rest.pulls.updateBranch({ ...repo, pull_number: s.pr, expected_head_sha: j.head });
       await IO.issueComment(github, repo, s.issue, `PRが main より遅れていたので、main を取り込みました(${j.head.slice(0, 7)} → 新しいHEADで判定し直します)。`);
+    }
+    core.setOutput("merge", "false");
+    return;
+  }
+  // Codex の指摘だけで落ちたなら、bantohan-control が Claude の修正を起動する(HEADごとに1回、回数に上限あり)
+  if (j.onlyCodex && !cfg.paused && s.counts.fix < R.LIMITS.fixRounds && s.fix_requested_for !== j.head && !(await IO.claudeBusy(github, repo, { runId: s.run_id, includeCommand: false }))) {
+    const round = s.counts.fix + 1;
+    const r = await IO.updateLock(github, repo, evidence, (st) =>
+      st.stage === "PR_OPEN" && st.run_id === s.run_id && st.pr === s.pr && st.counts.fix === s.counts.fix && st.fix_requested_for !== j.head && !st.restore_pending
+        ? { next: { ...st, fix_requested_for: j.head, counts: { ...st.counts, fix: round } }, summary: `bantohan-lock: fix ${s.run_id} round=${round}` }
+        : null,
+    );
+    if (r.done) {
+      await IO.setGate(github, repo, j.head, "failure", `Codexの指摘をClaudeが修正中(${round}回目)`);
+      await IO.dispatch(github, repo, "bantohan-claude.yml", { mode: "fix", run_id: s.run_id, pr: String(s.pr) });
+      await IO.issueComment(github, repo, s.issue, `Codexの指摘があったので、Claudeに修正させます(${round}回目/${R.LIMITS.fixRounds}回まで、${j.head.slice(0, 7)})。\n- ${j.fail.join("\n- ")}`);
     }
     core.setOutput("merge", "false");
     return;
