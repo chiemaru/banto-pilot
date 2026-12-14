@@ -41,7 +41,8 @@ export function renderPage(name, now = new Date(), msg = null) {
 </head>
 <body>
 <main>
-<h1>${TITLE}</h1>${announcement}${greeting}
+<h1>${TITLE}</h1>
+<p id="trial-status">試験運用中</p>${announcement}${greeting}
 <p id="notice">番頭はんの試験チケットで追加した案内です。</p>
 <p id="message">このページは番頭はんの動作確認用です。</p>
 </main>

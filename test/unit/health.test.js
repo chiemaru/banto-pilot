@@ -15,5 +15,5 @@ test("/health は X-App-Version ヘッダーに版を入れる", () => {
 });
 
 test("トップページに案内の段落がある", () => {
-  assert.match(renderPage(), /<\/h1>\s*<p[^>]*>番頭はんの試験チケットで追加した案内です。<\/p>/);
+  assert.match(renderPage(), /<\/h1>\s*(?:<p id="trial-status">試験運用中<\/p>\s*)?<p[^>]*>番頭はんの試験チケットで追加した案内です。<\/p>/);
 });
