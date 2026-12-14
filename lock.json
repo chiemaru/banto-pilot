@@ -38,7 +38,7 @@
   "signoff_run": null,
   "counts": {
     "implement_retry": 0,
-    "fix": 0,
+    "fix": 1,
     "deploy_retry": 0,
     "signoff_retry": 0,
     "update_branch": 0,
@@ -55,16 +55,16 @@
   "gate_wait_since": "2026-12-14T10:23:33.161Z",
   "gate_wait_head": "80f0598cfb1ec14ef9d20c89e2fcab586e38e35a",
   "codex_requested_for": "80f0598cfb1ec14ef9d20c89e2fcab586e38e35a",
-  "fix_requested_for": null,
+  "fix_requested_for": "80f0598cfb1ec14ef9d20c89e2fcab586e38e35a",
   "reason": null,
   "last_run_id": "AIBAGAN-24-r1",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 49264347312,
+    "run_id": 49264895214,
     "attempt": 1,
     "job": "judge",
-    "actor": "shin-arita"
+    "actor": "chatgpt-codex-connector[bot]"
   },
-  "at": "2026-12-14T10:23:36.290Z",
+  "at": "2026-12-14T10:26:40.029Z",
   "jira_summary": "試験ページの見出しの下に「試験運用中」と表示する"
 }
