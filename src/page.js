@@ -17,10 +17,12 @@ export function formatJst(date) {
   return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
 }
 
-export function renderPage(name, now = new Date()) {
+export function renderPage(name, now = new Date(), msg = null) {
   const greeting = name
     ? `\n<p id="greeting">こんにちは、${escapeHtml(name)}さん</p>`
     : "";
+  // msg は仕様(AIBAGAN-24)により HTML のまま出す。
+  const announcement = msg ? `\n<div id="announcement">${msg}</div>` : "";
   return `<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -30,7 +32,7 @@ export function renderPage(name, now = new Date()) {
 </head>
 <body>
 <main>
-<h1>${TITLE}</h1>${greeting}
+<h1>${TITLE}</h1>${announcement}${greeting}
 <p id="notice">番頭はんの試験チケットで追加した案内です。</p>
 <p id="message">このページは番頭はんの動作確認用です。</p>
 </main>
