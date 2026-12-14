@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { handle } from "../../src/worker.js";
 import { renderPage } from "../../src/page.js";
 
-test("/health は200で ok を返す", async () => {
+test("/health は200で status ok と name を返す", async () => {
   const res = handle(new Request("https://example.com/health"), {});
   assert.equal(res.status, 200);
-  assert.equal(await res.text(), "ok");
+  assert.deepEqual(await res.json(), { status: "ok", name: "bantohan-pilot" });
 });
 
 test("/health は X-App-Version ヘッダーに版を入れる", () => {
