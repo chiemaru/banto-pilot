@@ -39,7 +39,11 @@
     "id": 49261048224,
     "attempt": 1
   },
-  "deployed": null,
+  "deployed": {
+    "version_id": "113064bd-a54f-4438-8ac7-8ca4fbcd938c",
+    "deployment_id": "ada3376e-6c91-4df2-9b3b-8d228309cf76",
+    "at": "2026-12-14T10:05:51.895Z"
+  },
   "restore_pending": null,
   "restore_run": null,
   "signoff_run": null,
@@ -68,9 +72,9 @@
     "workflow": "bantohan-deploy",
     "run_id": 49261048224,
     "attempt": 1,
-    "job": "start",
+    "job": "record",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-14T10:04:59.989Z",
+  "at": "2026-12-14T10:05:52.333Z",
   "jira_summary": "試験ページに、URL の msg で渡したお知らせを HTML のまま表示する"
 }
