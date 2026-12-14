@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "STARTED",
+  "stage": "PR_OPEN",
   "blocked_from": null,
   "run_id": "AIBAGAN-23-r1",
   "jira": "AIBAGAN-23",
@@ -19,8 +19,8 @@
     }
   ],
   "issue": 23,
-  "pr": null,
-  "head_sha": null,
+  "pr": 24,
+  "head_sha": "7885deadb9aedb6bfd7e7b15023de25741115a3b",
   "merge_sha": null,
   "candidate": null,
   "accepted": {
@@ -57,14 +57,13 @@
   "reason": null,
   "last_run_id": "AIBAGAN-22-r1",
   "evidence": {
-    "workflow": "bantohan-command",
-    "run_id": 49254327837,
+    "workflow": "bantohan-claude",
+    "run_id": 49254390155,
     "attempt": 1,
-    "job": "control",
-    "actor": "chiemaru-bantohan",
-    "command": "/bantohan start AIBAGAN-23",
-    "comment_id": 7693782738
+    "job": "record",
+    "actor": "bantohan-control[bot]",
+    "claude_result": "success"
   },
-  "at": "2026-12-14T09:27:37.805Z",
+  "at": "2026-12-14T09:28:51.906Z",
   "jira_summary": "試験ページの下に、表示した日時(日本時間)を出す"
 }
