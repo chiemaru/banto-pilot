@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "DEPLOYING",
+  "stage": "DEPLOYED",
   "blocked_from": null,
   "run_id": "AIBAGAN-27-r1",
   "jira": "AIBAGAN-27",
@@ -22,7 +22,12 @@
   "pr": 34,
   "head_sha": "cb49e1fe2cdf6922363eb75d1ed8f0ac973d0320",
   "merge_sha": "e406e80c7585e1da9206efd5daf875e15d6b34eb",
-  "candidate": null,
+  "candidate": {
+    "version_id": "3c21a21f-ad25-4ab7-82b4-2a1213e00a37",
+    "deployment_id": "61c02ae6-5dc4-4e56-a55c-0ed6cd228265",
+    "at": "2026-12-14T14:12:18.619Z",
+    "merge_sha": "e406e80c7585e1da9206efd5daf875e15d6b34eb"
+  },
   "accepted": {
     "version_id": "fe8b9758-b422-46a0-918f-5fa67157f6ac",
     "deployment_id": "b66c0085-9af0-4a79-b80d-68419bd310cf",
@@ -71,9 +76,9 @@
     "workflow": "bantohan-deploy",
     "run_id": 49305722275,
     "attempt": 1,
-    "job": "record",
+    "job": "confirm",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-14T14:12:19.623Z",
+  "at": "2026-12-14T14:13:23.093Z",
   "jira_summary": "/health の返事に status: \"ok\" と並べて name: \"bantohan-pilot\" を足す"
 }
