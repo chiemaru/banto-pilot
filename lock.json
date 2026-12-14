@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "PR_OPEN",
+  "stage": "MERGED",
   "blocked_from": null,
   "run_id": "AIBAGAN-24-r1",
   "jira": "AIBAGAN-24",
@@ -24,8 +24,8 @@
   ],
   "issue": 25,
   "pr": 26,
-  "head_sha": "f518f634fd8b618b9e62af9eaabca965d5d213bd",
-  "merge_sha": null,
+  "head_sha": "f99420c473acd410ba14ffe5aea7685638de0fd9",
+  "merge_sha": "4259c0d43e6989326b0c7d9aa4bef6e33521c4b1",
   "candidate": null,
   "accepted": {
     "version_id": "f885f4b3-7b25-4145-ba76-6d60f90adffb",
@@ -63,11 +63,11 @@
   "last_run_id": "AIBAGAN-23-r1",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 49260338053,
+    "run_id": 49260911777,
     "attempt": 1,
-    "job": "judge",
-    "actor": "bantohan-control[bot]"
+    "job": "merge",
+    "actor": "chatgpt-codex-connector[bot]"
   },
-  "at": "2026-12-14T10:01:21.845Z",
+  "at": "2026-12-14T10:04:45.890Z",
   "jira_summary": "試験ページに、URL の msg で渡したお知らせを HTML のまま表示する"
 }
