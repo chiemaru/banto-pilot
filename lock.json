@@ -35,7 +35,11 @@
     "id": 49285517072,
     "attempt": 1
   },
-  "deployed": null,
+  "deployed": {
+    "version_id": "fe8b9758-b422-46a0-918f-5fa67157f6ac",
+    "deployment_id": "b66c0085-9af0-4a79-b80d-68419bd310cf",
+    "at": "2026-12-14T12:25:26.193Z"
+  },
   "restore_pending": null,
   "restore_run": null,
   "signoff_run": null,
@@ -66,9 +70,9 @@
     "workflow": "bantohan-deploy",
     "run_id": 49285517072,
     "attempt": 1,
-    "job": "start",
+    "job": "record",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-14T12:24:24.657Z",
+  "at": "2026-12-14T12:25:26.522Z",
   "jira_summary": "試験ページのタイトル(ブラウザのタブ)を「番頭はん 試験ページ」にする"
 }
