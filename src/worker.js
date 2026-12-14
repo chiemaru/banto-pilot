@@ -23,7 +23,7 @@ export function handle(request, env) {
   }
   if (url.pathname === "/"|| url.pathname === "/index.html") {
     return new Response(renderPage(url.searchParams.get("name")), {
-      headers: { "content-type": "text/html; charset=utf-8" },
+      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
     });
   }
   return new Response("Not Found", { status: 404 });

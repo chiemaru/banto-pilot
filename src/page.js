@@ -10,7 +10,14 @@ export function escapeHtml(s) {
     .replace(/'/g, "&#39;");
 }
 
-export function renderPage(name) {
+// 日本時間(UTC+9)の「年-月-日 時:分」。月・日・時・分は2桁。
+export function formatJst(date) {
+  const d = new Date(date.getTime() + 9 * 60 * 60 * 1000);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
+}
+
+export function renderPage(name, now = new Date()) {
   const greeting = name
     ? `\n<p id="greeting">こんにちは、${escapeHtml(name)}さん</p>`
     : "";
@@ -27,6 +34,7 @@ export function renderPage(name) {
 <p id="notice">番頭はんの試験チケットで追加した案内です。</p>
 <p id="message">このページは番頭はんの動作確認用です。</p>
 </main>
+<p id="rendered-at">表示日時: ${formatJst(now)}</p>
 <footer id="copyright">© 2026 chiemaru</footer>
 </body>
 </html>`;
