@@ -146,8 +146,18 @@ async function judge({ github, context, core }) {
         : null,
     );
     if (r.done) {
+      try {
+        await IO.dispatch(github, repo, "bantohan-claude.yml", { mode: "fix", run_id: s.run_id, pr: String(s.pr) });
+      } catch (e) {
+        // 起動できなかったら予約を取り消す(回数を使わず、次の判定でやり直せるように)
+        await IO.updateLock(github, repo, evidence, (st) =>
+          st.stage === "PR_OPEN" && st.run_id === s.run_id && st.fix_requested_for === j.head && st.counts.fix === round
+            ? { next: { ...st, fix_requested_for: null, counts: { ...st.counts, fix: round - 1 } }, summary: `bantohan-lock: fix cancel ${s.run_id} round=${round}` }
+            : null,
+        );
+        throw e;
+      }
       await IO.setGate(github, repo, j.head, "failure", `Codexの指摘をClaudeが修正中(${round}回目)`);
-      await IO.dispatch(github, repo, "bantohan-claude.yml", { mode: "fix", run_id: s.run_id, pr: String(s.pr) });
       await IO.issueComment(github, repo, s.issue, `Codexの指摘があったので、Claudeに修正させます(${round}回目/${R.LIMITS.fixRounds}回まで、${j.head.slice(0, 7)})。\n- ${j.fail.join("\n- ")}`);
     }
     core.setOutput("merge", "false");
