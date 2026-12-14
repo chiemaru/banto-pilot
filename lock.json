@@ -1,10 +1,23 @@
 {
   "v": 1,
-  "stage": "FREE",
+  "stage": "STARTED",
   "blocked_from": null,
-  "run_id": null,
-  "jira": null,
-  "criteria": [],
+  "run_id": "AIBAGAN-22-r1",
+  "jira": "AIBAGAN-22",
+  "criteria": [
+    {
+      "n": 1,
+      "text": "/?name=たろう を開くと、ページの見出しの下に「こんにちは、たろうさん」と表示される"
+    },
+    {
+      "n": 2,
+      "text": "name が無いときは、今までどおりのページが表示される(あいさつは出ない)"
+    },
+    {
+      "n": 3,
+      "text": "name に HTML の記号(< や > など)が入っても、そのまま文字として表示され、ページの作りは壊れない"
+    }
+  ],
   "issue": null,
   "pr": null,
   "head_sha": null,
@@ -32,20 +45,25 @@
     "start_seq": {
       "AIBAGAN-19": 2,
       "AIBAGAN-20": 1,
-      "AIBAGAN-21": 1
+      "AIBAGAN-21": 1,
+      "AIBAGAN-22": 1
     }
   },
   "gate_wait_since": null,
   "gate_wait_head": null,
   "codex_requested_for": null,
-  "reason": "accepted",
+  "fix_requested_for": null,
+  "reason": null,
   "last_run_id": "AIBAGAN-21-r1",
   "evidence": {
-    "workflow": "bantohan-signoff",
-    "run_id": 49095266323,
+    "workflow": "bantohan-command",
+    "run_id": 49250582602,
     "attempt": 1,
-    "job": "bantohan-accept",
-    "actor": "bantohan-control[bot]"
+    "job": "control",
+    "actor": "chiemaru-bantohan",
+    "command": "/bantohan start AIBAGAN-22",
+    "comment_id": 7693227222
   },
-  "at": "2026-12-13T10:16:30.935Z"
+  "at": "2026-12-14T09:06:06.869Z",
+  "jira_summary": "試験ページで、URL の name に入れた名前にあいさつする"
 }
