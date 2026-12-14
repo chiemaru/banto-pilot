@@ -54,20 +54,19 @@
       "AIBAGAN-27": 1
     }
   },
-  "gate_wait_since": null,
-  "gate_wait_head": null,
+  "gate_wait_since": "2026-12-14T14:07:34.452Z",
+  "gate_wait_head": "cb49e1fe2cdf6922363eb75d1ed8f0ac973d0320",
   "codex_requested_for": null,
   "fix_requested_for": null,
   "reason": null,
   "last_run_id": "AIBAGAN-26-r1",
   "evidence": {
-    "workflow": "bantohan-claude",
-    "run_id": 49304554920,
+    "workflow": "bantohan-gate",
+    "run_id": 49304826760,
     "attempt": 1,
-    "job": "record",
-    "actor": "bantohan-control[bot]",
-    "claude_result": "success"
+    "job": "judge",
+    "actor": "claude[bot]"
   },
-  "at": "2026-12-14T14:06:48.665Z",
+  "at": "2026-12-14T14:07:34.453Z",
   "jira_summary": "/health の返事に status: \"ok\" と並べて name: \"bantohan-pilot\" を足す"
 }
