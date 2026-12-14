@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "STARTED",
+  "stage": "PR_OPEN",
   "blocked_from": null,
   "run_id": "AIBAGAN-26-r1",
   "jira": "AIBAGAN-26",
@@ -19,8 +19,8 @@
     }
   ],
   "issue": 31,
-  "pr": null,
-  "head_sha": null,
+  "pr": 32,
+  "head_sha": "99eea3aaba51c7025674bd787dcfc241a1c3357d",
   "merge_sha": null,
   "candidate": null,
   "accepted": {
@@ -60,14 +60,13 @@
   "reason": null,
   "last_run_id": "AIBAGAN-25-r1",
   "evidence": {
-    "workflow": "bantohan-command",
-    "run_id": 49284579558,
+    "workflow": "bantohan-claude",
+    "run_id": 49284632031,
     "attempt": 1,
-    "job": "control",
-    "actor": "chiemaru-bantohan",
-    "command": "/bantohan start AIBAGAN-26",
-    "comment_id": 7698602934
+    "job": "record",
+    "actor": "bantohan-control[bot]",
+    "claude_result": "success"
   },
-  "at": "2026-12-14T12:19:16.493Z",
+  "at": "2026-12-14T12:20:09.174Z",
   "jira_summary": "試験ページのタイトル(ブラウザのタブ)を「番頭はん 試験ページ」にする"
 }
