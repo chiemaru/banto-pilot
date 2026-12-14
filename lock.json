@@ -57,7 +57,7 @@
   },
   "gate_wait_since": "2026-12-14T10:01:18.890Z",
   "gate_wait_head": "f99420c473acd410ba14ffe5aea7685638de0fd9",
-  "codex_requested_for": "f518f634fd8b618b9e62af9eaabca965d5d213bd",
+  "codex_requested_for": "f99420c473acd410ba14ffe5aea7685638de0fd9",
   "fix_requested_for": "479cf4ce6285d5f667361372865601b56676e470",
   "reason": null,
   "last_run_id": "AIBAGAN-23-r1",
@@ -68,6 +68,6 @@
     "job": "judge",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-14T10:01:18.890Z",
+  "at": "2026-12-14T10:01:21.845Z",
   "jira_summary": "試験ページに、URL の msg で渡したお知らせを HTML のまま表示する"
 }
