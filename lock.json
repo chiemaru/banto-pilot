@@ -1,10 +1,23 @@
 {
   "v": 1,
-  "stage": "FREE",
+  "stage": "STARTED",
   "blocked_from": null,
-  "run_id": null,
-  "jira": null,
-  "criteria": [],
+  "run_id": "AIBAGAN-23-r1",
+  "jira": "AIBAGAN-23",
+  "criteria": [
+    {
+      "n": 1,
+      "text": "試験ページの著作権表示の上に「表示日時: 2026-12-14 18:30」の形で、ページを表示した日時が日本時間で出る"
+    },
+    {
+      "n": 2,
+      "text": "日時は「年-月-日 時:分」の形で、月・日・時・分は2桁(1桁なら前に0を付ける)"
+    },
+    {
+      "n": 3,
+      "text": "日付が変わる前後(日本時間の0時前後)でも、日本時間の日付が出る"
+    }
+  ],
   "issue": null,
   "pr": null,
   "head_sha": null,
@@ -33,21 +46,25 @@
       "AIBAGAN-19": 2,
       "AIBAGAN-20": 1,
       "AIBAGAN-21": 1,
-      "AIBAGAN-22": 1
+      "AIBAGAN-22": 1,
+      "AIBAGAN-23": 1
     }
   },
   "gate_wait_since": null,
   "gate_wait_head": null,
   "codex_requested_for": null,
   "fix_requested_for": null,
-  "reason": "accepted",
+  "reason": null,
   "last_run_id": "AIBAGAN-22-r1",
   "evidence": {
-    "workflow": "bantohan-signoff",
-    "run_id": 49251804068,
+    "workflow": "bantohan-command",
+    "run_id": 49254327837,
     "attempt": 1,
-    "job": "bantohan-accept",
-    "actor": "bantohan-control[bot]"
+    "job": "control",
+    "actor": "chiemaru-bantohan",
+    "command": "/bantohan start AIBAGAN-23",
+    "comment_id": 7693782738
   },
-  "at": "2026-12-14T09:26:11.421Z"
+  "at": "2026-12-14T09:27:34.243Z",
+  "jira_summary": "試験ページの下に、表示した日時(日本時間)を出す"
 }
