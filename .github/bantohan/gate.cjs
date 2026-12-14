@@ -71,8 +71,10 @@ async function judgePR(github, repo, cfg, s) {
   const cx = await IO.verifyCodex(github, repo, prNumber, head, cfg);
   if (!cx.ok) (cx.pending ? pend : fail).push(...cx.why);
 
-  // mainが先に進んだだけで落ちている(PR自身は守るファイルに触れていない)なら、mainを取り込めば直る
-  const onlyBehind = cmp.behind_by > 0 && fail.every((f) => f === BEHIND || f === GH_DIFF);
+  // mainが先に進んだだけで落ちている(PR自身は守るファイルに触れていない)なら、mainを取り込めば直る。
+  // Codex の指摘が重なっていても先に取り込む(取り込んだ新しいHEADを Codex が見直し、指摘が残れば次の判定で修正に回る)
+  const cxFail = !cx.ok && !cx.pending ? cx.why : [];
+  const onlyBehind = cmp.behind_by > 0 && fail.every((f) => f === BEHIND || f === GH_DIFF || cxFail.includes(f));
   // 落ちた理由が Codex の指摘だけなら、Claude に直させれば進める
   const onlyCodex = fail.length > 0 && !cx.ok && !cx.pending && fail.every((f) => cx.why.includes(f));
   return { pr, head, mainHead, fail, pend, testRun: t.testRun, codexMissing: Boolean(cx.missing), onlyBehind, onlyCodex };

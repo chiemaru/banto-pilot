@@ -202,7 +202,7 @@ async function restoreRecord({ github, context, core }) {
   }
   if ((writeOutcome === "success" || writeOutcome === "skipped") && verifyOk && activeOk) {
     const free = ["却下", "rejected", "release"].includes(reason);
-    await IO.updateLock(github, repo, evidence, (st) => {
+    const closed = await IO.updateLock(github, repo, evidence, (st) => {
       if (st.run_id !== runId || st.restore_run?.id !== me.id || st.restore_pending?.reason !== reason) return null;
       if (free) {
         return {
@@ -213,6 +213,7 @@ async function restoreRecord({ github, context, core }) {
       return { next: { ...st, stage: "BLOCKED", blocked_from: st.stage === "BLOCKED" ? st.blocked_from : st.stage, restore_pending: null, restore_run: null, reason: `戻した(${reason})` }, summary: `bantohan-lock: restored ${runId}` };
     });
     await IO.issueComment(github, repo, s.issue, `STGを accepted(\`${s.accepted.version_id}\`)に戻しました(理由: ${reason})。mainのコミットは戻っていません。`);
+    if (free && closed.done) await IO.closeRunIssue(github, repo, s.issue, reason);
     return IO.notify(cfg, `${runId}: STGを accepted に戻しました(理由: ${reason})。mainのコミットは戻っていません`);
   }
   await IO.updateLock(github, repo, evidence, (st) =>

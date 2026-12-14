@@ -119,6 +119,16 @@ async function issueComment(github, repo, issue, text) {
   await github.rest.issues.createComment({ ...repo, issue_number: issue, body: text });
 }
 
+// run が終わったら実行記録の Issue を閉じる。閉じられなくても run の結果は変えない(記録の後片付けなので)
+async function closeRunIssue(github, repo, issue, reason) {
+  if (!issue) return;
+  try {
+    await github.rest.issues.update({ ...repo, issue_number: issue, state: "closed", state_reason: reason === "accepted" ? "completed" : "not_planned" });
+  } catch (e) {
+    console.log(`実行記録の Issue #${issue} を閉じられませんでした: ${e.message}`);
+  }
+}
+
 // ---------- ワークフローの起動と実行 ----------
 
 async function dispatch(github, repo, workflowFile, inputs) {
@@ -337,6 +347,7 @@ module.exports = {
   thisRun,
   notify,
   issueComment,
+  closeRunIssue,
   dispatch,
   listRuns,
   claudeBusy,

@@ -28,13 +28,13 @@
 | `test` | PRのHEADを明示して取り出し、成果物 `tested-sha` を記録してから、単体テストを動かす(書き込み権限・秘密なし) |
 | `bantohan-review-relay` | 何もしない。レビューの出来事と Codex の要約コメントの書き換えを `bantohan-gate` に渡す起点 |
 | `bantohan-codex-request` | Codex に `@codex review` を頼む(HEADごとに1回。Codex とつないだ Dots のアカウントで書く)。起動するのは `bantohan-gate` だけ |
-| `bantohan-gate` | 判定(コミットステータス `bantohan-gate`)、途中で止まったときの復旧(15分ごと)、合格時の無人マージ。落ちた理由が Codex の指摘だけなら Claude の修正を起動する(HEADごとに1回、2回まで) |
+| `bantohan-gate` | 判定(コミットステータス `bantohan-gate`)、途中で止まったときの復旧(15分ごと)、合格時の無人マージ。mainより遅れていれば(Codex の指摘が重なっていても)先にmainを取り込む。落ちた理由が Codex の指摘だけなら Claude の修正を起動する(HEADごとに1回、2回まで) |
 | `bantohan-deploy` | STGを変える唯一のワークフロー。デプロイと、`accepted` へ戻す処理 |
 | `bantohan-signoff` | STG確認(Environment `stg-signoff` でShinが承認)→ `bantohan-accept` |
 | `bantohan-settle` | STG確認が承認以外で終わったときに、却下・取り消し・時間切れ・OK後の失敗を区別する |
 | `bantohan-watchdog` | 見張り役(1時間ごと)。読むだけでSlackに知らせる |
 
-ロックと実行記録は、ブランチ `bantohan-lock` の `lock.json` を積み重ねるコミットの列です(書けるのは `bantohan-control` App だけ)。
+ロックと実行記録は、ブランチ `bantohan-lock` の `lock.json` を積み重ねるコミットの列です(書けるのは `bantohan-control` App だけ)。run ごとの Issue(ラベル `bantohan-run`)は、OK・却下・release で run が終わると閉じます。
 
 ## 設計書との差分と、実機で確かめること
 
