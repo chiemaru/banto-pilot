@@ -5,9 +5,12 @@ on:
   issue_comment:
     types: [created]
 permissions: {}
+# 待ちは1件だけだと、後から来たコメント(命令でないものも含む)が待ち中の命令を取り消してしまう(AIBAGAN-27 で発生)。
+# 命令を落とさないよう、待ちを全部残す。ロックの更新は比較交換なので、順に動けば2件目は「使用中」で断られる
 concurrency:
   group: bantohan-command
   cancel-in-progress: false
+  queue: max
 env:
   BANTOHAN_PAUSED: ${{ vars.BANTOHAN_PAUSED }}
   BANTOHAN_APP_ID: ${{ vars.BANTOHAN_APP_ID }}
