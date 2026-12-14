@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "DEPLOYING",
+  "stage": "DEPLOYED",
   "blocked_from": null,
   "run_id": "AIBAGAN-24-r1",
   "jira": "AIBAGAN-24",
@@ -26,7 +26,12 @@
   "pr": 26,
   "head_sha": "f99420c473acd410ba14ffe5aea7685638de0fd9",
   "merge_sha": "4259c0d43e6989326b0c7d9aa4bef6e33521c4b1",
-  "candidate": null,
+  "candidate": {
+    "version_id": "113064bd-a54f-4438-8ac7-8ca4fbcd938c",
+    "deployment_id": "ada3376e-6c91-4df2-9b3b-8d228309cf76",
+    "at": "2026-12-14T10:05:51.895Z",
+    "merge_sha": "4259c0d43e6989326b0c7d9aa4bef6e33521c4b1"
+  },
   "accepted": {
     "version_id": "f885f4b3-7b25-4145-ba76-6d60f90adffb",
     "deployment_id": "74062add-a33e-491a-9a82-6270f845e1d2",
@@ -72,9 +77,9 @@
     "workflow": "bantohan-deploy",
     "run_id": 49261048224,
     "attempt": 1,
-    "job": "record",
+    "job": "confirm",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-14T10:05:52.333Z",
+  "at": "2026-12-14T10:06:56.477Z",
   "jira_summary": "試験ページに、URL の msg で渡したお知らせを HTML のまま表示する"
 }
