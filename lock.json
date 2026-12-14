@@ -18,7 +18,7 @@
       "text": "(番頭はん第1段階の試験用チケット。途中で試験のための変更を加えます)"
     }
   ],
-  "issue": null,
+  "issue": 29,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -67,6 +67,6 @@
     "command": "/bantohan start AIBAGAN-25",
     "comment_id": 7695093605
   },
-  "at": "2026-12-14T10:14:43.219Z",
+  "at": "2026-12-14T10:14:46.784Z",
   "jira_summary": "試験ページの見出しの下に「試験運用中」と表示する"
 }
