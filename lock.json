@@ -18,7 +18,7 @@
       "text": "(番頭はん第1段階の試験用: 2枚同時に開始したとき1枚だけ進むかを確かめる)"
     }
   ],
-  "issue": null,
+  "issue": 31,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -68,6 +68,6 @@
     "command": "/bantohan start AIBAGAN-26",
     "comment_id": 7698602934
   },
-  "at": "2026-12-14T12:19:13.039Z",
+  "at": "2026-12-14T12:19:16.493Z",
   "jira_summary": "試験ページのタイトル(ブラウザのタブ)を「番頭はん 試験ページ」にする"
 }
