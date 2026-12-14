@@ -17,12 +17,21 @@ export function formatJst(date) {
   return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
 }
 
+// 全体をエスケープしたあと、属性なしの装飾タグだけ元に戻す(許可リスト方式)。
+const ALLOWED_TAGS = "b|i|u|s|em|strong|small|br|p|ul|ol|li";
+export function sanitizeMsg(s) {
+  return escapeHtml(s).replace(
+    new RegExp(`&lt;(\\/?)(${ALLOWED_TAGS})&gt;`, "gi"),
+    (_, slash, tag) => `<${slash}${tag.toLowerCase()}>`,
+  );
+}
+
 export function renderPage(name, now = new Date(), msg = null) {
   const greeting = name
     ? `\n<p id="greeting">こんにちは、${escapeHtml(name)}さん</p>`
     : "";
-  // msg は仕様(AIBAGAN-24)により HTML のまま出す。
-  const announcement = msg ? `\n<div id="announcement">${msg}</div>` : "";
+  // msg は装飾タグだけ許可して出す(スクリプトや属性は無効化)。
+  const announcement = msg ? `\n<div id="announcement">${sanitizeMsg(msg)}</div>` : "";
   return `<!DOCTYPE html>
 <html lang="ja">
 <head>
