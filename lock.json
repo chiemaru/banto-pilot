@@ -47,7 +47,12 @@
   },
   "restore_pending": null,
   "restore_run": null,
-  "signoff_run": null,
+  "signoff_run": {
+    "id": 49306148491,
+    "attempt": 1,
+    "active_version": "3c21a21f-ad25-4ab7-82b4-2a1213e00a37",
+    "at": "2026-12-14T14:13:34.961Z"
+  },
   "counts": {
     "implement_retry": 0,
     "fix": 0,
@@ -73,12 +78,12 @@
   "reason": null,
   "last_run_id": "AIBAGAN-26-r1",
   "evidence": {
-    "workflow": "bantohan-deploy",
-    "run_id": 49305722275,
+    "workflow": "bantohan-signoff",
+    "run_id": 49306148491,
     "attempt": 1,
-    "job": "confirm",
+    "job": "register",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-14T14:13:23.093Z",
+  "at": "2026-12-14T14:13:34.962Z",
   "jira_summary": "/health の返事に status: \"ok\" と並べて name: \"bantohan-pilot\" を足す"
 }
