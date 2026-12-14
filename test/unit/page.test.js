@@ -16,7 +16,7 @@ test("name があればあいさつし、記号はエスケープされる", asy
   assert.ok(!html.includes("<script>"));
 });
 
-test.skip("name が無ければあいさつは出ない", async () => {
+test("name が無ければあいさつは出ない", async () => {
   const html = await handle(new Request("https://example.test/"), {}).text();
   assert.ok(!html.includes("こんにちは"));
 });
