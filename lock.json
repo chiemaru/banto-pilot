@@ -18,7 +18,7 @@
       "text": "name に HTML の記号(< や > など)が入っても、そのまま文字として表示され、ページの作りは壊れない"
     }
   ],
-  "issue": null,
+  "issue": 21,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -64,6 +64,6 @@
     "command": "/bantohan start AIBAGAN-22",
     "comment_id": 7693227222
   },
-  "at": "2026-12-14T09:06:06.869Z",
+  "at": "2026-12-14T09:06:10.632Z",
   "jira_summary": "試験ページで、URL の name に入れた名前にあいさつする"
 }
