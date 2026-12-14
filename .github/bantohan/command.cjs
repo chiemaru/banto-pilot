@@ -118,9 +118,12 @@ async function control({ github, context, core }) {
       await reply(`修正の命令を受け付けません(${order.why ?? "PR・回数が合わない"})。`);
       return out(core, none);
     }
+    // 自動の修正(bantohan-gate)と同じHEADで二重に頼まないよう、頼んだHEADを記録する
+    const prHead = (await github.rest.pulls.get({ ...repo, pull_number: s.pr })).data.head.sha;
     const r = await IO.updateLock(github, repo, evidence, (st) => {
       if (st.stage !== "PR_OPEN" || st.run_id !== c.runId || st.counts.fix + 1 !== c.round || st.restore_pending) return null;
-      return { next: { ...st, counts: { ...st.counts, fix: c.round } }, summary: `bantohan-lock: fix ${c.runId} round=${c.round}` };
+      if (st.fix_requested_for === prHead) return null;
+      return { next: { ...st, fix_requested_for: prHead, counts: { ...st.counts, fix: c.round } }, summary: `bantohan-lock: fix ${c.runId} round=${c.round}` };
     });
     if (!r.done) return out(core, none);
     return out(core, await startClaude(github, repo, "fix", c.runId, s.pr));
