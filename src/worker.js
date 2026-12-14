@@ -13,9 +13,9 @@ export function handle(request, env) {
     );
   }
   if (url.pathname === "/health") {
-    return new Response("ok", {
+    return new Response(JSON.stringify({ status: "ok", name: "bantohan-pilot" }), {
       headers: {
-        "content-type": "text/plain; charset=utf-8",
+        "content-type": "application/json; charset=utf-8",
         "cache-control": "no-store",
         "x-app-version": MERGE_SHA,
       },
