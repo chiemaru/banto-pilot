@@ -1,58 +1,28 @@
 {
   "v": 1,
-  "stage": "DEPLOYED",
+  "stage": "FREE",
   "blocked_from": null,
-  "run_id": "AIBAGAN-23-r1",
-  "jira": "AIBAGAN-23",
-  "criteria": [
-    {
-      "n": 1,
-      "text": "試験ページの著作権表示の上に「表示日時: 2026-12-14 18:30」の形で、ページを表示した日時が日本時間で出る"
-    },
-    {
-      "n": 2,
-      "text": "日時は「年-月-日 時:分」の形で、月・日・時・分は2桁(1桁なら前に0を付ける)"
-    },
-    {
-      "n": 3,
-      "text": "日付が変わる前後(日本時間の0時前後)でも、日本時間の日付が出る"
-    }
-  ],
-  "issue": 23,
-  "pr": 24,
-  "head_sha": "7885deadb9aedb6bfd7e7b15023de25741115a3b",
-  "merge_sha": "8fb2e3ed95cc91f5ce3b03a07b07bc9407a0f16a",
-  "candidate": {
+  "run_id": null,
+  "jira": null,
+  "criteria": [],
+  "issue": null,
+  "pr": null,
+  "head_sha": null,
+  "merge_sha": null,
+  "candidate": null,
+  "accepted": {
     "version_id": "f885f4b3-7b25-4145-ba76-6d60f90adffb",
     "deployment_id": "74062add-a33e-491a-9a82-6270f845e1d2",
     "at": "2026-12-14T09:33:15.158Z",
-    "merge_sha": "8fb2e3ed95cc91f5ce3b03a07b07bc9407a0f16a"
-  },
-  "accepted": {
-    "version_id": "b3384f04-57a6-4125-bd78-ffd0a02fdc5a",
-    "deployment_id": "b72c6b21-32fd-4d69-8e51-e0b972a46c4a",
-    "at": "2026-12-14T09:12:01.338Z",
-    "merge_sha": "99c97492227c1dbea99e8f195daa9d78a9918bd4",
+    "merge_sha": "8fb2e3ed95cc91f5ce3b03a07b07bc9407a0f16a",
     "approved_by": "shin-arita",
-    "approved_at": "2026-12-14T09:26:11.107Z"
+    "approved_at": "2026-12-14T09:37:10.469Z"
   },
-  "deploy_run": {
-    "id": 49255218704,
-    "attempt": 1
-  },
-  "deployed": {
-    "version_id": "f885f4b3-7b25-4145-ba76-6d60f90adffb",
-    "deployment_id": "74062add-a33e-491a-9a82-6270f845e1d2",
-    "at": "2026-12-14T09:33:15.158Z"
-  },
+  "deploy_run": null,
+  "deployed": null,
   "restore_pending": null,
   "restore_run": null,
-  "signoff_run": {
-    "id": 49255585937,
-    "attempt": 1,
-    "active_version": "f885f4b3-7b25-4145-ba76-6d60f90adffb",
-    "at": "2026-12-14T09:34:28.963Z"
-  },
+  "signoff_run": null,
   "counts": {
     "implement_retry": 0,
     "fix": 0,
@@ -67,19 +37,18 @@
       "AIBAGAN-23": 1
     }
   },
-  "gate_wait_since": "2026-12-14T09:29:13.072Z",
-  "gate_wait_head": "7885deadb9aedb6bfd7e7b15023de25741115a3b",
-  "codex_requested_for": "7885deadb9aedb6bfd7e7b15023de25741115a3b",
+  "gate_wait_since": null,
+  "gate_wait_head": null,
+  "codex_requested_for": null,
   "fix_requested_for": null,
-  "reason": null,
-  "last_run_id": "AIBAGAN-22-r1",
+  "reason": "accepted",
+  "last_run_id": "AIBAGAN-23-r1",
   "evidence": {
     "workflow": "bantohan-signoff",
     "run_id": 49255585937,
     "attempt": 1,
-    "job": "register",
+    "job": "bantohan-accept",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-14T09:34:28.963Z",
-  "jira_summary": "試験ページの下に、表示した日時(日本時間)を出す"
+  "at": "2026-12-14T09:37:10.884Z"
 }
