@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "PR_OPEN",
+  "stage": "MERGED",
   "blocked_from": null,
   "run_id": "AIBAGAN-23-r1",
   "jira": "AIBAGAN-23",
@@ -21,7 +21,7 @@
   "issue": 23,
   "pr": 24,
   "head_sha": "7885deadb9aedb6bfd7e7b15023de25741115a3b",
-  "merge_sha": null,
+  "merge_sha": "8fb2e3ed95cc91f5ce3b03a07b07bc9407a0f16a",
   "candidate": null,
   "accepted": {
     "version_id": "b3384f04-57a6-4125-bd78-ffd0a02fdc5a",
@@ -58,11 +58,11 @@
   "last_run_id": "AIBAGAN-22-r1",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 49254615686,
+    "run_id": 49255103782,
     "attempt": 1,
-    "job": "judge",
-    "actor": "claude[bot]"
+    "job": "merge",
+    "actor": "chatgpt-codex-connector[bot]"
   },
-  "at": "2026-12-14T09:29:16.537Z",
+  "at": "2026-12-14T09:32:11.724Z",
   "jira_summary": "試験ページの下に、表示した日時(日本時間)を出す"
 }
