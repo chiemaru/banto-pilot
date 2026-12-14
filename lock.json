@@ -18,7 +18,7 @@
       "text": "日付が変わる前後(日本時間の0時前後)でも、日本時間の日付が出る"
     }
   ],
-  "issue": null,
+  "issue": 23,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -65,6 +65,6 @@
     "command": "/bantohan start AIBAGAN-23",
     "comment_id": 7693782738
   },
-  "at": "2026-12-14T09:27:34.243Z",
+  "at": "2026-12-14T09:27:37.805Z",
   "jira_summary": "試験ページの下に、表示した日時(日本時間)を出す"
 }
