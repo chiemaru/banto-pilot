@@ -138,7 +138,7 @@ async function judge({ github, context, core }) {
     return;
   }
   // Codex の指摘だけで落ちたなら、bantohan-control が Claude の修正を起動する(HEADごとに1回、回数に上限あり)
-  if (j.onlyCodex && !cfg.paused && s.counts.fix < R.LIMITS.fixRounds && s.fix_requested_for !== j.head && !(await IO.claudeBusy(github, repo, { runId: s.run_id }))) {
+  if (j.onlyCodex && !cfg.paused && s.counts.fix < R.LIMITS.fixRounds && s.fix_requested_for !== j.head && !(await IO.claudeBusy(github, repo, { runId: s.run_id, includeCommand: false }))) {
     const round = s.counts.fix + 1;
     const r = await IO.updateLock(github, repo, evidence, (st) =>
       st.stage === "PR_OPEN" && st.run_id === s.run_id && st.pr === s.pr && st.counts.fix === s.counts.fix && st.fix_requested_for !== j.head && !st.restore_pending
