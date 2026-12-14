@@ -47,7 +47,12 @@
   },
   "restore_pending": null,
   "restore_run": null,
-  "signoff_run": null,
+  "signoff_run": {
+    "id": 49255585937,
+    "attempt": 1,
+    "active_version": "f885f4b3-7b25-4145-ba76-6d60f90adffb",
+    "at": "2026-12-14T09:34:28.963Z"
+  },
   "counts": {
     "implement_retry": 0,
     "fix": 0,
@@ -69,12 +74,12 @@
   "reason": null,
   "last_run_id": "AIBAGAN-22-r1",
   "evidence": {
-    "workflow": "bantohan-deploy",
-    "run_id": 49255218704,
+    "workflow": "bantohan-signoff",
+    "run_id": 49255585937,
     "attempt": 1,
-    "job": "confirm",
+    "job": "register",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-14T09:34:17.856Z",
+  "at": "2026-12-14T09:34:28.963Z",
   "jira_summary": "試験ページの下に、表示した日時(日本時間)を出す"
 }
