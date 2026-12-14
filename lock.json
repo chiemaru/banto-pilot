@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "STARTED",
+  "stage": "PR_OPEN",
   "blocked_from": null,
   "run_id": "AIBAGAN-22-r1",
   "jira": "AIBAGAN-22",
@@ -19,8 +19,8 @@
     }
   ],
   "issue": 21,
-  "pr": null,
-  "head_sha": null,
+  "pr": 22,
+  "head_sha": "c198cb581c4378ff4c3afdf6c5d1017fc976d533",
   "merge_sha": null,
   "candidate": null,
   "accepted": {
@@ -56,14 +56,13 @@
   "reason": null,
   "last_run_id": "AIBAGAN-21-r1",
   "evidence": {
-    "workflow": "bantohan-command",
-    "run_id": 49250582602,
+    "workflow": "bantohan-claude",
+    "run_id": 49250642900,
     "attempt": 1,
-    "job": "control",
-    "actor": "chiemaru-bantohan",
-    "command": "/bantohan start AIBAGAN-22",
-    "comment_id": 7693227222
+    "job": "record",
+    "actor": "bantohan-control[bot]",
+    "claude_result": "success"
   },
-  "at": "2026-12-14T09:06:10.632Z",
+  "at": "2026-12-14T09:07:17.882Z",
   "jira_summary": "試験ページで、URL の name に入れた名前にあいさつする"
 }
