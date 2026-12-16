@@ -1,10 +1,23 @@
 {
   "v": 1,
-  "stage": "FREE",
+  "stage": "STARTED",
   "blocked_from": null,
-  "run_id": null,
-  "jira": null,
-  "criteria": [],
+  "run_id": "AIBAGAN-28-r1",
+  "jira": "AIBAGAN-28",
+  "criteria": [
+    {
+      "n": 1,
+      "text": "試験ページの著作権表示と同じ行に「v1」と表示される"
+    },
+    {
+      "n": 2,
+      "text": "既存の表示はそのまま表示される"
+    },
+    {
+      "n": 3,
+      "text": "(番頭はん第1段階の試験用: STG確認で却下し、運転スイッチを止めた状態でも戻す処理が動くかを確かめる)"
+    }
+  ],
   "issue": null,
   "pr": null,
   "head_sha": null,
@@ -38,21 +51,25 @@
       "AIBAGAN-24": 1,
       "AIBAGAN-25": 1,
       "AIBAGAN-26": 1,
-      "AIBAGAN-27": 1
+      "AIBAGAN-27": 1,
+      "AIBAGAN-28": 1
     }
   },
   "gate_wait_since": null,
   "gate_wait_head": null,
   "codex_requested_for": null,
   "fix_requested_for": null,
-  "reason": "accepted",
+  "reason": null,
   "last_run_id": "AIBAGAN-27-r1",
   "evidence": {
-    "workflow": "bantohan-signoff",
-    "run_id": 49306148491,
+    "workflow": "bantohan-command",
+    "run_id": 49772622729,
     "attempt": 1,
-    "job": "bantohan-accept",
-    "actor": "bantohan-control[bot]"
+    "job": "control",
+    "actor": "chiemaru-bantohan",
+    "command": "/bantohan start AIBAGAN-28",
+    "comment_id": 7767017870
   },
-  "at": "2026-12-14T23:23:42.722Z"
+  "at": "2026-12-16T10:14:39.682Z",
+  "jira_summary": "試験ページの著作権表示の横に「v1」と版を出す"
 }
