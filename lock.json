@@ -47,7 +47,12 @@
   },
   "restore_pending": null,
   "restore_run": null,
-  "signoff_run": null,
+  "signoff_run": {
+    "id": 49774009266,
+    "attempt": 1,
+    "active_version": "1d216dfd-5e55-4a87-9b97-da12daa45157",
+    "at": "2026-12-16T10:21:59.769Z"
+  },
   "counts": {
     "implement_retry": 0,
     "fix": 0,
@@ -74,12 +79,12 @@
   "reason": null,
   "last_run_id": "AIBAGAN-27-r1",
   "evidence": {
-    "workflow": "bantohan-deploy",
-    "run_id": 49773580136,
+    "workflow": "bantohan-signoff",
+    "run_id": 49774009266,
     "attempt": 1,
-    "job": "confirm",
+    "job": "register",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-16T10:21:46.818Z",
+  "at": "2026-12-16T10:21:59.770Z",
   "jira_summary": "試験ページの著作権表示の横に「v1」と版を出す"
 }
