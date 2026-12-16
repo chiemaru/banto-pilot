@@ -35,7 +35,11 @@
     "id": 49773580136,
     "attempt": 1
   },
-  "deployed": null,
+  "deployed": {
+    "version_id": "1d216dfd-5e55-4a87-9b97-da12daa45157",
+    "deployment_id": "464cf998-fb48-4ddf-9efd-c9be18bd0851",
+    "at": "2026-12-16T10:20:40.365Z"
+  },
   "restore_pending": null,
   "restore_run": null,
   "signoff_run": null,
@@ -68,9 +72,9 @@
     "workflow": "bantohan-deploy",
     "run_id": 49773580136,
     "attempt": 1,
-    "job": "start",
+    "job": "record",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-16T10:19:48.836Z",
+  "at": "2026-12-16T10:20:40.749Z",
   "jira_summary": "試験ページの著作権表示の横に「v1」と版を出す"
 }
