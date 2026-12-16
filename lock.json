@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "DEPLOYING",
+  "stage": "DEPLOYED",
   "blocked_from": null,
   "run_id": "AIBAGAN-28-r1",
   "jira": "AIBAGAN-28",
@@ -22,7 +22,12 @@
   "pr": 38,
   "head_sha": "4f450c563464d48b591adf587a88573b6ecff09d",
   "merge_sha": "9c701e615887bdcbadd61c19bbf729c91456d3ab",
-  "candidate": null,
+  "candidate": {
+    "version_id": "1d216dfd-5e55-4a87-9b97-da12daa45157",
+    "deployment_id": "464cf998-fb48-4ddf-9efd-c9be18bd0851",
+    "at": "2026-12-16T10:20:40.365Z",
+    "merge_sha": "9c701e615887bdcbadd61c19bbf729c91456d3ab"
+  },
   "accepted": {
     "version_id": "3c21a21f-ad25-4ab7-82b4-2a1213e00a37",
     "deployment_id": "61c02ae6-5dc4-4e56-a55c-0ed6cd228265",
@@ -72,9 +77,9 @@
     "workflow": "bantohan-deploy",
     "run_id": 49773580136,
     "attempt": 1,
-    "job": "record",
+    "job": "confirm",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-16T10:20:40.749Z",
+  "at": "2026-12-16T10:21:46.818Z",
   "jira_summary": "試験ページの著作権表示の横に「v1」と版を出す"
 }
