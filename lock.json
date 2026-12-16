@@ -55,20 +55,19 @@
       "AIBAGAN-28": 1
     }
   },
-  "gate_wait_since": null,
-  "gate_wait_head": null,
+  "gate_wait_since": "2026-12-16T10:16:32.428Z",
+  "gate_wait_head": "4f450c563464d48b591adf587a88573b6ecff09d",
   "codex_requested_for": null,
   "fix_requested_for": null,
   "reason": null,
   "last_run_id": "AIBAGAN-27-r1",
   "evidence": {
-    "workflow": "bantohan-claude",
-    "run_id": 49772689123,
+    "workflow": "bantohan-gate",
+    "run_id": 49772936299,
     "attempt": 1,
-    "job": "record",
-    "actor": "bantohan-control[bot]",
-    "claude_result": "success"
+    "job": "judge",
+    "actor": "claude[bot]"
   },
-  "at": "2026-12-16T10:15:47.253Z",
+  "at": "2026-12-16T10:16:32.428Z",
   "jira_summary": "試験ページの著作権表示の横に「v1」と版を出す"
 }
