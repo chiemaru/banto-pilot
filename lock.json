@@ -18,7 +18,7 @@
       "text": "(番頭はん第1段階の試験用: STG確認で却下し、運転スイッチを止めた状態でも戻す処理が動くかを確かめる)"
     }
   ],
-  "issue": null,
+  "issue": 37,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -70,6 +70,6 @@
     "command": "/bantohan start AIBAGAN-28",
     "comment_id": 7767017870
   },
-  "at": "2026-12-16T10:14:39.682Z",
+  "at": "2026-12-16T10:14:43.717Z",
   "jira_summary": "試験ページの著作権表示の横に「v1」と版を出す"
 }
