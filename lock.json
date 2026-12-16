@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "STARTED",
+  "stage": "PR_OPEN",
   "blocked_from": null,
   "run_id": "AIBAGAN-28-r1",
   "jira": "AIBAGAN-28",
@@ -19,8 +19,8 @@
     }
   ],
   "issue": 37,
-  "pr": null,
-  "head_sha": null,
+  "pr": 38,
+  "head_sha": "4f450c563464d48b591adf587a88573b6ecff09d",
   "merge_sha": null,
   "candidate": null,
   "accepted": {
@@ -62,14 +62,13 @@
   "reason": null,
   "last_run_id": "AIBAGAN-27-r1",
   "evidence": {
-    "workflow": "bantohan-command",
-    "run_id": 49772622729,
+    "workflow": "bantohan-claude",
+    "run_id": 49772689123,
     "attempt": 1,
-    "job": "control",
-    "actor": "chiemaru-bantohan",
-    "command": "/bantohan start AIBAGAN-28",
-    "comment_id": 7767017870
+    "job": "record",
+    "actor": "bantohan-control[bot]",
+    "claude_result": "success"
   },
-  "at": "2026-12-16T10:14:43.717Z",
+  "at": "2026-12-16T10:15:47.253Z",
   "jira_summary": "試験ページの著作権表示の横に「v1」と版を出す"
 }
