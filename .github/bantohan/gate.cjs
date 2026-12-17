@@ -248,6 +248,50 @@ async function block(github, repo, cfg, evidence, s, why, urgent = false) {
   await IO.notify(cfg, `${s.run_id} が止まりました: ${why}`, { urgent });
 }
 
+// 止まった実行の自動の後始末(Shin 決定 12/17「安全なときだけ自動」)。
+// 名義は番頭はんの App。条件を1つでも確かめられなければ何もせず、Shin の release を待つ。
+async function autoRelease({ github, repo, cfg, evidence, s }) {
+  if (cfg.paused || s.restore_pending || R.isUnknownReason(s.reason)) return;
+  const key = R.blockedKey(s);
+  if (s.blocked_seen?.key !== key) {
+    await IO.updateLock(github, repo, evidence, (st) =>
+      st.stage === "BLOCKED" && R.blockedKey(st) === key ? { next: { ...st, blocked_seen: { key, at: new Date().toISOString() } }, summary: `bantohan-lock: blocked seen ${s.run_id}` } : null,
+    );
+    return;
+  }
+  const busy =
+    (await IO.claudeBusy(github, repo, { runId: s.run_id, includeCommand: false })) ||
+    (await Promise.all(["bantohan-deploy.yml", "bantohan-signoff.yml", "bantohan-settle.yml"].map((f) => IO.listRuns(github, repo, f)))).flat().some((r) => r.status !== "completed");
+  const deployRuns = await runsFor(github, repo, "bantohan-deploy.yml", s.run_id);
+  const lastRunDoneAt = deployRuns.map((r) => Date.parse(r.updated_at)).sort((a, b) => b - a)[0];
+  let stgIsAccepted = false;
+  try {
+    const { active } = await IO.cfDeployments(cfg);
+    stgIsAccepted = R.deploysOnly(active, s.accepted?.version_id);
+  } catch {
+    stgIsAccepted = false;
+  }
+  const why = R.autoReleaseCheck(s, { paused: cfg.paused, now: Date.now(), stgIsAccepted, busy, lastRunDoneAt });
+  if (why.length) return;
+  const freed = await IO.updateLock(github, repo, evidence, (st) =>
+    st.stage === "BLOCKED" && R.blockedKey(st) === key && !st.restore_pending && st.blocked_seen?.key === key
+      ? { next: { ...R.initialState(st.accepted), counts: { ...R.initialState().counts, start_seq: st.counts.start_seq }, last_run_id: s.run_id, reason: "auto-release", release_why: s.reason }, summary: `bantohan-lock: auto-release ${s.run_id}` }
+      : null,
+  );
+  if (!freed.done) return;
+  const unconfirmed = s.merge_sha && s.merge_sha !== s.accepted?.merge_sha;
+  await IO.issueComment(
+    github,
+    repo,
+    s.issue,
+    `止まったまま10分たち、STGは確認済みの版のままなので、番頭はんが自動で ${s.run_id} を終了しロックを外しました(止まった理由: ${s.reason})。` +
+      (unconfirmed ? `\n\nmain には STG で確認していない変更が残っています(${s.merge_sha.slice(0, 7)})。次のチケットの STG 確認で一緒に確かめてください。` : ""),
+  );
+  await IO.closeRunIssue(github, repo, s.issue, "release");
+  await IO.notify(cfg, `${s.run_id} を自動で終了しました(止まった理由: ${s.reason})。STGは確認済みの版のままです`);
+  if (unconfirmed) await IO.notify(cfg, `main に STG で確認していない変更が残っています(${s.run_id}、${s.merge_sha.slice(0, 7)})。次のチケットの STG 確認で一緒に確かめてください`);
+}
+
 async function runsFor(github, repo, file, runId) {
   return (await IO.listRuns(github, repo, file)).filter((r) => (r.display_title ?? "").includes(runId));
 }
@@ -276,7 +320,7 @@ async function recover({ github, repo, cfg, evidence, lock }) {
     return;
   }
 
-  if (s.stage === "BLOCKED") return; // 再開は命令だけ
+  if (s.stage === "BLOCKED") return autoRelease({ github, repo, cfg, evidence, s }); // 再開は命令だけ。安全なときだけ自動で後始末
 
   if (s.stage === "STARTED") {
     // 命令の実行が STARTED を書いてから Claude を起動するまでの間も「動いている」とみなす
@@ -352,7 +396,9 @@ async function recover({ github, repo, cfg, evidence, lock }) {
 
   if (s.stage === "DEPLOYED") {
     if (!s.signoff_run) {
-      const runs = await runsFor(github, repo, "bantohan-signoff.yml", s.run_id);
+      // 順番待ちの実行は題名(run ID)がまだ付かないことがあるので、run ID で絞らずに見る
+      // (12/17 AIBAGAN-32: 題名で絞ったため承認依頼が2回出た)
+      const runs = await IO.listRuns(github, repo, "bantohan-signoff.yml");
       if (runs.some((r) => r.status !== "completed")) return;
       if (!cfg.paused) await IO.dispatch(github, repo, "bantohan-signoff.yml", { run_id: s.run_id, version_id: s.candidate.version_id });
       return;
