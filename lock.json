@@ -1,26 +1,13 @@
 {
   "v": 1,
-  "stage": "BLOCKED",
-  "blocked_from": "PR_OPEN",
-  "run_id": "AIBAGAN-29-r2",
-  "jira": "AIBAGAN-29",
-  "criteria": [
-    {
-      "n": 1,
-      "text": "試験ページの著作権表示と同じ行に「v2」と表示される(「v1」は出ない)"
-    },
-    {
-      "n": 2,
-      "text": "既存の表示はそのまま表示される"
-    },
-    {
-      "n": 3,
-      "text": "(番頭はん第1段階の試験用: 運転スイッチを止めている間は開始が断られるか、STG確認の却下で戻るかを確かめる)"
-    }
-  ],
-  "issue": 50,
-  "pr": 51,
-  "head_sha": "8cb0d890875df3566dada2abeda375dbe551f022",
+  "stage": "FREE",
+  "blocked_from": null,
+  "run_id": null,
+  "jira": null,
+  "criteria": [],
+  "issue": null,
+  "pr": null,
+  "head_sha": null,
   "merge_sha": null,
   "candidate": null,
   "accepted": {
@@ -59,23 +46,19 @@
       "AIBAGAN-32": 1
     }
   },
-  "gate_wait_since": "2026-12-17T06:05:53.221Z",
-  "gate_wait_head": "8cb0d890875df3566dada2abeda375dbe551f022",
-  "codex_requested_for": "8cb0d890875df3566dada2abeda375dbe551f022",
+  "gate_wait_since": null,
+  "gate_wait_head": null,
+  "codex_requested_for": null,
   "fix_requested_for": null,
-  "reason": "PRがマージされずに閉じられた",
-  "last_run_id": "AIBAGAN-32-r1",
+  "reason": "auto-release",
+  "last_run_id": "AIBAGAN-29-r2",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 49989454204,
+    "run_id": 49991288685,
     "attempt": 1,
     "job": "judge",
-    "actor": "chatgpt-codex-connector[bot]"
+    "actor": "shin-arita"
   },
-  "at": "2026-12-17T06:09:16.870Z",
-  "jira_summary": "試験ページの「v1」を「v2」に変える",
-  "blocked_seen": {
-    "key": "AIBAGAN-29-r2|PR_OPEN|PRがマージされずに閉じられた|0|0|0|0",
-    "at": "2026-12-17T06:09:16.870Z"
-  }
+  "at": "2026-12-17T06:21:56.031Z",
+  "release_why": "PRがマージされずに閉じられた"
 }
