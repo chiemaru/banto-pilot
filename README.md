@@ -36,6 +36,8 @@
 
 ロックと実行記録は、ブランチ `bantohan-lock` の `lock.json` を積み重ねるコミットの列です(書けるのは `bantohan-control` App だけ)。run ごとの Issue(ラベル `bantohan-run`)は、OK・却下・release で run が終わると閉じます。
 
+止まった実行(BLOCKED)は、次の条件をすべて確かめられたときだけ `bantohan-gate` が自動で終了し、ロックを外します(`reason: auto-release`、`release_why` に止まった理由)。条件は、成否不明などでないこと、BANTOHAN_PAUSED が false、戻す予定が無いこと、止まってから10分たち、実装・デプロイ・承認・照合の実行が動いておらず最後のデプロイの実行から10分たっていること、STG が確認済みの版だけを配信していると Cloudflare で確かめられること、の6つです。成否不明のときは今までどおり Shin の `/bantohan release` を待ちます。main に STG で確認していない変更が残るときは Slack で知らせます。
+
 ## 設計書との差分と、実機で確かめること
 
 - `/bantohan init` を追加した(準備のときに、Shinが置いた初期版を `accepted` として登録するためだけの命令。ロックがまだ無いときだけ動く)

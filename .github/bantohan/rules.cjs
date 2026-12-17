@@ -272,7 +272,37 @@ function parseCriteria(text) {
   return out.slice(0, 20);
 }
 
+// 止まった実行の自動の後始末(Shin 決定 12/17「安全なときだけ自動」)
+// 成否不明・STGの状態が分からない・想定外の版のときは自動にせず、Shin の release を待つ
+const AUTO_RELEASE_WAIT_MS = 10 * 60 * 1000;
+function isUnknownReason(reason) {
+  return /unknown|成否が不明|取得できない|想定外/.test(String(reason ?? ""));
+}
+// 同じ止まり方を見分ける印。retry で回数が増えると、次に止まったときは別の印になる
+function blockedKey(s) {
+  const c = s.counts ?? {};
+  return [s.run_id, s.blocked_from, s.reason, c.implement_retry ?? 0, c.deploy_retry ?? 0, c.signoff_retry ?? 0, c.fix ?? 0].join("|");
+}
+// 自動の後始末をしてよいか。STG と動いている実行は呼び出し側が確かめて渡す
+function autoReleaseCheck(s, { paused, now, stgIsAccepted, busy, lastRunDoneAt }) {
+  const why = [];
+  if (s.stage !== "BLOCKED") why.push("BLOCKED ではない");
+  if (paused) why.push("BANTOHAN_PAUSED が true");
+  if (s.restore_pending) why.push("戻す予定がある");
+  if (isUnknownReason(s.reason)) why.push("成否不明などShinの判断が要る止まり方");
+  if (!s.blocked_seen || s.blocked_seen.key !== blockedKey(s)) why.push("止まった時刻が未記録");
+  else if (now - Date.parse(s.blocked_seen.at) < AUTO_RELEASE_WAIT_MS) why.push("止まってから10分たっていない");
+  if (busy) why.push("動いている実行がある");
+  if (lastRunDoneAt && now - lastRunDoneAt < AUTO_RELEASE_WAIT_MS) why.push("最後の実行の完了から10分たっていない");
+  if (stgIsAccepted !== true) why.push("STGが確認済みの版だけを配信していると確かめられない");
+  return why;
+}
+
 module.exports = {
+  AUTO_RELEASE_WAIT_MS,
+  isUnknownReason,
+  blockedKey,
+  autoReleaseCheck,
   STAGES,
   LIMITS,
   RE,
