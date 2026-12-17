@@ -18,7 +18,7 @@
       "text": "(番頭はん第1段階の試験用: 運転スイッチを止めている間は開始が断られるか、STG確認の却下で戻るかを確かめる)"
     }
   ],
-  "issue": null,
+  "issue": 50,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -74,6 +74,6 @@
     "command": "/bantohan start AIBAGAN-29",
     "comment_id": 7796876210
   },
-  "at": "2026-12-17T06:04:24.199Z",
+  "at": "2026-12-17T06:04:27.555Z",
   "jira_summary": "試験ページの「v1」を「v2」に変える"
 }
