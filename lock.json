@@ -58,20 +58,19 @@
       "AIBAGAN-31": 1
     }
   },
-  "gate_wait_since": null,
-  "gate_wait_head": null,
+  "gate_wait_since": "2026-12-17T00:49:02.834Z",
+  "gate_wait_head": "472bf12f769800ad3526ddff886c4498b5c43779",
   "codex_requested_for": null,
   "fix_requested_for": null,
   "reason": null,
   "last_run_id": "AIBAGAN-30-r1",
   "evidence": {
-    "workflow": "bantohan-claude",
-    "run_id": 49944590645,
+    "workflow": "bantohan-gate",
+    "run_id": 49944804493,
     "attempt": 1,
-    "job": "record",
-    "actor": "bantohan-control[bot]",
-    "claude_result": "success"
+    "job": "judge",
+    "actor": "claude[bot]"
   },
-  "at": "2026-12-17T00:48:15.898Z",
+  "at": "2026-12-17T00:49:02.834Z",
   "jira_summary": "試験ページの「v1」を「v3」に変える"
 }
