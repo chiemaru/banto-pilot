@@ -2,9 +2,11 @@
 name: bantohan-gate
 # pull_request_target は使わない(公開リポジトリでは既定で禁止。PRへのpushごとの再判定は、
 # 毎回動く test の完了(workflow_run)と15分ごとの判定で拾う)。
+# 実装・デプロイ・STG確認の実行が終わったとき(取り消し・強制停止を含む)も、すぐ照合して復旧する。
+# 15分ごとの起動は GitHub が間引くことがあり、強制停止のあと次の見回りまで何も知らされなかった(AIBAGAN-31)。
 on:
   workflow_run:
-    workflows: [test, bantohan-review-relay]
+    workflows: [test, bantohan-review-relay, bantohan-claude, bantohan-deploy, bantohan-signoff, bantohan-settle]
     types: [completed]
   workflow_dispatch:
     inputs:
