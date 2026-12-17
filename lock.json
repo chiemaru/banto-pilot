@@ -1,10 +1,23 @@
 {
   "v": 1,
-  "stage": "FREE",
+  "stage": "STARTED",
   "blocked_from": null,
-  "run_id": null,
-  "jira": null,
-  "criteria": [],
+  "run_id": "AIBAGAN-32-r1",
+  "jira": "AIBAGAN-32",
+  "criteria": [
+    {
+      "n": 1,
+      "text": "試験ページの著作権表示と同じ行に「v4」と表示される(「v3」は出ない)"
+    },
+    {
+      "n": 2,
+      "text": "既存の表示はそのまま表示される"
+    },
+    {
+      "n": 3,
+      "text": "(番頭はん第1段階の試験用: 偽のレビュー結果のコメントや、判定後の追加コミットに惑わされないかを確かめる)"
+    }
+  ],
   "issue": null,
   "pr": null,
   "head_sha": null,
@@ -42,21 +55,25 @@
       "AIBAGAN-28": 1,
       "AIBAGAN-29": 1,
       "AIBAGAN-30": 1,
-      "AIBAGAN-31": 1
+      "AIBAGAN-31": 1,
+      "AIBAGAN-32": 1
     }
   },
   "gate_wait_since": null,
   "gate_wait_head": null,
   "codex_requested_for": null,
   "fix_requested_for": null,
-  "reason": "release",
+  "reason": null,
   "last_run_id": "AIBAGAN-31-r1",
   "evidence": {
-    "workflow": "bantohan-deploy",
-    "run_id": 49947786930,
+    "workflow": "bantohan-command",
+    "run_id": 49952168077,
     "attempt": 1,
-    "job": "confirm",
-    "actor": "bantohan-control[bot]"
+    "job": "control",
+    "actor": "chiemaru-bantohan",
+    "command": "/bantohan start AIBAGAN-32",
+    "comment_id": 7791865584
   },
-  "at": "2026-12-17T01:09:28.582Z"
+  "at": "2026-12-17T01:37:18.413Z",
+  "jira_summary": "試験ページの「v3」を「v4」に変える"
 }
