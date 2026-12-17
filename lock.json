@@ -38,7 +38,10 @@
     "at": "2026-12-17T01:07:44.528Z",
     "confirm_unknown": true
   },
-  "restore_run": null,
+  "restore_run": {
+    "id": 49947786930,
+    "attempt": 1
+  },
   "signoff_run": null,
   "counts": {
     "implement_retry": 0,
@@ -69,15 +72,13 @@
   "reason": "デプロイの書き込みの成否が不明",
   "last_run_id": "AIBAGAN-30-r1",
   "evidence": {
-    "workflow": "bantohan-command",
-    "run_id": 49947751426,
+    "workflow": "bantohan-deploy",
+    "run_id": 49947786930,
     "attempt": 1,
-    "job": "control",
-    "actor": "shin-arita",
-    "command": "/bantohan release AIBAGAN-31-r1 confirm-unknown",
-    "comment_id": 7791276095
+    "job": "start",
+    "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-17T01:07:44.528Z",
+  "at": "2026-12-17T01:07:57.297Z",
   "jira_summary": "試験ページの「v1」を「v3」に変える",
   "admin_closed": {
     "restore_run": null,
