@@ -322,14 +322,19 @@ async function verifyRules(github, repo, cfg, appId) {
   return why;
 }
 
+// 返り値: 直前の bantohan-gate と状態か説明が変わったら true(Slack の知らせを同じ内容で繰り返さないため)
 async function setGate(github, repo, sha, state, description) {
-  await github.rest.repos.createCommitStatus({
-    ...repo,
-    sha,
-    state,
-    context: "bantohan-gate",
-    description: String(description).slice(0, 139),
-  });
+  const desc = String(description).slice(0, 139);
+  let changed = true;
+  try {
+    const list = (await github.rest.repos.listCommitStatusesForRef({ ...repo, ref: sha, per_page: 100 })).data;
+    const prev = list.find((x) => x.context === "bantohan-gate");
+    changed = !prev || prev.state !== state || (prev.description ?? "") !== desc;
+  } catch {
+    changed = true;
+  }
+  await github.rest.repos.createCommitStatus({ ...repo, sha, state, context: "bantohan-gate", description: desc });
+  return changed;
 }
 
 function sha256_16(s) {

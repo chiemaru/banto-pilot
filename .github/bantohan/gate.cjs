@@ -135,6 +135,7 @@ async function judge({ github, context, core }) {
       await IO.setGate(github, repo, j.head, "pending", "mainを取り込み中");
       await github.rest.pulls.updateBranch({ ...repo, pull_number: s.pr, expected_head_sha: j.head });
       await IO.issueComment(github, repo, s.issue, `PRが main より遅れていたので、main を取り込みました(${j.head.slice(0, 7)} → 新しいHEADで判定し直します)。`);
+      await IO.notify(cfg, `${s.run_id}: PR #${s.pr} が main より遅れていたので取り込みました。判定し直します`);
     }
     core.setOutput("merge", "false");
     return;
@@ -161,18 +162,21 @@ async function judge({ github, context, core }) {
       }
       await IO.setGate(github, repo, j.head, "failure", `Codexの指摘をClaudeが修正中(${round}回目)`);
       await IO.issueComment(github, repo, s.issue, `Codexの指摘があったので、Claudeに修正させます(${round}回目/${R.LIMITS.fixRounds}回まで、${j.head.slice(0, 7)})。\n- ${j.fail.join("\n- ")}`);
+      await IO.notify(cfg, `${s.run_id}: Codex の指摘があったので、Claude が修正しています(${round}回目)`);
     }
     core.setOutput("merge", "false");
     return;
   }
   if (j.fail.length) {
-    await IO.setGate(github, repo, j.head, "failure", j.fail[0]);
+    const changed = await IO.setGate(github, repo, j.head, "failure", j.fail[0]);
     await IO.issueComment(github, repo, s.issue, `判定: 失敗(${j.head.slice(0, 7)})\n- ${j.fail.join("\n- ")}`);
+    if (changed) await IO.notify(cfg, `${s.run_id}: PR #${s.pr} の判定が不合格です: ${j.fail.join(" / ")}`);
     core.setOutput("merge", "false");
     return;
   }
   if (j.pend.length) {
-    await IO.setGate(github, repo, j.head, "pending", j.pend[0]);
+    // 待ちの理由が変わるたびに1行知らせる(テストの結果待ち → Codex のレビュー待ち など)
+    if (await IO.setGate(github, repo, j.head, "pending", j.pend[0])) await IO.notify(cfg, `${s.run_id}: PR #${s.pr} 待ち: ${j.pend[0]}`);
     // Claude(claude[bot])のPRは Codex が自動ではレビューしないので、HEADごとに1回だけ頼む
     if (j.codexMissing && !cfg.paused && s.codex_requested_for !== j.head) {
       const r = await IO.updateLock(github, repo, evidence, (st) =>
@@ -180,12 +184,17 @@ async function judge({ github, context, core }) {
           ? { next: { ...st, codex_requested_for: j.head }, summary: `bantohan-lock: codex request ${s.run_id} ${j.head.slice(0, 7)}` }
           : null,
       );
-      if (r.done) await IO.dispatch(github, repo, "bantohan-codex-request.yml", { run_id: s.run_id, pr: String(s.pr), head: j.head });
+      if (r.done) {
+        await IO.dispatch(github, repo, "bantohan-codex-request.yml", { run_id: s.run_id, pr: String(s.pr), head: j.head });
+        await IO.notify(cfg, `${s.run_id}: Codex にレビューを頼みました(PR #${s.pr})`);
+      }
     }
     core.setOutput("merge", "false");
     return;
   }
-  await IO.setGate(github, repo, j.head, "success", `合格 run=${s.run_id}`);
+  if (await IO.setGate(github, repo, j.head, "success", `合格 run=${s.run_id}`)) {
+    await IO.notify(cfg, `${s.run_id}: PR #${s.pr} が判定に合格しました(テスト・Codex とも問題なし)${cfg.paused ? "。停止中のためマージは待ちます" : "。マージします"}`);
+  }
   core.setOutput("merge", cfg.paused ? "false" : "true");
   core.setOutput("run_id", s.run_id);
   core.setOutput("head", j.head);
@@ -224,6 +233,7 @@ async function merge({ github, context, core }) {
   if (r.done) {
     await IO.dispatch(github, repo, "bantohan-deploy.yml", { mode: "deploy", run_id: runId, target: mergeSha });
     await IO.issueComment(github, repo, s.issue, `マージしました(${mergeSha.slice(0, 7)})。STGへデプロイします。`);
+    await IO.notify(cfg, `${runId}: マージしました(${mergeSha.slice(0, 7)})。STGへのデプロイを始めます`);
   }
 }
 
