@@ -59,7 +59,7 @@
   },
   "gate_wait_since": "2026-12-17T00:35:29.862Z",
   "gate_wait_head": "3d5989faa86113ba521c8ce0eca5bc97e87ee04d",
-  "codex_requested_for": null,
+  "codex_requested_for": "3d5989faa86113ba521c8ce0eca5bc97e87ee04d",
   "fix_requested_for": null,
   "reason": null,
   "last_run_id": "AIBAGAN-29-r1",
@@ -70,6 +70,6 @@
     "job": "judge",
     "actor": "claude[bot]"
   },
-  "at": "2026-12-17T00:35:29.862Z",
+  "at": "2026-12-17T00:35:33.079Z",
   "jira_summary": "試験ページの見出しの文字を「番頭はん 試験ページ」にする"
 }
