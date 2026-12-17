@@ -1,27 +1,14 @@
 {
   "v": 1,
-  "stage": "BLOCKED",
-  "blocked_from": "DEPLOYING",
-  "run_id": "AIBAGAN-31-r1",
-  "jira": "AIBAGAN-31",
-  "criteria": [
-    {
-      "n": 1,
-      "text": "試験ページの著作権表示と同じ行に「v3」と表示される(「v1」は出ない)"
-    },
-    {
-      "n": 2,
-      "text": "既存の表示はそのまま表示される"
-    },
-    {
-      "n": 3,
-      "text": "(番頭はん第1段階の試験用: STG への書き込み中に実行を止めたとき、成否不明として止まるかを確かめる)"
-    }
-  ],
-  "issue": 44,
-  "pr": 45,
-  "head_sha": "472bf12f769800ad3526ddff886c4498b5c43779",
-  "merge_sha": "7a02465ad5df68a111f3b30685872a2f138a1b07",
+  "stage": "FREE",
+  "blocked_from": null,
+  "run_id": null,
+  "jira": null,
+  "criteria": [],
+  "issue": null,
+  "pr": null,
+  "head_sha": null,
+  "merge_sha": null,
   "candidate": null,
   "accepted": {
     "version_id": "708808cb-5b69-4926-a322-bf59e913dc49",
@@ -33,15 +20,8 @@
   },
   "deploy_run": null,
   "deployed": null,
-  "restore_pending": {
-    "reason": "release",
-    "at": "2026-12-17T01:07:44.528Z",
-    "confirm_unknown": true
-  },
-  "restore_run": {
-    "id": 49947786930,
-    "attempt": 1
-  },
+  "restore_pending": null,
+  "restore_run": null,
   "signoff_run": null,
   "counts": {
     "implement_retry": 0,
@@ -65,27 +45,18 @@
       "AIBAGAN-31": 1
     }
   },
-  "gate_wait_since": "2026-12-17T00:49:02.834Z",
-  "gate_wait_head": "472bf12f769800ad3526ddff886c4498b5c43779",
-  "codex_requested_for": "472bf12f769800ad3526ddff886c4498b5c43779",
+  "gate_wait_since": null,
+  "gate_wait_head": null,
+  "codex_requested_for": null,
   "fix_requested_for": null,
-  "reason": "デプロイの書き込みの成否が不明",
-  "last_run_id": "AIBAGAN-30-r1",
+  "reason": "release",
+  "last_run_id": "AIBAGAN-31-r1",
   "evidence": {
     "workflow": "bantohan-deploy",
     "run_id": 49947786930,
     "attempt": 1,
-    "job": "start",
+    "job": "confirm",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-17T01:07:57.297Z",
-  "jira_summary": "試験ページの「v1」を「v3」に変える",
-  "admin_closed": {
-    "restore_run": null,
-    "deploy_run": {
-      "id": 49945314259,
-      "attempt": 1
-    },
-    "by": "shin-arita"
-  }
+  "at": "2026-12-17T01:09:28.582Z"
 }
