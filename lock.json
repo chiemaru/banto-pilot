@@ -1,7 +1,7 @@
 {
   "v": 1,
-  "stage": "DEPLOYING",
-  "blocked_from": null,
+  "stage": "BLOCKED",
+  "blocked_from": "DEPLOYING",
   "run_id": "AIBAGAN-31-r1",
   "jira": "AIBAGAN-31",
   "criteria": [
@@ -65,15 +65,15 @@
   "gate_wait_head": "472bf12f769800ad3526ddff886c4498b5c43779",
   "codex_requested_for": "472bf12f769800ad3526ddff886c4498b5c43779",
   "fix_requested_for": null,
-  "reason": null,
+  "reason": "デプロイの書き込みの成否が不明",
   "last_run_id": "AIBAGAN-30-r1",
   "evidence": {
-    "workflow": "bantohan-deploy",
-    "run_id": 49945314259,
+    "workflow": "bantohan-gate",
+    "run_id": 49946723086,
     "attempt": 1,
-    "job": "start",
+    "job": "judge",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-17T00:51:56.200Z",
+  "at": "2026-12-17T01:01:23.136Z",
   "jira_summary": "試験ページの「v1」を「v3」に変える"
 }
