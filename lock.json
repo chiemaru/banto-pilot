@@ -60,7 +60,7 @@
   },
   "gate_wait_since": "2026-12-17T00:49:02.834Z",
   "gate_wait_head": "472bf12f769800ad3526ddff886c4498b5c43779",
-  "codex_requested_for": null,
+  "codex_requested_for": "472bf12f769800ad3526ddff886c4498b5c43779",
   "fix_requested_for": null,
   "reason": null,
   "last_run_id": "AIBAGAN-30-r1",
@@ -71,6 +71,6 @@
     "job": "judge",
     "actor": "claude[bot]"
   },
-  "at": "2026-12-17T00:49:02.834Z",
+  "at": "2026-12-17T00:49:05.797Z",
   "jira_summary": "試験ページの「v1」を「v3」に変える"
 }
