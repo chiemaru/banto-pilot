@@ -85,6 +85,7 @@ async function deployRecord({ github, context, core }) {
   );
   core.setOutput("recorded", r.done ? "true" : "false");
   core.setOutput("version_id", v);
+  if (r.done) await IO.notify(cfg, `${runId}: STGに書き込みました。受け入れテストをしています`);
 }
 
 async function deployConfirm({ github, context, core }) {
