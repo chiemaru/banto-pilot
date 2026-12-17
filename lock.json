@@ -1,7 +1,7 @@
 {
   "v": 1,
-  "stage": "PR_OPEN",
-  "blocked_from": null,
+  "stage": "BLOCKED",
+  "blocked_from": "PR_OPEN",
   "run_id": "AIBAGAN-29-r2",
   "jira": "AIBAGAN-29",
   "criteria": [
@@ -63,15 +63,15 @@
   "gate_wait_head": "8cb0d890875df3566dada2abeda375dbe551f022",
   "codex_requested_for": "8cb0d890875df3566dada2abeda375dbe551f022",
   "fix_requested_for": null,
-  "reason": null,
+  "reason": "PRがマージされずに閉じられた",
   "last_run_id": "AIBAGAN-32-r1",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 49988976904,
+    "run_id": 49989451822,
     "attempt": 1,
     "job": "judge",
-    "actor": "bantohan-control[bot]"
+    "actor": "chatgpt-codex-connector[bot]"
   },
-  "at": "2026-12-17T06:05:56.058Z",
+  "at": "2026-12-17T06:09:04.235Z",
   "jira_summary": "試験ページの「v1」を「v2」に変える"
 }
