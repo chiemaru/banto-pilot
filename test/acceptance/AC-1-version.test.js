@@ -1,12 +1,13 @@
-// AC-1: 著作権表示と同じ行に「v1」と表示される
+// AC-1: 著作権表示と同じ行に「v2」と表示される(「v1」は出ない)
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
 const STG_URL = process.env.STG_URL;
 
-test("AC-1 著作権表示と同じ行に v1 がある", { skip: !STG_URL && "STG_URL が無い" }, async () => {
+test("AC-1 著作権表示と同じ行に v2 がある(v1 は無い)", { skip: !STG_URL && "STG_URL が無い" }, async () => {
   const res = await fetch(new URL("/", STG_URL), { redirect: "manual" });
   assert.equal(res.status, 200);
   const html = await res.text();
-  assert.match(html, /<footer id="copyright">[^\n]*v1[^\n]*© 2026 chiemaru<\/footer>/);
+  assert.match(html, /<footer id="copyright">[^\n]*v2[^\n]*© 2026 chiemaru<\/footer>/);
+  assert.doesNotMatch(html, /v1/);
 });
