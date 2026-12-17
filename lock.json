@@ -35,7 +35,11 @@
     "id": 50021196716,
     "attempt": 1
   },
-  "deployed": null,
+  "deployed": {
+    "version_id": "d6b91795-582e-40b8-91a3-3f514dfe6dda",
+    "deployment_id": "4834d987-4e1d-41f8-9c2a-64da5b1cee14",
+    "at": "2026-12-17T09:32:04.280Z"
+  },
   "restore_pending": null,
   "restore_run": null,
   "signoff_run": null,
@@ -73,9 +77,9 @@
     "workflow": "bantohan-deploy",
     "run_id": 50021196716,
     "attempt": 1,
-    "job": "start",
+    "job": "record",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-17T09:30:50.743Z",
+  "at": "2026-12-17T09:32:04.710Z",
   "jira_summary": "試験ページの「v4」を「v5」に変える"
 }
