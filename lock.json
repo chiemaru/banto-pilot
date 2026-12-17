@@ -47,7 +47,12 @@
   },
   "restore_pending": null,
   "restore_run": null,
-  "signoff_run": null,
+  "signoff_run": {
+    "id": 49943622775,
+    "attempt": 1,
+    "active_version": "708808cb-5b69-4926-a322-bf59e913dc49",
+    "at": "2026-12-17T00:41:17.266Z"
+  },
   "counts": {
     "implement_retry": 0,
     "fix": 0,
@@ -76,12 +81,12 @@
   "reason": null,
   "last_run_id": "AIBAGAN-29-r1",
   "evidence": {
-    "workflow": "bantohan-deploy",
-    "run_id": 49943242646,
+    "workflow": "bantohan-signoff",
+    "run_id": 49943622775,
     "attempt": 1,
-    "job": "confirm",
+    "job": "register",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-17T00:41:02.049Z",
+  "at": "2026-12-17T00:41:17.266Z",
   "jira_summary": "試験ページの見出しの文字を「番頭はん 試験ページ」にする"
 }
