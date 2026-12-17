@@ -18,7 +18,7 @@
       "text": "(番頭はん第1段階の試験用: 途中で実行を止めても正しく復旧するかを確かめる)"
     }
   ],
-  "issue": null,
+  "issue": 42,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -72,6 +72,6 @@
     "command": "/bantohan start AIBAGAN-30",
     "comment_id": 7790588676
   },
-  "at": "2026-12-17T00:34:05.908Z",
+  "at": "2026-12-17T00:34:09.061Z",
   "jira_summary": "試験ページの見出しの文字を「番頭はん 試験ページ」にする"
 }
