@@ -47,7 +47,12 @@
   },
   "restore_pending": null,
   "restore_run": null,
-  "signoff_run": null,
+  "signoff_run": {
+    "id": 49953269007,
+    "attempt": 1,
+    "active_version": "2818d546-f4c6-403a-a5dc-721596c303e9",
+    "at": "2026-12-17T01:44:48.923Z"
+  },
   "counts": {
     "implement_retry": 0,
     "fix": 0,
@@ -78,12 +83,12 @@
   "reason": null,
   "last_run_id": "AIBAGAN-31-r1",
   "evidence": {
-    "workflow": "bantohan-deploy",
-    "run_id": 49952933093,
+    "workflow": "bantohan-signoff",
+    "run_id": 49953269007,
     "attempt": 1,
-    "job": "confirm",
+    "job": "register",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-17T01:44:21.899Z",
+  "at": "2026-12-17T01:44:48.923Z",
   "jira_summary": "試験ページの「v3」を「v4」に変える"
 }
