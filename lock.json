@@ -1,58 +1,28 @@
 {
   "v": 1,
-  "stage": "DEPLOYED",
+  "stage": "FREE",
   "blocked_from": null,
-  "run_id": "AIBAGAN-30-r1",
-  "jira": "AIBAGAN-30",
-  "criteria": [
-    {
-      "n": 1,
-      "text": "試験ページの見出し(h1)が「番頭はん 試験ページ」になっている"
-    },
-    {
-      "n": 2,
-      "text": "既存の表示はそのまま表示される"
-    },
-    {
-      "n": 3,
-      "text": "(番頭はん第1段階の試験用: 途中で実行を止めても正しく復旧するかを確かめる)"
-    }
-  ],
-  "issue": 42,
-  "pr": 43,
-  "head_sha": "3d5989faa86113ba521c8ce0eca5bc97e87ee04d",
-  "merge_sha": "fdc0134d78ec030ba5e76f5cc5cb435e2bdfdf6a",
-  "candidate": {
+  "run_id": null,
+  "jira": null,
+  "criteria": [],
+  "issue": null,
+  "pr": null,
+  "head_sha": null,
+  "merge_sha": null,
+  "candidate": null,
+  "accepted": {
     "version_id": "708808cb-5b69-4926-a322-bf59e913dc49",
     "deployment_id": "5b4003dd-37e8-4db7-ade7-0f09f9e881ba",
     "at": "2026-12-17T00:39:58.398Z",
-    "merge_sha": "fdc0134d78ec030ba5e76f5cc5cb435e2bdfdf6a"
-  },
-  "accepted": {
-    "version_id": "1d216dfd-5e55-4a87-9b97-da12daa45157",
-    "deployment_id": "464cf998-fb48-4ddf-9efd-c9be18bd0851",
-    "at": "2026-12-16T10:20:40.365Z",
-    "merge_sha": "9c701e615887bdcbadd61c19bbf729c91456d3ab",
+    "merge_sha": "fdc0134d78ec030ba5e76f5cc5cb435e2bdfdf6a",
     "approved_by": "shin-arita",
-    "approved_at": "2026-12-17T00:06:04.955Z"
+    "approved_at": "2026-12-17T00:46:07.174Z"
   },
-  "deploy_run": {
-    "id": 49943242646,
-    "attempt": 1
-  },
-  "deployed": {
-    "version_id": "708808cb-5b69-4926-a322-bf59e913dc49",
-    "deployment_id": "5b4003dd-37e8-4db7-ade7-0f09f9e881ba",
-    "at": "2026-12-17T00:39:58.398Z"
-  },
+  "deploy_run": null,
+  "deployed": null,
   "restore_pending": null,
   "restore_run": null,
-  "signoff_run": {
-    "id": 49943622775,
-    "attempt": 1,
-    "active_version": "708808cb-5b69-4926-a322-bf59e913dc49",
-    "at": "2026-12-17T00:41:17.266Z"
-  },
+  "signoff_run": null,
   "counts": {
     "implement_retry": 0,
     "fix": 0,
@@ -74,19 +44,18 @@
       "AIBAGAN-30": 1
     }
   },
-  "gate_wait_since": "2026-12-17T00:35:29.862Z",
-  "gate_wait_head": "3d5989faa86113ba521c8ce0eca5bc97e87ee04d",
-  "codex_requested_for": "3d5989faa86113ba521c8ce0eca5bc97e87ee04d",
+  "gate_wait_since": null,
+  "gate_wait_head": null,
+  "codex_requested_for": null,
   "fix_requested_for": null,
-  "reason": null,
-  "last_run_id": "AIBAGAN-29-r1",
+  "reason": "accepted",
+  "last_run_id": "AIBAGAN-30-r1",
   "evidence": {
     "workflow": "bantohan-signoff",
     "run_id": 49943622775,
     "attempt": 1,
-    "job": "register",
+    "job": "bantohan-accept",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-17T00:41:17.266Z",
-  "jira_summary": "試験ページの見出しの文字を「番頭はん 試験ページ」にする"
+  "at": "2026-12-17T00:46:07.451Z"
 }
