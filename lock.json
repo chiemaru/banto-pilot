@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "DEPLOYING",
+  "stage": "DEPLOYED",
   "blocked_from": null,
   "run_id": "AIBAGAN-30-r1",
   "jira": "AIBAGAN-30",
@@ -22,7 +22,12 @@
   "pr": 43,
   "head_sha": "3d5989faa86113ba521c8ce0eca5bc97e87ee04d",
   "merge_sha": "fdc0134d78ec030ba5e76f5cc5cb435e2bdfdf6a",
-  "candidate": null,
+  "candidate": {
+    "version_id": "708808cb-5b69-4926-a322-bf59e913dc49",
+    "deployment_id": "5b4003dd-37e8-4db7-ade7-0f09f9e881ba",
+    "at": "2026-12-17T00:39:58.398Z",
+    "merge_sha": "fdc0134d78ec030ba5e76f5cc5cb435e2bdfdf6a"
+  },
   "accepted": {
     "version_id": "1d216dfd-5e55-4a87-9b97-da12daa45157",
     "deployment_id": "464cf998-fb48-4ddf-9efd-c9be18bd0851",
@@ -74,9 +79,9 @@
     "workflow": "bantohan-deploy",
     "run_id": 49943242646,
     "attempt": 1,
-    "job": "record",
+    "job": "confirm",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-17T00:39:58.727Z",
+  "at": "2026-12-17T00:41:02.049Z",
   "jira_summary": "試験ページの見出しの文字を「番頭はん 試験ページ」にする"
 }
