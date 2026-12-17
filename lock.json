@@ -67,11 +67,15 @@
   "last_run_id": "AIBAGAN-32-r1",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 49989451822,
+    "run_id": 49989454204,
     "attempt": 1,
     "job": "judge",
     "actor": "chatgpt-codex-connector[bot]"
   },
-  "at": "2026-12-17T06:09:04.235Z",
-  "jira_summary": "試験ページの「v1」を「v2」に変える"
+  "at": "2026-12-17T06:09:16.870Z",
+  "jira_summary": "試験ページの「v1」を「v2」に変える",
+  "blocked_seen": {
+    "key": "AIBAGAN-29-r2|PR_OPEN|PRがマージされずに閉じられた|0|0|0|0",
+    "at": "2026-12-17T06:09:16.870Z"
+  }
 }
