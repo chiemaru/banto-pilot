@@ -34,7 +34,7 @@
 | `bantohan-settle` | STG確認が承認以外で終わったときに、却下・取り消し・時間切れ・OK後の失敗を区別する |
 | `bantohan-watchdog` | 見張り役(1時間ごと)。読むだけでSlackに知らせる |
 
-ロックと実行記録は、ブランチ `bantohan-lock` の `lock.json` を積み重ねるコミットの列です(書けるのは `bantohan-control` App だけ)。run ごとの Issue(ラベル `bantohan-run`)は、OK・却下・release で run が終わると閉じます。
+ロックと実行記録は、ブランチ `bantohan-lock` の `lock.json` を積み重ねるコミットの列です(書けるのは `bantohan-control` App だけ)。run ごとの Issue(ラベル `bantohan-run`)は、OK・却下・release で run が終わると閉じます。終わったチケットの `/bantohan start` は、Jira で完了になっているか、前回の実行記録が閉じた後に `ai-ready` が付け直されていなければ断ります(Jira の状態合わせの取りこぼしで再び始めないため)。
 
 止まった実行(BLOCKED)は、次の条件をすべて確かめられたときだけ `bantohan-gate` が自動で終了し、ロックを外します(`reason: auto-release`、`release_why` に止まった理由)。条件は、成否不明などでないこと、BANTOHAN_PAUSED が false、戻す予定が無いこと、止まってから10分たち、実装・デプロイ・承認・照合の実行が動いておらず最後のデプロイの実行から10分たっていること、STG が確認済みの版だけを配信していると Cloudflare で確かめられること、の6つです。成否不明のときは今までどおり Shin の `/bantohan release` を待ちます。main に STG で確認していない変更が残るときは Slack で知らせます。
 

@@ -9,7 +9,7 @@ const CONTROL_ISSUE_LABEL = "bantohan-control";
 async function jiraIssue(key) {
   const base = process.env.JIRA_BASE_URL;
   const auth = Buffer.from(`${process.env.JIRA_EMAIL}:${process.env.JIRA_API_TOKEN}`).toString("base64");
-  const res = await fetch(`${base}/rest/api/3/issue/${encodeURIComponent(key)}?fields=summary,description,status&expand=renderedFields`, {
+  const res = await fetch(`${base}/rest/api/3/issue/${encodeURIComponent(key)}?fields=summary,description,status&expand=renderedFields,changelog`, {
     headers: { authorization: `Basic ${auth}`, accept: "application/json" },
   });
   if (!res.ok) throw new Error(`Jira ${key}: HTTP ${res.status}`);
@@ -27,7 +27,7 @@ async function jiraIssue(key) {
   if (!criteria.length && idx >= 0) {
     criteria = lines.slice(idx + 1, idx + 21).map((t, i) => ({ n: i + 1, text: t.slice(0, 300) }));
   }
-  return { key, summary: String(j.fields?.summary ?? "").slice(0, 200), status: j.fields?.status?.name, criteria };
+  return { key, summary: String(j.fields?.summary ?? "").slice(0, 200), status: j.fields?.status?.name, criteria, readyAt: R.lastReadyLabelAt(j.changelog?.histories) };
 }
 
 function out(core, o) {
@@ -76,6 +76,17 @@ async function control({ github, context, core }) {
       return out(core, none);
     }
     const jira = await jiraIssue(c.jira);
+    // 終わった(OK・却下・release)チケットを、Jira の状態合わせの取りこぼしで再び始めない(12/17 AIBAGAN-29)。
+    // 終わった後に ai-ready を付け直したときだけ、やり直しとして始める
+    const done = (await github.paginate(github.rest.issues.listForRepo, { ...repo, state: "closed", labels: "bantohan-run", per_page: 100 }))
+      .filter((i) => !i.pull_request && i.title.startsWith(`[${c.jira}] `))
+      .sort((a, b) => Date.parse(b.closed_at) - Date.parse(a.closed_at))[0];
+    const stale = R.staleStart({ status: jira.status, lastClosedAt: done?.closed_at, readyAt: jira.readyAt });
+    if (stale) {
+      await reply(`${c.jira} は開始しません: ${stale}${done ? `(前回の実行記録 #${done.number})` : ""}。やり直すときは Jira で ai-ready を付け直してください。`);
+      await IO.notify(cfg, `${c.jira} の開始を断りました: ${stale}`);
+      return out(core, none);
+    }
     if (!jira.criteria.length) {
       await reply(`${c.jira} に受け入れ条件が見つからないため開始しません。`);
       return out(core, none);

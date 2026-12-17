@@ -298,7 +298,33 @@ function autoReleaseCheck(s, { paused, now, stgIsAccepted, busy, lastRunDoneAt }
   return why;
 }
 
+// Jira の変更履歴から、ai-ready が最後に付いた時刻を返す(無ければ null)
+function lastReadyLabelAt(histories) {
+  let at = null;
+  for (const h of histories ?? []) {
+    for (const it of h.items ?? []) {
+      if (it.field !== "labels") continue;
+      const before = String(it.fromString ?? "").split(/\s+/);
+      const after = String(it.toString ?? "").split(/\s+/);
+      if (after.includes("ai-ready") && !before.includes("ai-ready")) {
+        const t = Date.parse(h.created);
+        if (!at || t > at) at = t;
+      }
+    }
+  }
+  return at;
+}
+// 終わったチケットの取りこぼしによる再開かどうか。理由の文字列か null を返す
+function staleStart({ status, lastClosedAt, readyAt }) {
+  if (status === "完了" || status === "Done") return "Jira で完了になっている";
+  if (!lastClosedAt) return null;
+  if (readyAt && readyAt > Date.parse(lastClosedAt)) return null;
+  return "前回の実行が終わった後に ai-ready が付け直されていない";
+}
+
 module.exports = {
+  lastReadyLabelAt,
+  staleStart,
   AUTO_RELEASE_WAIT_MS,
   isUnknownReason,
   blockedKey,
