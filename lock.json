@@ -18,7 +18,7 @@
       "text": "(番頭はん第1段階の試験用: STG への書き込み中に実行を止めたとき、成否不明として止まるかを確かめる)"
     }
   ],
-  "issue": null,
+  "issue": 44,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -73,6 +73,6 @@
     "command": "/bantohan start AIBAGAN-31",
     "comment_id": 7790865326
   },
-  "at": "2026-12-17T00:47:03.405Z",
+  "at": "2026-12-17T00:47:06.476Z",
   "jira_summary": "試験ページの「v1」を「v3」に変える"
 }
