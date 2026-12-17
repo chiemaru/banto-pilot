@@ -18,7 +18,7 @@
       "text": "(番頭はん第1段階の試験用: 偽のレビュー結果のコメントや、判定後の追加コミットに惑わされないかを確かめる)"
     }
   ],
-  "issue": null,
+  "issue": 47,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -74,6 +74,6 @@
     "command": "/bantohan start AIBAGAN-32",
     "comment_id": 7791865584
   },
-  "at": "2026-12-17T01:37:18.413Z",
+  "at": "2026-12-17T01:37:21.899Z",
   "jira_summary": "試験ページの「v3」を「v4」に変える"
 }
