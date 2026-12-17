@@ -1,33 +1,15 @@
 {
   "v": 1,
-  "stage": "DEPLOYED",
+  "stage": "FREE",
   "blocked_from": null,
-  "run_id": "AIBAGAN-29-r1",
-  "jira": "AIBAGAN-29",
-  "criteria": [
-    {
-      "n": 1,
-      "text": "試験ページの著作権表示と同じ行に「v2」と表示される(「v1」は出ない)"
-    },
-    {
-      "n": 2,
-      "text": "既存の表示はそのまま表示される"
-    },
-    {
-      "n": 3,
-      "text": "(番頭はん第1段階の試験用: 運転スイッチを止めている間は開始が断られるか、STG確認の却下で戻るかを確かめる)"
-    }
-  ],
-  "issue": 39,
-  "pr": 40,
-  "head_sha": "533a4d2e68954f4cacbf3ea60b6ce908f63c90bc",
-  "merge_sha": "f738f04b05ac7b9e2ad1190d78883811577199b2",
-  "candidate": {
-    "version_id": "e955b283-e3a6-46d7-a77f-bfe0eb1659c4",
-    "deployment_id": "ff9915fb-175b-4464-8ed9-0f3767d95f84",
-    "at": "2026-12-17T00:19:34.776Z",
-    "merge_sha": "f738f04b05ac7b9e2ad1190d78883811577199b2"
-  },
+  "run_id": null,
+  "jira": null,
+  "criteria": [],
+  "issue": null,
+  "pr": null,
+  "head_sha": null,
+  "merge_sha": null,
+  "candidate": null,
   "accepted": {
     "version_id": "1d216dfd-5e55-4a87-9b97-da12daa45157",
     "deployment_id": "464cf998-fb48-4ddf-9efd-c9be18bd0851",
@@ -36,29 +18,11 @@
     "approved_by": "shin-arita",
     "approved_at": "2026-12-17T00:06:04.955Z"
   },
-  "deploy_run": {
-    "id": 49940007535,
-    "attempt": 1
-  },
-  "deployed": {
-    "version_id": "e955b283-e3a6-46d7-a77f-bfe0eb1659c4",
-    "deployment_id": "ff9915fb-175b-4464-8ed9-0f3767d95f84",
-    "at": "2026-12-17T00:19:34.776Z"
-  },
-  "restore_pending": {
-    "reason": "却下",
-    "at": "2026-12-17T00:26:33.351Z"
-  },
-  "restore_run": {
-    "id": 49941333951,
-    "attempt": 1
-  },
-  "signoff_run": {
-    "id": 49940419572,
-    "attempt": 1,
-    "active_version": "e955b283-e3a6-46d7-a77f-bfe0eb1659c4",
-    "at": "2026-12-17T00:20:59.136Z"
-  },
+  "deploy_run": null,
+  "deployed": null,
+  "restore_pending": null,
+  "restore_run": null,
+  "signoff_run": null,
   "counts": {
     "implement_retry": 0,
     "fix": 0,
@@ -79,19 +43,18 @@
       "AIBAGAN-29": 1
     }
   },
-  "gate_wait_since": "2026-12-17T00:13:52.778Z",
-  "gate_wait_head": "533a4d2e68954f4cacbf3ea60b6ce908f63c90bc",
-  "codex_requested_for": "533a4d2e68954f4cacbf3ea60b6ce908f63c90bc",
+  "gate_wait_since": null,
+  "gate_wait_head": null,
+  "codex_requested_for": null,
   "fix_requested_for": null,
   "reason": "rejected",
-  "last_run_id": "AIBAGAN-28-r1",
+  "last_run_id": "AIBAGAN-29-r1",
   "evidence": {
     "workflow": "bantohan-deploy",
     "run_id": 49941333951,
     "attempt": 1,
-    "job": "start",
+    "job": "confirm",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-17T00:26:44.493Z",
-  "jira_summary": "試験ページの「v1」を「v2」に変える"
+  "at": "2026-12-17T00:28:07.208Z"
 }
