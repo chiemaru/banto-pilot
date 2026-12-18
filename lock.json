@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "PR_OPEN",
+  "stage": "MERGED",
   "blocked_from": null,
   "run_id": "AIBAGAN-38-r1",
   "jira": "AIBAGAN-38",
@@ -20,8 +20,8 @@
   ],
   "issue": 66,
   "pr": 67,
-  "head_sha": "017cf4f298f1e5abf4627cc0ef73bba50110f063",
-  "merge_sha": null,
+  "head_sha": "f0887b416390e5b35ccfab5f549a973e2c0ae2df",
+  "merge_sha": "c7a388eb17dbd0511d7e429db419639091d33356",
   "candidate": null,
   "accepted": {
     "version_id": "9b18b755-7ec9-4dba-aede-ecec7db8bfbd",
@@ -73,11 +73,11 @@
   "last_run_id": "AIBAGAN-37-r1",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 50249512021,
+    "run_id": 50250255154,
     "attempt": 1,
-    "job": "judge",
-    "actor": "bantohan-control[bot]"
+    "job": "merge",
+    "actor": "chatgpt-codex-connector[bot]"
   },
-  "at": "2026-12-18T07:36:57.798Z",
+  "at": "2026-12-18T07:49:15.844Z",
   "jira_summary": "試験ページの版表示を「v10」にする"
 }
