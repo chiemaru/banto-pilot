@@ -1,10 +1,23 @@
 {
   "v": 1,
-  "stage": "FREE",
+  "stage": "STARTED",
   "blocked_from": null,
-  "run_id": null,
-  "jira": null,
-  "criteria": [],
+  "run_id": "AIBAGAN-47-r1",
+  "jira": "AIBAGAN-47",
+  "criteria": [
+    {
+      "n": 1,
+      "text": "試験ページの著作権表示と同じ行に「v17」と表示される(それより前の版の表示は出ない)"
+    },
+    {
+      "n": 2,
+      "text": "既存の表示はそのまま表示される"
+    },
+    {
+      "n": 3,
+      "text": "(番頭はん段階1の宿題B V-28: STG確認の承認履歴がおかしい(審査した人が Shin でない)ときに、判定不能として止まるかを、試験用の仕掛けで確かめる。ai-ready は仕掛けの準備ができてから付ける)"
+    }
+  ],
   "issue": null,
   "pr": null,
   "head_sha": null,
@@ -54,21 +67,25 @@
       "AIBAGAN-40": 1,
       "AIBAGAN-43": 1,
       "AIBAGAN-44": 1,
-      "AIBAGAN-46": 1
+      "AIBAGAN-46": 1,
+      "AIBAGAN-47": 1
     }
   },
   "gate_wait_since": null,
   "gate_wait_head": null,
   "codex_requested_for": null,
   "fix_requested_for": null,
-  "reason": "rejected",
+  "reason": null,
   "last_run_id": "AIBAGAN-46-r1",
   "evidence": {
-    "workflow": "bantohan-deploy",
-    "run_id": 50277139632,
+    "workflow": "bantohan-command",
+    "run_id": 50277490754,
     "attempt": 1,
-    "job": "confirm",
-    "actor": "bantohan-control[bot]"
+    "job": "control",
+    "actor": "chiemaru-bantohan",
+    "command": "/bantohan start AIBAGAN-47",
+    "comment_id": 7837848181
   },
-  "at": "2026-12-18T10:35:26.465Z"
+  "at": "2026-12-18T10:36:26.261Z",
+  "jira_summary": "試験ページの版表示を「v17」にする"
 }
