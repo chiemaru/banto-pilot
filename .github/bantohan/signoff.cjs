@@ -3,6 +3,7 @@
 
 const R = require("./rules.cjs");
 const IO = require("./io.cjs");
+const F = require("./faults.cjs");
 
 function assertDispatcher(context, cfg) {
   const who = context.payload.sender?.login ?? context.actor;
@@ -89,7 +90,13 @@ async function settle({ github, context, core }) {
   const invalid = R.validSignoff(s, run, cfg);
   if (invalid.length) return core.info(`有効な承認依頼ではないので何もしない: ${invalid.join(" / ")}`);
   if (run.conclusion === "success") return core.info("成功で終わった実行。bantohan-accept が記録済みのはず");
-  const approvals = (await github.request("GET /repos/{owner}/{repo}/actions/runs/{run_id}/approvals", { ...repo, run_id: run.id })).data;
+  let approvals = (await github.request("GET /repos/{owner}/{repo}/actions/runs/{run_id}/approvals", { ...repo, run_id: run.id })).data;
+  if (F.fake(s.run_id, "settle-approvals")) {
+    // 試験用の仕掛け(V-28): 審査した人を Shin 以外にすり替える(審査が無ければ1件作る)
+    const someone = { login: "bantohan-fault-someone" };
+    approvals = approvals.length ? approvals.map((a) => ({ ...a, user: someone })) : [{ environments: [{ name: "stg-signoff" }], state: "approved", user: someone }];
+    core.info("試験用の仕掛け: 承認履歴の審査した人をすり替えました");
+  }
   const j = R.judgeApprovals(approvals, run, cfg);
   const toBlocked = (why, urgent) =>
     IO.updateLock(github, repo, evidence, (st) =>

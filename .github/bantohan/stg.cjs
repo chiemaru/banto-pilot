@@ -4,6 +4,7 @@
 
 const R = require("./rules.cjs");
 const IO = require("./io.cjs");
+const F = require("./faults.cjs");
 
 async function check({ github, context, core }) {
   const repo = context.repo;
@@ -28,6 +29,8 @@ async function check({ github, context, core }) {
     const a = R.annotationFor(runId, target);
     core.setOutput("tag", a.tag);
     core.setOutput("message", a.message);
+    // 試験用の仕掛け(F-10): 書き込まずに「書き込み失敗」と報告する
+    if (F.fake(runId, "deploy-write")) return decide("failure", "試験用の仕掛け: 書き込まずに失敗と報告する");
     return decide("write");
   }
 

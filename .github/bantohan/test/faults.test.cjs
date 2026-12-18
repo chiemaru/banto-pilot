@@ -40,10 +40,13 @@ test("おかしな項目は使わない", () => {
       { jira: "AIBAGAN-1", at: "merge-before", do: "delay", seconds: 3600 },
       { jira: "AIBAGAN-1", at: "merge-before", do: "explode" },
       { jira: "AIBAGAN-1", at: "gate-wait", minutes: 0 },
+      { jira: "AIBAGAN-1", at: "pr-record", do: "delay", seconds: 10 },
+      { jira: "AIBAGAN-1", at: "merge-main", do: "crash" },
+      { jira: "AIBAGAN-1", at: "merge-after", do: "fake-moved" },
     ],
   });
   assert.equal(r.ok.length, 0);
-  assert.equal(r.bad.length, 5);
+  assert.equal(r.bad.length, 8);
 });
 
 test("一覧が無い・空・壊れているときは何もしない", () => {
@@ -62,4 +65,38 @@ test("リポジトリの一覧は正しい形で、壊れた項目が無い", ()
 test("run ID から Jira キーを取り出す", () => {
   assert.equal(F.jiraOf("AIBAGAN-40-r12"), "AIBAGAN-40");
   assert.equal(F.jiraOf("AIBAGAN-40"), null);
+});
+
+const fakes = F.validate({
+  faults: [
+    { jira: "AIBAGAN-50", at: "merge-main", do: "fake-moved" },
+    { jira: "AIBAGAN-51", at: "deploy-write", do: "fail" },
+    { jira: "AIBAGAN-52", at: "pr-record", do: "crash" },
+  ],
+}).ok;
+
+test("すり替えの仕掛けは fake で返り、inject では起きない", async () => {
+  assert.equal(fakes.length, 3);
+  assert.equal(F.fake("AIBAGAN-51-r1", "deploy-write", { list: fakes }).do, "fail");
+  assert.equal(F.fake("AIBAGAN-52-r1", "pr-record", { list: fakes }), null, "crash は fake ではない");
+  assert.equal(F.fake("AIBAGAN-99-r1", "deploy-write", { list: fakes }), null);
+  assert.equal(await F.inject("AIBAGAN-50-r1", "merge-main", { list: fakes }), null, "fake は inject で例外にも待ちにもならない");
+  await assert.rejects(F.inject("AIBAGAN-52-r1", "pr-record", { list: fakes, log: () => {} }), /試験用の仕掛け/);
+});
+
+test("1回だけの仕掛けは、Issue に目印を書いた最初の1回だけ使う", async () => {
+  const comments = [];
+  const github = {
+    paginate: async () => comments.slice(),
+    rest: { issues: { listComments: () => {}, createComment: async ({ body }) => comments.push({ body }) } },
+  };
+  const repo = { owner: "o", repo: "r" };
+  const opt = { list: fakes, log: () => {} };
+  assert.equal((await F.fakeOnce(github, repo, 7, "AIBAGAN-50-r1", "merge-main", opt)).do, "fake-moved");
+  assert.equal(comments.length, 1);
+  assert.match(comments[0].body, /bantohan-fault AIBAGAN-50-r1 merge-main/);
+  assert.equal(await F.fakeOnce(github, repo, 7, "AIBAGAN-50-r1", "merge-main", opt), null, "2回目は使わない");
+  assert.equal((await F.fakeOnce(github, repo, 7, "AIBAGAN-50-r2", "merge-main", opt)).do, "fake-moved", "目印は実行ごと");
+  assert.equal(await F.fakeOnce(github, repo, null, "AIBAGAN-50-r3", "merge-main", opt), null, "Issue が無ければ使わない");
+  assert.equal(await F.fakeOnce(github, repo, 7, "AIBAGAN-99-r1", "merge-main", opt), null, "一覧に無ければ何もしない");
 });

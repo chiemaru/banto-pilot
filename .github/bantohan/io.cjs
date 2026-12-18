@@ -4,6 +4,7 @@
 
 const crypto = require("node:crypto");
 const R = require("./rules.cjs");
+const F = require("./faults.cjs");
 
 const LOCK_BRANCH = "bantohan-lock";
 const LOCK_FILE = "lock.json";
@@ -207,7 +208,7 @@ async function cfVersion(cfg, versionId, token = cfg.cfReadToken) {
 // ---------- 判定に使うGitHubの一次情報 ----------
 
 // test の実行と成果物 tested-sha を照合する(合格の条件3)
-async function verifyTested(github, repo, prNumber, headSha) {
+async function verifyTested(github, repo, prNumber, headSha, { runId = null, issue = null } = {}) {
   const runs = await listRuns(github, repo, "test.yml", { event: "pull_request", head_sha: headSha });
   const why = [];
   for (const run of runs) {
@@ -217,7 +218,13 @@ async function verifyTested(github, repo, prNumber, headSha) {
     const attempt = latest.data.run_attempt;
     if (latest.data.status !== "completed") return { ok: false, pending: true, why: ["test が実行中"] };
     if (latest.data.conclusion !== "success") return { ok: false, why: [`test の結論 ${latest.data.conclusion}`] };
-    const arts = await github.rest.actions.listWorkflowRunArtifacts({ ...repo, run_id: run.id, per_page: 100 });
+    let artsRunId = run.id;
+    // 試験用の仕掛け(V-32): 1回だけ、別の実行の成果物にすり替える
+    if (runId && (await F.fakeOnce(github, repo, issue, runId, "tested-artifacts"))) {
+      const other = (await listRuns(github, repo, "test.yml", { event: "pull_request", status: "success" })).find((x) => x.id !== run.id);
+      if (other) artsRunId = other.id;
+    }
+    const arts = await github.rest.actions.listWorkflowRunArtifacts({ ...repo, run_id: artsRunId, per_page: 100 });
     const parsed = arts.data.artifacts.map((a) => ({ a, p: R.parseTestedShaName(a.name) })).filter((x) => x.p);
     const mine = parsed.filter((x) => x.p.attempt === attempt && x.a.workflow_run?.id === run.id);
     if (mine.length !== 1) {
