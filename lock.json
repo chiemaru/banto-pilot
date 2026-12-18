@@ -70,7 +70,7 @@
   },
   "gate_wait_since": "2026-12-18T09:16:24.744Z",
   "gate_wait_head": "cc649fbf7a0fdd2058ad6e2eac51760f308ac815",
-  "codex_requested_for": null,
+  "codex_requested_for": "cc649fbf7a0fdd2058ad6e2eac51760f308ac815",
   "fix_requested_for": null,
   "reason": null,
   "last_run_id": "AIBAGAN-40-r1",
@@ -81,6 +81,6 @@
     "job": "judge",
     "actor": "shin-arita"
   },
-  "at": "2026-12-18T09:16:24.745Z",
+  "at": "2026-12-18T09:16:28.062Z",
   "jira_summary": "試験ページの版表示を「v13」にする"
 }
