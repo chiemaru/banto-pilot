@@ -143,6 +143,12 @@ test("Jira の HTML から受け入れ条件: 番号を手で書いた段落、�
     { n: 1, text: "見出しが出る 色は青" },
     { n: 2, text: "下に余白" },
   ]);
+  // 次の節のリストは数えない(Codex 指摘)
+  assert.deepEqual(R.criteriaFromHtml("<h2>受け入れ条件</h2><p>見出しが表示される</p><p>色が青い</p><h2>参考資料</h2><ul><li>デザイン仕様書</li></ul>"), [
+    { n: 1, text: "見出しが表示される" },
+    { n: 2, text: "色が青い" },
+  ]);
+  assert.deepEqual(R.criteriaFromHtml("<h2>受け入れ条件</h2><ol><li>A</li></ol><h2>参考</h2><ul><li>B</li></ul>"), [{ n: 1, text: "A" }]);
   // 入れ子のリスト(Codex 指摘)
   assert.deepEqual(
     R.criteriaFromHtml("<p>受け入れ条件</p><ol><li><p>見出しを表示</p><ul><li>モバイル対応</li></ul><p>デスクトップにも対応</p></li><li>色は青</li></ol><p>注記</p>"),

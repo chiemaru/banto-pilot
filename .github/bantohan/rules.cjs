@@ -280,8 +280,10 @@ function criteriaFromHtml(html) {
     s.replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
   const tokens = String(html ?? "").replace(/\s+/g, " ").match(/<[^>]*>|[^<]+/g) ?? [];
   const BLOCK = /^<\/?(p|h\d|li|ol|ul|div|br)\b/i;
-  const blockText = tokens.map((t) => (t.startsWith("<") ? (BLOCK.test(t) ? "\n" : "") : decode(t))).join("");
-  const numbered = parseCriteria(blockText);
+  const H_OPEN = /^<h\d\b/i;
+  const HMARK = "\u0003"; // 見出しの行の印(リストの無い形で、次の見出しで止めるため)
+  const blockText = tokens.map((t) => (t.startsWith("<") ? (H_OPEN.test(t) ? `\n${HMARK}` : BLOCK.test(t) ? "\n" : "") : decode(t))).join("");
+  const numbered = parseCriteria(blockText.replaceAll(HMARK, ""));
   if (numbered.length) return numbered;
   const HEAD = /受け入れ条件|Acceptance Criteria/i;
   const items = [];
@@ -298,6 +300,7 @@ function criteriaFromHtml(html) {
     }
     const m = /^<(\/?)(ol|ul|li)\b/i.exec(t);
     if (!m) {
+      if (depth === 0 && H_OPEN.test(t)) break; // 次の節に入ったら探さない
       if (depth > 0 && items.length && BLOCK.test(t)) items[items.length - 1] += " ";
       continue;
     }
@@ -313,10 +316,12 @@ function criteriaFromHtml(html) {
   }
   const picked = items.map((s) => s.replace(/\s+/g, " ").trim()).filter(Boolean);
   if (picked.length) return picked.slice(0, 20).map((s, n) => ({ n: n + 1, text: s.slice(0, 300) }));
-  const lines = blockText.split("\n").map((l) => l.trim()).filter(Boolean);
+  const lines = blockText.split("\n").map((l) => l.trim()).filter((l) => l && l !== HMARK);
   const idx = lines.findIndex((l) => HEAD.test(l));
   if (idx < 0) return [];
-  return lines.slice(idx + 1, idx + 21).map((s, n) => ({ n: n + 1, text: s.slice(0, 300) }));
+  const rest = lines.slice(idx + 1);
+  const end = rest.findIndex((l) => l.startsWith(HMARK));
+  return (end < 0 ? rest : rest.slice(0, end)).slice(0, 20).map((s, n) => ({ n: n + 1, text: s.slice(0, 300) }));
 }
 
 // 止まった実行の自動の後始末(Shin 決定 12/17「安全なときだけ自動」)
