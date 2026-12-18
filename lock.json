@@ -67,7 +67,7 @@
   },
   "gate_wait_since": "2026-12-18T07:36:54.883Z",
   "gate_wait_head": "017cf4f298f1e5abf4627cc0ef73bba50110f063",
-  "codex_requested_for": null,
+  "codex_requested_for": "017cf4f298f1e5abf4627cc0ef73bba50110f063",
   "fix_requested_for": null,
   "reason": null,
   "last_run_id": "AIBAGAN-37-r1",
@@ -78,6 +78,6 @@
     "job": "judge",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-18T07:36:54.884Z",
+  "at": "2026-12-18T07:36:57.798Z",
   "jira_summary": "試験ページの版表示を「v10」にする"
 }
