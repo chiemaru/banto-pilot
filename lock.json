@@ -49,7 +49,10 @@
     "reason": "却下",
     "at": "2026-12-18T10:18:13.113Z"
   },
-  "restore_run": null,
+  "restore_run": {
+    "id": 50274601881,
+    "attempt": 1
+  },
   "signoff_run": {
     "id": 50270164791,
     "attempt": 1,
@@ -96,12 +99,12 @@
   "reason": "rejected",
   "last_run_id": "AIBAGAN-43-r1",
   "evidence": {
-    "workflow": "bantohan-settle",
-    "run_id": 50274557778,
+    "workflow": "bantohan-deploy",
+    "run_id": 50274601881,
     "attempt": 1,
-    "job": "settle",
+    "job": "start",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-18T10:18:13.113Z",
+  "at": "2026-12-18T10:18:30.649Z",
   "jira_summary": "試験ページの版表示を「v14」にする"
 }
