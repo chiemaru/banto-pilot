@@ -36,7 +36,13 @@
     "attempt": 1
   },
   "deployed": null,
-  "restore_pending": null,
+  "restore_pending": {
+    "reason": "受け入れ失敗",
+    "detail": [
+      "deployed か deploy_run が記録されていない"
+    ],
+    "at": "2026-12-18T07:21:31.004Z"
+  },
   "restore_run": null,
   "signoff_run": null,
   "counts": {
@@ -77,9 +83,9 @@
     "workflow": "bantohan-deploy",
     "run_id": 50247250664,
     "attempt": 1,
-    "job": "start",
+    "job": "confirm",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-18T07:20:18.300Z",
+  "at": "2026-12-18T07:21:31.005Z",
   "jira_summary": "試験ページの版表示を「v9」にする"
 }
