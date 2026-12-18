@@ -74,12 +74,16 @@
   "reason": "戻した(受け入れ失敗)",
   "last_run_id": "AIBAGAN-36-r1",
   "evidence": {
-    "workflow": "bantohan-deploy",
-    "run_id": 50247451735,
+    "workflow": "bantohan-gate",
+    "run_id": 50247699837,
     "attempt": 1,
-    "job": "confirm",
+    "job": "judge",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-18T07:23:14.184Z",
-  "jira_summary": "試験ページの版表示を「v9」にする"
+  "at": "2026-12-18T07:23:29.399Z",
+  "jira_summary": "試験ページの版表示を「v9」にする",
+  "blocked_seen": {
+    "key": "AIBAGAN-37-r1|DEPLOYING|戻した(受け入れ失敗)|0|0|0|0",
+    "at": "2026-12-18T07:23:29.398Z"
+  }
 }
