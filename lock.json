@@ -43,7 +43,10 @@
     ],
     "at": "2026-12-18T07:21:31.004Z"
   },
-  "restore_run": null,
+  "restore_run": {
+    "id": 50247451735,
+    "attempt": 1
+  },
   "signoff_run": null,
   "counts": {
     "implement_retry": 0,
@@ -81,11 +84,11 @@
   "last_run_id": "AIBAGAN-36-r1",
   "evidence": {
     "workflow": "bantohan-deploy",
-    "run_id": 50247250664,
+    "run_id": 50247451735,
     "attempt": 1,
-    "job": "confirm",
+    "job": "start",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-18T07:21:31.005Z",
+  "at": "2026-12-18T07:21:47.679Z",
   "jira_summary": "試験ページの版表示を「v9」にする"
 }
