@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "STARTED",
+  "stage": "PR_OPEN",
   "blocked_from": null,
   "run_id": "AIBAGAN-43-r1",
   "jira": "AIBAGAN-43",
@@ -19,8 +19,8 @@
     }
   ],
   "issue": 74,
-  "pr": null,
-  "head_sha": null,
+  "pr": 75,
+  "head_sha": "cc649fbf7a0fdd2058ad6e2eac51760f308ac815",
   "merge_sha": null,
   "candidate": null,
   "accepted": {
@@ -75,14 +75,12 @@
   "reason": null,
   "last_run_id": "AIBAGAN-40-r1",
   "evidence": {
-    "workflow": "bantohan-command",
-    "run_id": 50260894029,
+    "workflow": "bantohan-gate",
+    "run_id": 50262749757,
     "attempt": 1,
-    "job": "control",
-    "actor": "chiemaru-bantohan",
-    "command": "/bantohan start AIBAGAN-43",
-    "comment_id": 7835501619
+    "job": "judge",
+    "actor": "shin-arita"
   },
-  "at": "2026-12-18T08:53:46.203Z",
+  "at": "2026-12-18T09:05:45.248Z",
   "jira_summary": "試験ページの版表示を「v13」にする"
 }
