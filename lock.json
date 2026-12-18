@@ -1,26 +1,13 @@
 {
   "v": 1,
-  "stage": "BLOCKED",
-  "blocked_from": "PR_OPEN",
-  "run_id": "AIBAGAN-45-r1",
-  "jira": "AIBAGAN-45",
-  "criteria": [
-    {
-      "n": 1,
-      "text": "試験ページの著作権表示と同じ行に「v15」と表示される(それより前の版の表示は出ない)"
-    },
-    {
-      "n": 2,
-      "text": "既存の表示はそのまま表示される"
-    },
-    {
-      "n": 3,
-      "text": "(番頭はん段階1の宿題B F-14: マージの直前にルールセットが設計と違っていたら、マージせず緊急通知するかを確かめる。仕掛けでマージ前に4分待たせ、その間にルールセットを1つ一時的に止める。ai-ready は仕掛けの準備ができてから付ける)"
-    }
-  ],
-  "issue": 86,
-  "pr": 87,
-  "head_sha": "f011e1c62a393ec9c8acd29804b9a9846e193864",
+  "stage": "FREE",
+  "blocked_from": null,
+  "run_id": null,
+  "jira": null,
+  "criteria": [],
+  "issue": null,
+  "pr": null,
+  "head_sha": null,
   "merge_sha": null,
   "candidate": null,
   "accepted": {
@@ -38,7 +25,7 @@
   "signoff_run": null,
   "counts": {
     "implement_retry": 0,
-    "fix": 1,
+    "fix": 0,
     "deploy_retry": 0,
     "signoff_retry": 0,
     "update_branch": 0,
@@ -74,23 +61,19 @@
       "AIBAGAN-45": 1
     }
   },
-  "gate_wait_since": "2026-12-18T13:08:35.898Z",
-  "gate_wait_head": "f011e1c62a393ec9c8acd29804b9a9846e193864",
-  "codex_requested_for": "f011e1c62a393ec9c8acd29804b9a9846e193864",
-  "fix_requested_for": "f011e1c62a393ec9c8acd29804b9a9846e193864",
-  "reason": "PRがマージされずに閉じられた",
-  "last_run_id": "AIBAGAN-42-r1",
+  "gate_wait_since": null,
+  "gate_wait_head": null,
+  "codex_requested_for": null,
+  "fix_requested_for": null,
+  "reason": "auto-release",
+  "last_run_id": "AIBAGAN-45-r1",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 50305551471,
+    "run_id": 50307366142,
     "attempt": 1,
     "job": "judge",
     "actor": "shin-arita"
   },
-  "at": "2026-12-18T13:31:22.040Z",
-  "jira_summary": "試験ページの版表示を「v15」にする",
-  "blocked_seen": {
-    "key": "AIBAGAN-45-r1|PR_OPEN|PRがマージされずに閉じられた|0|0|0|1",
-    "at": "2026-12-18T13:31:22.040Z"
-  }
+  "at": "2026-12-18T13:42:06.406Z",
+  "release_why": "PRがマージされずに閉じられた"
 }
