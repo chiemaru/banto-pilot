@@ -75,7 +75,7 @@
   },
   "gate_wait_since": "2026-12-18T12:38:07.901Z",
   "gate_wait_head": "76e06d70796179c09cebd8033581d95de583f649",
-  "codex_requested_for": null,
+  "codex_requested_for": "76e06d70796179c09cebd8033581d95de583f649",
   "fix_requested_for": null,
   "reason": null,
   "last_run_id": "AIBAGAN-48-r1",
@@ -86,6 +86,6 @@
     "job": "judge",
     "actor": "claude[bot]"
   },
-  "at": "2026-12-18T12:38:07.901Z",
+  "at": "2026-12-18T12:38:11.164Z",
   "jira_summary": "テストの自動実行の設定で、実行前に node の版を表示する"
 }
