@@ -18,7 +18,7 @@
       "text": "(番頭はん段階1の宿題B V-31: PR を作った直後・記録する前に止めても、見回りが続きから1回だけ PR_OPEN に進めるかを、試験用の仕掛けで確かめる。ai-ready は仕掛けの準備ができてから付ける)"
     }
   ],
-  "issue": null,
+  "issue": 74,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -83,6 +83,6 @@
     "command": "/bantohan start AIBAGAN-43",
     "comment_id": 7835501619
   },
-  "at": "2026-12-18T08:53:42.722Z",
+  "at": "2026-12-18T08:53:46.203Z",
   "jira_summary": "試験ページの版表示を「v13」にする"
 }
