@@ -1,10 +1,23 @@
 {
   "v": 1,
-  "stage": "FREE",
+  "stage": "STARTED",
   "blocked_from": null,
-  "run_id": null,
-  "jira": null,
-  "criteria": [],
+  "run_id": "AIBAGAN-39-r1",
+  "jira": "AIBAGAN-39",
+  "criteria": [
+    {
+      "n": 1,
+      "text": "試験ページの著作権表示と同じ行に「v11」と表示される(それより前の版の表示は出ない)"
+    },
+    {
+      "n": 2,
+      "text": "既存の表示はそのまま表示される"
+    },
+    {
+      "n": 3,
+      "text": "(番頭はん段階1の宿題B F-03: レビューの返事を待つ時間が上限を超えたら不合格になるかを、試験用の仕掛けで上限を1分に縮めて確かめる。ai-ready は仕掛けの準備ができてから付ける)"
+    }
+  ],
   "issue": null,
   "pr": null,
   "head_sha": null,
@@ -49,21 +62,25 @@
       "AIBAGAN-35": 1,
       "AIBAGAN-36": 1,
       "AIBAGAN-37": 1,
-      "AIBAGAN-38": 1
+      "AIBAGAN-38": 1,
+      "AIBAGAN-39": 1
     }
   },
   "gate_wait_since": null,
   "gate_wait_head": null,
   "codex_requested_for": null,
   "fix_requested_for": null,
-  "reason": "release",
+  "reason": null,
   "last_run_id": "AIBAGAN-38-r1",
   "evidence": {
-    "workflow": "bantohan-deploy",
-    "run_id": 50252577706,
+    "workflow": "bantohan-command",
+    "run_id": 50252919652,
     "attempt": 1,
-    "job": "confirm",
-    "actor": "bantohan-control[bot]"
+    "job": "control",
+    "actor": "chiemaru-bantohan",
+    "command": "/bantohan start AIBAGAN-39",
+    "comment_id": 7834289906
   },
-  "at": "2026-12-18T08:00:22.820Z"
+  "at": "2026-12-18T08:01:13.691Z",
+  "jira_summary": "試験ページの版表示を「v11」にする"
 }
