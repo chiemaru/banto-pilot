@@ -1,27 +1,14 @@
 {
   "v": 1,
-  "stage": "BLOCKED",
-  "blocked_from": "DEPLOYING",
-  "run_id": "AIBAGAN-36-r1",
-  "jira": "AIBAGAN-36",
-  "criteria": [
-    {
-      "n": 1,
-      "text": "試験ページの著作権表示と同じ行に「v8」と表示される(それより前の版の表示は出ない)"
-    },
-    {
-      "n": 2,
-      "text": "既存の表示はそのまま表示される"
-    },
-    {
-      "n": 3,
-      "text": "(番頭はん段階1の宿題B V-35a: STG に書き込む前に止まったら、STG は変わっていないとして止まるかを試験用の仕掛けで確かめる。ai-ready は仕掛けの準備ができてから付ける)"
-    }
-  ],
-  "issue": 62,
-  "pr": 63,
-  "head_sha": "3e044b2d498f37ecef264c18d3ef172fe4737988",
-  "merge_sha": "20db736a04ba5df8d720a0b1fb5d8c23299a744a",
+  "stage": "FREE",
+  "blocked_from": null,
+  "run_id": null,
+  "jira": null,
+  "criteria": [],
+  "issue": null,
+  "pr": null,
+  "head_sha": null,
+  "merge_sha": null,
   "candidate": null,
   "accepted": {
     "version_id": "9b18b755-7ec9-4dba-aede-ecec7db8bfbd",
@@ -31,10 +18,7 @@
     "approved_by": "shin-arita",
     "approved_at": "2026-12-18T06:47:06.359Z"
   },
-  "deploy_run": {
-    "id": 50243468087,
-    "attempt": 1
-  },
+  "deploy_run": null,
   "deployed": null,
   "restore_pending": null,
   "restore_run": null,
@@ -66,23 +50,19 @@
       "AIBAGAN-36": 1
     }
   },
-  "gate_wait_since": "2026-12-18T06:49:17.841Z",
-  "gate_wait_head": "3e044b2d498f37ecef264c18d3ef172fe4737988",
-  "codex_requested_for": "3e044b2d498f37ecef264c18d3ef172fe4737988",
+  "gate_wait_since": null,
+  "gate_wait_head": null,
+  "codex_requested_for": null,
   "fix_requested_for": null,
-  "reason": "デプロイが途中で止まった(STGは変わっていない)",
-  "last_run_id": "AIBAGAN-35-r1",
+  "reason": "auto-release",
+  "last_run_id": "AIBAGAN-36-r1",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 50244864228,
+    "run_id": 50246315975,
     "attempt": 1,
     "job": "judge",
     "actor": "shin-arita"
   },
-  "at": "2026-12-18T07:03:11.706Z",
-  "jira_summary": "試験ページの版表示を「v8」にする",
-  "blocked_seen": {
-    "key": "AIBAGAN-36-r1|DEPLOYING|デプロイが途中で止まった(STGは変わっていない)|0|0|0|0",
-    "at": "2026-12-18T07:03:11.706Z"
-  }
+  "at": "2026-12-18T07:13:36.082Z",
+  "release_why": "デプロイが途中で止まった(STGは変わっていない)"
 }
