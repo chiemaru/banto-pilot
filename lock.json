@@ -18,7 +18,7 @@
       "text": "(番頭はん段階1の宿題B F-09: 判定に合格した後で PR に push されたら、マージしないかを試験用の仕掛けで確かめる。ai-ready は仕掛けの準備ができてから付ける)"
     }
   ],
-  "issue": null,
+  "issue": 66,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -80,6 +80,6 @@
     "command": "/bantohan start AIBAGAN-38",
     "comment_id": 7833667791
   },
-  "at": "2026-12-18T07:35:19.659Z",
+  "at": "2026-12-18T07:35:22.896Z",
   "jira_summary": "試験ページの版表示を「v10」にする"
 }
