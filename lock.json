@@ -18,7 +18,7 @@
       "text": "(番頭はん第1段階の試験用: PR にテスト済みでない追加のコミットが入ったとき、テストとレビューをやり直してから判定するかを確かめる)"
     }
   ],
-  "issue": null,
+  "issue": 55,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -76,6 +76,6 @@
     "command": "/bantohan start AIBAGAN-34",
     "comment_id": 7830514430
   },
-  "at": "2026-12-18T04:48:08.102Z",
+  "at": "2026-12-18T04:48:11.470Z",
   "jira_summary": "試験ページの「v5」を「v6」に変える"
 }
