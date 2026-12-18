@@ -45,7 +45,10 @@
     "deployment_id": "358eb0b8-369c-4bc3-8817-0fddeb289ef1",
     "at": "2026-12-18T10:42:49.908Z"
   },
-  "restore_pending": null,
+  "restore_pending": {
+    "reason": "release",
+    "at": "2026-12-18T11:54:25.552Z"
+  },
   "restore_run": null,
   "signoff_run": {
     "id": 50278759170,
@@ -95,13 +98,15 @@
   "reason": "STG確認の結果を判定できません(審査した人がShinではない)",
   "last_run_id": "AIBAGAN-46-r1",
   "evidence": {
-    "workflow": "bantohan-gate",
-    "run_id": 50278980213,
+    "workflow": "bantohan-command",
+    "run_id": 50289825239,
     "attempt": 1,
-    "job": "judge",
-    "actor": "bantohan-control[bot]"
+    "job": "control",
+    "actor": "shin-arita",
+    "command": "/bantohan release AIBAGAN-47-r1",
+    "comment_id": 7839587736
   },
-  "at": "2026-12-18T10:45:37.948Z",
+  "at": "2026-12-18T11:54:25.553Z",
   "jira_summary": "試験ページの版表示を「v17」にする",
   "blocked_seen": {
     "key": "AIBAGAN-47-r1|DEPLOYED|STG確認の結果を判定できません(審査した人がShinではない)|0|0|0|0",
