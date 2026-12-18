@@ -30,7 +30,7 @@
       "text": ")"
     }
   ],
-  "issue": null,
+  "issue": 71,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -94,6 +94,6 @@
     "command": "/bantohan start AIBAGAN-40",
     "comment_id": 7834873953
   },
-  "at": "2026-12-18T08:25:16.723Z",
+  "at": "2026-12-18T08:25:19.952Z",
   "jira_summary": "試験ページの版表示を「v12」にする"
 }
