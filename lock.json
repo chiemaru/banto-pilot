@@ -74,20 +74,19 @@
       "AIBAGAN-45": 1
     }
   },
-  "gate_wait_since": null,
-  "gate_wait_head": null,
+  "gate_wait_since": "2026-12-18T13:08:35.898Z",
+  "gate_wait_head": "f011e1c62a393ec9c8acd29804b9a9846e193864",
   "codex_requested_for": null,
   "fix_requested_for": null,
   "reason": null,
   "last_run_id": "AIBAGAN-42-r1",
   "evidence": {
-    "workflow": "bantohan-claude",
-    "run_id": 50301450667,
+    "workflow": "bantohan-gate",
+    "run_id": 50301739261,
     "attempt": 1,
-    "job": "record",
-    "actor": "bantohan-control[bot]",
-    "claude_result": "success"
+    "job": "judge",
+    "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-18T13:08:04.385Z",
+  "at": "2026-12-18T13:08:35.898Z",
   "jira_summary": "試験ページの版表示を「v15」にする"
 }
