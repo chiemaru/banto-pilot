@@ -74,11 +74,15 @@
   "last_run_id": "AIBAGAN-35-r1",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 50243525877,
+    "run_id": 50244864228,
     "attempt": 1,
     "job": "judge",
-    "actor": "bantohan-control[bot]"
+    "actor": "shin-arita"
   },
-  "at": "2026-12-18T06:53:15.986Z",
-  "jira_summary": "試験ページの版表示を「v8」にする"
+  "at": "2026-12-18T07:03:11.706Z",
+  "jira_summary": "試験ページの版表示を「v8」にする",
+  "blocked_seen": {
+    "key": "AIBAGAN-36-r1|DEPLOYING|デプロイが途中で止まった(STGは変わっていない)|0|0|0|0",
+    "at": "2026-12-18T07:03:11.706Z"
+  }
 }
