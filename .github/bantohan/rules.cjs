@@ -277,25 +277,38 @@ function parseCriteria(text) {
 // リストの後の段落(注記など)は条件に数えない。段落の中の改行(チケット番号のリンクなど)では区切らない。
 function criteriaFromHtml(html) {
   const LI = "\u0001";
+  const END = "\u0002";
   const text = String(html ?? "")
     .replace(/\s*\n\s*/g, " ")
     .replace(/<li[^>]*>/g, `\n${LI}`)
-    .replace(/<\/(p|h\d|li|ol|ul|div)>/g, "\n")
+    .replace(/<\/li>/g, `${END}\n`)
+    .replace(/<\/(p|h\d|ol|ul|div)>/g, "\n")
     .replace(/<[^>]+>/g, "")
     .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-  const numbered = parseCriteria(text.split(LI).join(""));
+  const numbered = parseCriteria(text.replace(/[\u0001\u0002]/g, ""));
   if (numbered.length) return numbered;
   const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
   const idx = lines.findIndex((l) => /受け入れ条件|Acceptance Criteria/i.test(l));
   if (idx < 0) return [];
+  // 見出しの後の最初のリスト。1つの項目の中の段落(</p>)は同じ項目としてつなぐ
   const items = [];
-  for (const l of lines.slice(idx + 1)) {
+  let inItem = false;
+  for (const raw of lines.slice(idx + 1)) {
+    let l = raw;
     if (l.startsWith(LI)) {
-      const s = l.slice(1).trim();
-      if (s) items.push(s);
-    } else if (items.length) break;
+      items.push("");
+      inItem = true;
+      l = l.slice(1);
+    } else if (!inItem) {
+      if (items.length) break;
+      continue;
+    }
+    const ends = l.includes(END);
+    const part = l.replace(/[\u0001\u0002]/g, "").trim();
+    if (part) items[items.length - 1] = `${items[items.length - 1]} ${part}`.trim();
+    if (ends) inItem = false;
   }
-  const picked = items.length ? items : lines.slice(idx + 1);
+  const picked = items.filter(Boolean).length ? items.filter(Boolean) : lines.slice(idx + 1).map((l) => l.replace(/[\u0001\u0002]/g, "").trim()).filter(Boolean);
   return picked.slice(0, 20).map((s, i) => ({ n: i + 1, text: s.slice(0, 300) }));
 }
 

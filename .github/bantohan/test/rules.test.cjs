@@ -138,4 +138,9 @@ test("Jira の HTML から受け入れ条件: 番号を手で書いた段落、�
   assert.deepEqual(R.criteriaFromHtml("<p>説明だけ</p><ol><li>a</li></ol>"), []);
   assert.deepEqual(R.criteriaFromHtml(""), []);
   assert.deepEqual(R.criteriaFromHtml("<p>受け入れ条件</p><ul><li>A &amp; B</li></ul>"), [{ n: 1, text: "A & B" }]);
+  // 1つの項目に段落が2つ(Codex 指摘)
+  assert.deepEqual(R.criteriaFromHtml("<p>受け入れ条件</p><ol><li><p>見出しが出る</p><p>色は青</p></li><li><p>下に余白</p></li></ol><p>注記</p>"), [
+    { n: 1, text: "見出しが出る 色は青" },
+    { n: 2, text: "下に余白" },
+  ]);
 });
