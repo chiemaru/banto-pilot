@@ -47,7 +47,12 @@
   },
   "restore_pending": null,
   "restore_run": null,
-  "signoff_run": null,
+  "signoff_run": {
+    "id": 50251649683,
+    "attempt": 1,
+    "active_version": "5d947ff2-58ce-4747-95d2-9f624714da21",
+    "at": "2026-12-18T07:52:09.504Z"
+  },
   "counts": {
     "implement_retry": 0,
     "fix": 0,
@@ -84,12 +89,12 @@
   "reason": null,
   "last_run_id": "AIBAGAN-37-r1",
   "evidence": {
-    "workflow": "bantohan-deploy",
-    "run_id": 50251290566,
+    "workflow": "bantohan-signoff",
+    "run_id": 50251649683,
     "attempt": 1,
-    "job": "confirm",
+    "job": "register",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-18T07:51:49.960Z",
+  "at": "2026-12-18T07:52:09.505Z",
   "jira_summary": "試験ページの版表示を「v10」にする"
 }
