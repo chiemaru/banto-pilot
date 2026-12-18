@@ -18,7 +18,7 @@
       "text": "(番頭はん段階1の宿題B V-24: マージの直後に止まっても、続きから1回だけ進むかを試験用の仕掛けで確かめる。ai-ready は仕掛けの準備ができてから付ける)"
     }
   ],
-  "issue": null,
+  "issue": 60,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -77,6 +77,6 @@
     "command": "/bantohan start AIBAGAN-35",
     "comment_id": 7832491913
   },
-  "at": "2026-12-18T06:35:44.353Z",
+  "at": "2026-12-18T06:35:47.720Z",
   "jira_summary": "試験ページの版表示を「v7」にする"
 }
