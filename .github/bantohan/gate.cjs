@@ -66,7 +66,7 @@ async function judgePR(github, repo, cfg, s) {
   const BEHIND = "mainより遅れている";
   if (cmp.behind_by > 0) fail.push(BEHIND);
   // 3. test
-  const t = await IO.verifyTested(github, repo, prNumber, head);
+  const t = await IO.verifyTested(github, repo, prNumber, head, { runId: s.run_id, issue: s.issue });
   if (!t.ok) (t.pending ? pend : fail).push(...t.why);
   // 5・6. Codex
   const cx = await IO.verifyCodex(github, repo, prNumber, head, cfg);
@@ -226,7 +226,8 @@ async function merge({ github, context, core }) {
   const j = await judgePR(github, repo, cfg, s);
   if (j.merged || j.closed) return recover({ github, repo, cfg, evidence, lock });
   if (j.fail.length || j.pend.length || j.head !== judgedHead) return core.info("再確認で合格しなかった。判定をやり直す");
-  const mainNow = (await github.rest.repos.getBranch({ ...repo, branch: "main" })).data.commit.sha;
+  let mainNow = (await github.rest.repos.getBranch({ ...repo, branch: "main" })).data.commit.sha;
+  if (await F.fakeOnce(github, repo, s.issue, runId, "merge-main")) mainNow = "0".repeat(40); // 試験用の仕掛け(V-29)
   if (mainNow !== judgedMain) return core.info("mainの先頭が判定時と違う。判定をやり直す");
   const m = await github.rest.pulls.merge({ ...repo, pull_number: s.pr, sha: judgedHead, merge_method: "squash" });
   const mergeSha = m.data.sha;

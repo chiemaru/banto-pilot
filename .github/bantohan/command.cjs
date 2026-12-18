@@ -3,6 +3,7 @@
 
 const R = require("./rules.cjs");
 const IO = require("./io.cjs");
+const F = require("./faults.cjs");
 
 const CONTROL_ISSUE_LABEL = "bantohan-control";
 
@@ -417,6 +418,7 @@ async function afterClaude({ github, context, core }) {
   if (legit.length > 1) return block("正規のPRが2件以上ある");
   if (legit.length === 0) return block(`PRが作られなかった(Claudeのジョブ: ${claudeResult})`);
   const pr = legit[0];
+  await F.inject(runId, "pr-record");
   const r = await IO.updateLock(github, repo, evidence, (st) =>
     st.stage === "STARTED" && st.run_id === runId
       ? { next: { ...st, stage: "PR_OPEN", pr: pr.number, head_sha: pr.head.sha }, summary: `bantohan-lock: pr ${runId} #${pr.number}` }

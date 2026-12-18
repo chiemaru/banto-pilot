@@ -4,6 +4,7 @@
 
 const crypto = require("node:crypto");
 const R = require("./rules.cjs");
+const F = require("./faults.cjs");
 
 const LOCK_BRANCH = "bantohan-lock";
 const LOCK_FILE = "lock.json";
@@ -207,9 +208,17 @@ async function cfVersion(cfg, versionId, token = cfg.cfReadToken) {
 // ---------- 判定に使うGitHubの一次情報 ----------
 
 // test の実行と成果物 tested-sha を照合する(合格の条件3)
-async function verifyTested(github, repo, prNumber, headSha) {
+async function verifyTested(github, repo, prNumber, headSha, { runId = null, issue = null } = {}) {
   const runs = await listRuns(github, repo, "test.yml", { event: "pull_request", head_sha: headSha });
   const why = [];
+  // 試験用の仕掛け(V-32): この判定の間ずっと、別の実行の成果物にすり替える(1回の判定だけ)
+  // test がすべて終わってから使う(実行中の判定で目印を使い切らないように)
+  let otherRun = null;
+  if (runId && runs.length && runs.every((x) => x.status === "completed") && (await F.fakeOnce(github, repo, issue, runId, "tested-artifacts"))) {
+    const ids = new Set(runs.map((x) => x.id));
+    otherRun = (await listRuns(github, repo, "test.yml", { event: "pull_request", status: "success" })).find((x) => !ids.has(x.id)) ?? null;
+    if (!otherRun) return { ok: false, why: ["試験用の仕掛け: すり替える別の実行が見つからない"] };
+  }
   for (const run of runs) {
     if (!run.path?.endsWith(".github/workflows/test.yml")) continue;
     if (!(run.pull_requests ?? []).some((p) => p.number === prNumber)) continue;
@@ -217,7 +226,7 @@ async function verifyTested(github, repo, prNumber, headSha) {
     const attempt = latest.data.run_attempt;
     if (latest.data.status !== "completed") return { ok: false, pending: true, why: ["test が実行中"] };
     if (latest.data.conclusion !== "success") return { ok: false, why: [`test の結論 ${latest.data.conclusion}`] };
-    const arts = await github.rest.actions.listWorkflowRunArtifacts({ ...repo, run_id: run.id, per_page: 100 });
+    const arts = await github.rest.actions.listWorkflowRunArtifacts({ ...repo, run_id: otherRun?.id ?? run.id, per_page: 100 });
     const parsed = arts.data.artifacts.map((a) => ({ a, p: R.parseTestedShaName(a.name) })).filter((x) => x.p);
     const mine = parsed.filter((x) => x.p.attempt === attempt && x.a.workflow_run?.id === run.id);
     if (mine.length !== 1) {
