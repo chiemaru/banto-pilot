@@ -18,7 +18,7 @@
       "text": "(番頭はん段階1の宿題B V-35a: STG に書き込む前に止まったら、STG は変わっていないとして止まるかを試験用の仕掛けで確かめる。ai-ready は仕掛けの準備ができてから付ける)"
     }
   ],
-  "issue": null,
+  "issue": 62,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -78,6 +78,6 @@
     "command": "/bantohan start AIBAGAN-36",
     "comment_id": 7832722403
   },
-  "at": "2026-12-18T06:47:38.100Z",
+  "at": "2026-12-18T06:47:41.594Z",
   "jira_summary": "試験ページの版表示を「v8」にする"
 }
