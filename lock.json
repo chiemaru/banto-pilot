@@ -18,7 +18,7 @@
       "text": "(番頭はん段階1の宿題B V-28: STG確認の承認履歴がおかしい(審査した人が Shin でない)ときに、判定不能として止まるかを、試験用の仕掛けで確かめる。ai-ready は仕掛けの準備ができてから付ける)"
     }
   ],
-  "issue": null,
+  "issue": 80,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -86,6 +86,6 @@
     "command": "/bantohan start AIBAGAN-47",
     "comment_id": 7837848181
   },
-  "at": "2026-12-18T10:36:26.261Z",
+  "at": "2026-12-18T10:36:29.732Z",
   "jira_summary": "試験ページの版表示を「v17」にする"
 }
