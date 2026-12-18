@@ -45,7 +45,10 @@
     "deployment_id": "e498868b-0345-4844-b9b3-0f9ee61e70bd",
     "at": "2026-12-18T07:50:34.016Z"
   },
-  "restore_pending": null,
+  "restore_pending": {
+    "reason": "release",
+    "at": "2026-12-18T07:58:32.478Z"
+  },
   "restore_run": null,
   "signoff_run": {
     "id": 50251649683,
@@ -89,13 +92,15 @@
   "reason": "STG確認が取り消し・時間切れで終わりました(STGには候補が載ったまま)",
   "last_run_id": "AIBAGAN-37-r1",
   "evidence": {
-    "workflow": "bantohan-gate",
-    "run_id": 50251766422,
+    "workflow": "bantohan-command",
+    "run_id": 50252538397,
     "attempt": 1,
-    "job": "judge",
-    "actor": "bantohan-control[bot]"
+    "job": "control",
+    "actor": "shin-arita",
+    "command": "/bantohan release AIBAGAN-38-r1",
+    "comment_id": 7834228917
   },
-  "at": "2026-12-18T07:53:02.616Z",
+  "at": "2026-12-18T07:58:32.478Z",
   "jira_summary": "試験ページの版表示を「v10」にする",
   "blocked_seen": {
     "key": "AIBAGAN-38-r1|DEPLOYED|STG確認が取り消し・時間切れで終わりました(STGには候補が載ったまま)|0|0|0|0",
