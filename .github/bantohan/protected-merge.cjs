@@ -149,6 +149,7 @@ async function run({ github, context, core }) {
     for (let i = 0; ; i++) {
       const now = (await github.rest.pulls.get({ ...repo, pull_number: prNumber })).data;
       if (now.head.sha !== sha) throw new Error(`PR の HEAD が変わった(今 ${now.head.sha.slice(0, 7)})`);
+      if (now.base.ref !== "main" || now.state !== "open") throw new Error(`PR のマージ先か状態が変わった(${now.base.ref}、${now.state})`);
       try {
         const r = await github.rest.pulls.merge({ ...repo, pull_number: prNumber, sha, merge_method: "squash" });
         merged = r.data.sha;
