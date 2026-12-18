@@ -1,10 +1,23 @@
 {
   "v": 1,
-  "stage": "FREE",
+  "stage": "STARTED",
   "blocked_from": null,
-  "run_id": null,
-  "jira": null,
-  "criteria": [],
+  "run_id": "AIBAGAN-44-r1",
+  "jira": "AIBAGAN-44",
+  "criteria": [
+    {
+      "n": 1,
+      "text": "試験ページの著作権表示と同じ行に「v14」と表示される(それより前の版の表示は出ない)"
+    },
+    {
+      "n": 2,
+      "text": "既存の表示はそのまま表示される"
+    },
+    {
+      "n": 3,
+      "text": "(番頭はん段階1の宿題B V-29: 判定の後に main が進んだら、マージせずに判定をやり直すかを、試験用の仕掛けで確かめる。ai-ready は仕掛けの準備ができてから付ける)"
+    }
+  ],
   "issue": null,
   "pr": null,
   "head_sha": null,
@@ -52,21 +65,25 @@
       "AIBAGAN-38": 1,
       "AIBAGAN-39": 1,
       "AIBAGAN-40": 1,
-      "AIBAGAN-43": 1
+      "AIBAGAN-43": 1,
+      "AIBAGAN-44": 1
     }
   },
   "gate_wait_since": null,
   "gate_wait_head": null,
   "codex_requested_for": null,
   "fix_requested_for": null,
-  "reason": "release",
+  "reason": null,
   "last_run_id": "AIBAGAN-43-r1",
   "evidence": {
-    "workflow": "bantohan-deploy",
-    "run_id": 50268349836,
+    "workflow": "bantohan-command",
+    "run_id": 50268755115,
     "attempt": 1,
-    "job": "confirm",
-    "actor": "bantohan-control[bot]"
+    "job": "control",
+    "actor": "chiemaru-bantohan",
+    "command": "/bantohan start AIBAGAN-44",
+    "comment_id": 7836589287
   },
-  "at": "2026-12-18T09:42:03.653Z"
+  "at": "2026-12-18T09:42:39.756Z",
+  "jira_summary": "試験ページの版表示を「v14」にする"
 }
