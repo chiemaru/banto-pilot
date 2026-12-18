@@ -1,33 +1,15 @@
 {
   "v": 1,
-  "stage": "DEPLOYED",
+  "stage": "FREE",
   "blocked_from": null,
-  "run_id": "AIBAGAN-46-r1",
-  "jira": "AIBAGAN-46",
-  "criteria": [
-    {
-      "n": 1,
-      "text": "試験ページの著作権表示と同じ行に「v16」と表示される(それより前の版の表示は出ない)"
-    },
-    {
-      "n": 2,
-      "text": "既存の表示はそのまま表示される"
-    },
-    {
-      "n": 3,
-      "text": "(番頭はん段階1の宿題B V-32: 別の実行のテスト結果(tested-sha)を合格に使わないかを、試験用の仕掛けで1回だけ成果物をすり替えて確かめる。ai-ready は仕掛けの準備ができてから付ける)"
-    }
-  ],
-  "issue": 78,
-  "pr": 79,
-  "head_sha": "9b09ce3e2e60806a048eae98cabbcd3313a7b9de",
-  "merge_sha": "31aa88a48078e3dede346ee81c72781f27c2da9d",
-  "candidate": {
-    "version_id": "df88b64f-7ffd-4e70-bda6-733e5cb9c35d",
-    "deployment_id": "4fbc7a81-8daa-45ae-8e7a-b39e7968d254",
-    "at": "2026-12-18T10:28:55.629Z",
-    "merge_sha": "31aa88a48078e3dede346ee81c72781f27c2da9d"
-  },
+  "run_id": null,
+  "jira": null,
+  "criteria": [],
+  "issue": null,
+  "pr": null,
+  "head_sha": null,
+  "merge_sha": null,
+  "candidate": null,
   "accepted": {
     "version_id": "72ea4499-b60d-4f0f-9ca0-4499832298de",
     "deployment_id": "5fc4b97a-80e7-4ce3-9acd-0ad86743b4f0",
@@ -36,29 +18,11 @@
     "approved_by": "shin-arita",
     "approved_at": "2026-12-18T08:23:05.099Z"
   },
-  "deploy_run": {
-    "id": 50276135937,
-    "attempt": 1
-  },
-  "deployed": {
-    "version_id": "df88b64f-7ffd-4e70-bda6-733e5cb9c35d",
-    "deployment_id": "4fbc7a81-8daa-45ae-8e7a-b39e7968d254",
-    "at": "2026-12-18T10:28:55.629Z"
-  },
-  "restore_pending": {
-    "reason": "却下",
-    "at": "2026-12-18T10:33:49.898Z"
-  },
-  "restore_run": {
-    "id": 50277139632,
-    "attempt": 1
-  },
-  "signoff_run": {
-    "id": 50276514691,
-    "attempt": 1,
-    "active_version": "df88b64f-7ffd-4e70-bda6-733e5cb9c35d",
-    "at": "2026-12-18T10:30:38.780Z"
-  },
+  "deploy_run": null,
+  "deployed": null,
+  "restore_pending": null,
+  "restore_run": null,
+  "signoff_run": null,
   "counts": {
     "implement_retry": 0,
     "fix": 0,
@@ -93,19 +57,18 @@
       "AIBAGAN-46": 1
     }
   },
-  "gate_wait_since": "2026-12-18T10:23:44.172Z",
-  "gate_wait_head": "9b09ce3e2e60806a048eae98cabbcd3313a7b9de",
-  "codex_requested_for": "9b09ce3e2e60806a048eae98cabbcd3313a7b9de",
+  "gate_wait_since": null,
+  "gate_wait_head": null,
+  "codex_requested_for": null,
   "fix_requested_for": null,
   "reason": "rejected",
-  "last_run_id": "AIBAGAN-44-r1",
+  "last_run_id": "AIBAGAN-46-r1",
   "evidence": {
     "workflow": "bantohan-deploy",
     "run_id": 50277139632,
     "attempt": 1,
-    "job": "start",
+    "job": "confirm",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-18T10:34:06.233Z",
-  "jira_summary": "試験ページの版表示を「v16」にする"
+  "at": "2026-12-18T10:35:26.465Z"
 }
