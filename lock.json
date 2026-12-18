@@ -1,10 +1,35 @@
 {
   "v": 1,
-  "stage": "FREE",
+  "stage": "STARTED",
   "blocked_from": null,
-  "run_id": null,
-  "jira": null,
-  "criteria": [],
+  "run_id": "AIBAGAN-40-r1",
+  "jira": "AIBAGAN-40",
+  "criteria": [
+    {
+      "n": 1,
+      "text": "試験ページの著作権表示と同じ行に「v12」と表示される(それより前の版の表示は出ない)"
+    },
+    {
+      "n": 2,
+      "text": "既存の表示はそのまま表示される"
+    },
+    {
+      "n": 3,
+      "text": "(番頭はん段階1の宿題B F-02: 2枚のチケットを同時に ai-ready にして、片方だけが始まり、もう片方は「ロックが使用中」で断られることを確かめる。相方は"
+    },
+    {
+      "n": 4,
+      "text": "AIBAGAN-41"
+    },
+    {
+      "n": 5,
+      "text": "未着手"
+    },
+    {
+      "n": 6,
+      "text": ")"
+    }
+  ],
   "issue": null,
   "pr": null,
   "head_sha": null,
@@ -50,21 +75,25 @@
       "AIBAGAN-36": 1,
       "AIBAGAN-37": 1,
       "AIBAGAN-38": 1,
-      "AIBAGAN-39": 1
+      "AIBAGAN-39": 1,
+      "AIBAGAN-40": 1
     }
   },
   "gate_wait_since": null,
   "gate_wait_head": null,
   "codex_requested_for": null,
   "fix_requested_for": null,
-  "reason": "accepted",
+  "reason": null,
   "last_run_id": "AIBAGAN-39-r1",
   "evidence": {
-    "workflow": "bantohan-signoff",
-    "run_id": 50254189918,
+    "workflow": "bantohan-command",
+    "run_id": 50256577736,
     "attempt": 1,
-    "job": "bantohan-accept",
-    "actor": "bantohan-control[bot]"
+    "job": "control",
+    "actor": "chiemaru-bantohan",
+    "command": "/bantohan start AIBAGAN-40",
+    "comment_id": 7834873953
   },
-  "at": "2026-12-18T08:23:05.483Z"
+  "at": "2026-12-18T08:25:16.723Z",
+  "jira_summary": "試験ページの版表示を「v12」にする"
 }
