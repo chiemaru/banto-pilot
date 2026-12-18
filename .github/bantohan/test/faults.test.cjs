@@ -100,3 +100,32 @@ test("1回だけの仕掛けは、Issue に目印を書いた最初の1回だけ
   assert.equal(await F.fakeOnce(github, repo, null, "AIBAGAN-50-r3", "merge-main", opt), null, "Issue が無ければ使わない");
   assert.equal(await F.fakeOnce(github, repo, 7, "AIBAGAN-99-r1", "merge-main", opt), null, "一覧に無ければ何もしない");
 });
+
+test("V-32 の仕掛けは判定1回の間ずっと別の実行の成果物を使い、合格させない(test が2回あっても)", async () => {
+  const IO = require("../io.cjs");
+  const head = "a".repeat(40);
+  const runId = "AIBAGAN-46-r1"; // リポジトリの一覧に載っているチケット
+  const comments = [];
+  const art = (runIdOf, pr) => ({ name: `tested-sha.${pr}.${head}.${head}.1`, workflow_run: { id: runIdOf } });
+  const mine = [11, 12].map((id) => ({ id, status: "completed", path: ".github/workflows/test.yml", pull_requests: [{ number: 5 }], head_sha: head }));
+  const github = {
+    paginate: async () => comments.slice(),
+    rest: {
+      issues: { listComments: () => {}, createComment: async ({ body }) => comments.push({ body }) },
+      actions: {
+        listWorkflowRuns: async (p) => ({ data: { workflow_runs: p.head_sha ? mine : [...mine, { id: 99, status: "completed" }] } }),
+        getWorkflowRun: async ({ run_id }) => ({ data: { status: "completed", conclusion: "success", run_attempt: 1, id: run_id } }),
+        listWorkflowRunArtifacts: async ({ run_id }) => ({ data: { artifacts: [art(run_id, run_id === 99 ? 4 : 5)] } }),
+      },
+    },
+  };
+  const repo = { owner: "o", repo: "r" };
+  const first = await IO.verifyTested(github, repo, 5, head, { runId, issue: 3 });
+  assert.equal(first.ok, false, "すり替えた判定は合格しない");
+  assert.equal(first.pending, false);
+  assert.equal(comments.length, 1);
+  const second = await IO.verifyTested(github, repo, 5, head, { runId, issue: 3 });
+  assert.equal(second.ok, true, "目印を使った後は本物どおりに合格する");
+  const normal = await IO.verifyTested(github, repo, 5, head, { runId: "AIBAGAN-99-r1", issue: 3 });
+  assert.equal(normal.ok, true, "一覧に無いチケットは何も変わらない");
+});
