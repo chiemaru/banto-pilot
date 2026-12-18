@@ -4,6 +4,7 @@
 
 const R = require("./rules.cjs");
 const IO = require("./io.cjs");
+const F = require("./faults.cjs");
 const { provenDeployed } = require("./gate.cjs");
 
 function inputs() {
@@ -46,6 +47,7 @@ async function deployStart({ github, context, core }) {
     if (!o.ok || s.merge_sha !== target) return null;
     return { next: { ...s, stage: "DEPLOYING", deploy_run: me, deployed: null }, summary: `bantohan-lock: deploying ${runId}` };
   });
+  if (r.done) await F.inject(runId, "deploy-start");
   core.setOutput("ok", r.done ? "true" : "false");
   if (!r.done) core.info(`デプロイを始めない: ${r.why}`);
 }
@@ -64,6 +66,7 @@ async function deployRecord({ github, context, core }) {
     core.setOutput("recorded", "false");
     return; // 失敗の扱いは deployConfirm がまとめて行う
   }
+  await F.inject(runId, "deploy-record");
   const { active } = await IO.cfDeployments(cfg);
   const v = active?.versions?.length === 1 ? active.versions[0].version_id : null;
   const ann = v ? R.parseAnnotation(await IO.cfVersion(cfg, v)) : null;

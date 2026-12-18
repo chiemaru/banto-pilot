@@ -1,0 +1,10 @@
+{
+  "note": "段階1の宿題B(試験用の仕掛け)。試験が終わったら faults を空に戻す。変更は bantohan-protected-merge を通す",
+  "faults": [
+    { "jira": "AIBAGAN-35", "at": "merge-after", "do": "crash", "test": "V-24 マージ直後に止まる" },
+    { "jira": "AIBAGAN-36", "at": "deploy-start", "do": "crash", "test": "V-35a STGに書き込む前に止まる" },
+    { "jira": "AIBAGAN-37", "at": "deploy-record", "do": "crash", "test": "V-25・V-36 書き込み後・記録前に止まる" },
+    { "jira": "AIBAGAN-38", "at": "merge-before", "do": "delay", "seconds": 240, "test": "F-09 判定合格後に push" },
+    { "jira": "AIBAGAN-39", "at": "gate-wait", "minutes": 1, "test": "F-03 待ち時間の上限" }
+  ]
+}
