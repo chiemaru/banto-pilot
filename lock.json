@@ -1,27 +1,14 @@
 {
   "v": 1,
-  "stage": "BLOCKED",
-  "blocked_from": "DEPLOYING",
-  "run_id": "AIBAGAN-48-r1",
-  "jira": "AIBAGAN-48",
-  "criteria": [
-    {
-      "n": 1,
-      "text": "試験ページの著作権表示と同じ行に「v18」と表示される(それより前の版の表示は出ない)"
-    },
-    {
-      "n": 2,
-      "text": "既存の表示はそのまま表示される"
-    },
-    {
-      "n": 3,
-      "text": "(番頭はん段階1の宿題B F-10: STG への書き込み自体が失敗したときに、戻す処理をせず「デプロイ失敗(STGは変わっていない)」で止まるかを、試験用の仕掛けで確かめる。ai-ready は仕掛けの準備ができてから付ける)"
-    }
-  ],
-  "issue": 82,
-  "pr": 83,
-  "head_sha": "5058a7a5a74d5f33105e7bceac5947d331f1be8d",
-  "merge_sha": "3f593304a682932c617aba39feba570488e3d010",
+  "stage": "FREE",
+  "blocked_from": null,
+  "run_id": null,
+  "jira": null,
+  "criteria": [],
+  "issue": null,
+  "pr": null,
+  "head_sha": null,
+  "merge_sha": null,
   "candidate": null,
   "accepted": {
     "version_id": "72ea4499-b60d-4f0f-9ca0-4499832298de",
@@ -31,10 +18,7 @@
     "approved_by": "shin-arita",
     "approved_at": "2026-12-18T08:23:05.099Z"
   },
-  "deploy_run": {
-    "id": 50294293297,
-    "attempt": 1
-  },
+  "deploy_run": null,
   "deployed": null,
   "restore_pending": null,
   "restore_run": null,
@@ -75,23 +59,19 @@
       "AIBAGAN-48": 1
     }
   },
-  "gate_wait_since": "2026-12-18T12:18:40.741Z",
-  "gate_wait_head": "5058a7a5a74d5f33105e7bceac5947d331f1be8d",
-  "codex_requested_for": "5058a7a5a74d5f33105e7bceac5947d331f1be8d",
+  "gate_wait_since": null,
+  "gate_wait_head": null,
+  "codex_requested_for": null,
   "fix_requested_for": null,
-  "reason": "デプロイ失敗(STGは変わっていない)",
-  "last_run_id": "AIBAGAN-47-r1",
+  "reason": "auto-release",
+  "last_run_id": "AIBAGAN-48-r1",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 50294540290,
+    "run_id": 50296384056,
     "attempt": 1,
     "job": "judge",
-    "actor": "bantohan-control[bot]"
+    "actor": "shin-arita"
   },
-  "at": "2026-12-18T12:23:46.635Z",
-  "jira_summary": "試験ページの版表示を「v18」にする",
-  "blocked_seen": {
-    "key": "AIBAGAN-48-r1|DEPLOYING|デプロイ失敗(STGは変わっていない)|0|0|0|0",
-    "at": "2026-12-18T12:23:46.634Z"
-  }
+  "at": "2026-12-18T12:35:24.758Z",
+  "release_why": "デプロイ失敗(STGは変わっていない)"
 }
