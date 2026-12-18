@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "STARTED",
+  "stage": "PR_OPEN",
   "blocked_from": null,
   "run_id": "AIBAGAN-42-r1",
   "jira": "AIBAGAN-42",
@@ -19,8 +19,8 @@
     }
   ],
   "issue": 84,
-  "pr": null,
-  "head_sha": null,
+  "pr": 85,
+  "head_sha": "76e06d70796179c09cebd8033581d95de583f649",
   "merge_sha": null,
   "candidate": null,
   "accepted": {
@@ -80,14 +80,13 @@
   "reason": null,
   "last_run_id": "AIBAGAN-48-r1",
   "evidence": {
-    "workflow": "bantohan-command",
-    "run_id": 50296556136,
+    "workflow": "bantohan-claude",
+    "run_id": 50296616039,
     "attempt": 1,
-    "job": "control",
-    "actor": "chiemaru-bantohan",
-    "command": "/bantohan start AIBAGAN-42",
-    "comment_id": 7840536895
+    "job": "record",
+    "actor": "bantohan-control[bot]",
+    "claude_result": "success"
   },
-  "at": "2026-12-18T12:36:24.503Z",
+  "at": "2026-12-18T12:37:34.455Z",
   "jira_summary": "テストの自動実行の設定で、実行前に node の版を表示する"
 }
