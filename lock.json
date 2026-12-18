@@ -1,10 +1,23 @@
 {
   "v": 1,
-  "stage": "FREE",
+  "stage": "STARTED",
   "blocked_from": null,
-  "run_id": null,
-  "jira": null,
-  "criteria": [],
+  "run_id": "AIBAGAN-37-r1",
+  "jira": "AIBAGAN-37",
+  "criteria": [
+    {
+      "n": 1,
+      "text": "試験ページの著作権表示と同じ行に「v9」と表示される(それより前の版の表示は出ない)"
+    },
+    {
+      "n": 2,
+      "text": "既存の表示はそのまま表示される"
+    },
+    {
+      "n": 3,
+      "text": "(番頭はん段階1の宿題B V-25・V-36: STG に書き込んだ直後、記録の前に止まったら、条件がそろわないので確認済みの版へ戻るかを試験用の仕掛けで確かめる。ai-ready は仕掛けの準備ができてから付ける)"
+    }
+  ],
   "issue": null,
   "pr": null,
   "head_sha": null,
@@ -47,22 +60,25 @@
       "AIBAGAN-33": 1,
       "AIBAGAN-34": 1,
       "AIBAGAN-35": 1,
-      "AIBAGAN-36": 1
+      "AIBAGAN-36": 1,
+      "AIBAGAN-37": 1
     }
   },
   "gate_wait_since": null,
   "gate_wait_head": null,
   "codex_requested_for": null,
   "fix_requested_for": null,
-  "reason": "auto-release",
+  "reason": null,
   "last_run_id": "AIBAGAN-36-r1",
   "evidence": {
-    "workflow": "bantohan-gate",
-    "run_id": 50246315975,
+    "workflow": "bantohan-command",
+    "run_id": 50246434980,
     "attempt": 1,
-    "job": "judge",
-    "actor": "shin-arita"
+    "job": "control",
+    "actor": "chiemaru-bantohan",
+    "command": "/bantohan start AIBAGAN-37",
+    "comment_id": 7833260931
   },
-  "at": "2026-12-18T07:13:36.082Z",
-  "release_why": "デプロイが途中で止まった(STGは変わっていない)"
+  "at": "2026-12-18T07:14:42.950Z",
+  "jira_summary": "試験ページの版表示を「v9」にする"
 }
