@@ -1,7 +1,7 @@
 {
   "v": 1,
-  "stage": "DEPLOYING",
-  "blocked_from": null,
+  "stage": "BLOCKED",
+  "blocked_from": "DEPLOYING",
   "run_id": "AIBAGAN-48-r1",
   "jira": "AIBAGAN-48",
   "criteria": [
@@ -79,15 +79,15 @@
   "gate_wait_head": "5058a7a5a74d5f33105e7bceac5947d331f1be8d",
   "codex_requested_for": "5058a7a5a74d5f33105e7bceac5947d331f1be8d",
   "fix_requested_for": null,
-  "reason": null,
+  "reason": "デプロイ失敗(STGは変わっていない)",
   "last_run_id": "AIBAGAN-47-r1",
   "evidence": {
     "workflow": "bantohan-deploy",
     "run_id": 50294293297,
     "attempt": 1,
-    "job": "start",
+    "job": "confirm",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-18T12:22:11.323Z",
+  "at": "2026-12-18T12:23:27.019Z",
   "jira_summary": "試験ページの版表示を「v18」にする"
 }
