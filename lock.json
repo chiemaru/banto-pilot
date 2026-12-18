@@ -81,11 +81,15 @@
   "last_run_id": "AIBAGAN-48-r1",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 50298098011,
+    "run_id": 50298607621,
     "attempt": 1,
     "job": "judge",
-    "actor": "chatgpt-codex-connector[bot]"
+    "actor": "shin-arita"
   },
-  "at": "2026-12-18T12:45:58.570Z",
-  "jira_summary": "テストの自動実行の設定で、実行前に node の版を表示する"
+  "at": "2026-12-18T12:49:10.657Z",
+  "jira_summary": "テストの自動実行の設定で、実行前に node の版を表示する",
+  "blocked_seen": {
+    "key": "AIBAGAN-42-r1|PR_OPEN|PRがマージされずに閉じられた|0|0|0|1",
+    "at": "2026-12-18T12:49:10.657Z"
+  }
 }
