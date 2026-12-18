@@ -1,7 +1,7 @@
 {
   "v": 1,
-  "stage": "PR_OPEN",
-  "blocked_from": null,
+  "stage": "BLOCKED",
+  "blocked_from": "PR_OPEN",
   "run_id": "AIBAGAN-42-r1",
   "jira": "AIBAGAN-42",
   "criteria": [
@@ -77,15 +77,15 @@
   "gate_wait_head": "c4f97baafe97720819121474641139a5cc28f191",
   "codex_requested_for": "c4f97baafe97720819121474641139a5cc28f191",
   "fix_requested_for": "76e06d70796179c09cebd8033581d95de583f649",
-  "reason": null,
+  "reason": "PRがマージされずに閉じられた",
   "last_run_id": "AIBAGAN-48-r1",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 50297857065,
+    "run_id": 50298098011,
     "attempt": 1,
     "job": "judge",
-    "actor": "bantohan-control[bot]"
+    "actor": "chatgpt-codex-connector[bot]"
   },
-  "at": "2026-12-18T12:44:41.983Z",
+  "at": "2026-12-18T12:45:58.570Z",
   "jira_summary": "テストの自動実行の設定で、実行前に node の版を表示する"
 }
