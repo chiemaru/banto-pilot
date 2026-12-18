@@ -49,7 +49,10 @@
     "reason": "release",
     "at": "2026-12-18T07:58:32.478Z"
   },
-  "restore_run": null,
+  "restore_run": {
+    "id": 50252577706,
+    "attempt": 1
+  },
   "signoff_run": {
     "id": 50251649683,
     "attempt": 1,
@@ -92,15 +95,13 @@
   "reason": "STG確認が取り消し・時間切れで終わりました(STGには候補が載ったまま)",
   "last_run_id": "AIBAGAN-37-r1",
   "evidence": {
-    "workflow": "bantohan-command",
-    "run_id": 50252538397,
+    "workflow": "bantohan-deploy",
+    "run_id": 50252577706,
     "attempt": 1,
-    "job": "control",
-    "actor": "shin-arita",
-    "command": "/bantohan release AIBAGAN-38-r1",
-    "comment_id": 7834228917
+    "job": "start",
+    "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-18T07:58:32.478Z",
+  "at": "2026-12-18T07:58:49.622Z",
   "jira_summary": "試験ページの版表示を「v10」にする",
   "blocked_seen": {
     "key": "AIBAGAN-38-r1|DEPLOYED|STG確認が取り消し・時間切れで終わりました(STGには候補が載ったまま)|0|0|0|0",
