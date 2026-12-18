@@ -62,3 +62,12 @@ test("対象のルールセット名は変数で変えられる", () => {
   assert.deepEqual(A.rulesetNames({}), names);
   assert.deepEqual(A.rulesetNames({ BANTOHAN_PM_RULESETS: " a , b " }), ["a", "b"]);
 });
+
+test("戻す・読み直すがどちらも失敗しても、緊急通知の道を通って失敗にする", async () => {
+  const down = async () => { throw new Error("API が落ちている"); };
+  const github = { request: down, rest: { actions: { updateRepoVariable: down, getRepoVariable: down } } };
+  await assert.rejects(
+    A.restore({ github, repo, cfg: { slackWebhook: "" }, core: {}, names, rulesets: null, pausedBefore: "false", runUrl: "u", prNumber: 1 }),
+    /元に戻せていません.*読めない.*読み直せない/,
+  );
+});

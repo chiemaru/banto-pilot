@@ -129,6 +129,8 @@ async function run({ github, context, core }) {
 
   let merged = null;
   let failure = null;
+  // ここから先は設定を変える。後始末の段はこの印があるときだけ動く(事前確認で断ったときは何も触らない)
+  core.setOutput("started", "true");
   try {
     await setPaused(github, repo, "true");
     // 止める前に始まった実行が終わるのを待つ(最大5分)
@@ -178,8 +180,15 @@ async function run({ github, context, core }) {
 
 // 成否にかかわらず元に戻す。2回目に呼ばれても同じ結果になる(後始末の段からも呼ぶ)
 async function restore({ github, repo, cfg, core, names, rulesets, pausedBefore, runUrl, prNumber }) {
-  rulesets = rulesets ?? (await listRulesets(github, repo));
   const errors = [];
+  if (!rulesets) {
+    try {
+      rulesets = await listRulesets(github, repo);
+    } catch (e) {
+      rulesets = [];
+      errors.push(`ルールセットの一覧を読めない: ${e.message}`);
+    }
+  }
   for (const n of names) {
     const r = rulesets.find((x) => x.name === n);
     if (!r) continue;
@@ -194,7 +203,13 @@ async function restore({ github, repo, cfg, core, names, rulesets, pausedBefore,
   } catch (e) {
     errors.push(`BANTOHAN_PAUSED: ${e.message}`);
   }
-  const why = restoredCheck({ rulesets: await listRulesets(github, repo), names, paused: await getPaused(github, repo), wantPaused: pausedBefore });
+  let why = [];
+  try {
+    why = restoredCheck({ rulesets: await listRulesets(github, repo), names, paused: await getPaused(github, repo), wantPaused: pausedBefore });
+  } catch (e) {
+    // 読み直せないときも、戻せたか分からないので緊急通知する
+    why = [`戻ったか読み直せない: ${e.message}`];
+  }
   if (why.length || errors.length) {
     const msg = `守るファイルのマージ(PR #${prNumber ?? "?"})の後、設定を元に戻せていません。手で戻してください: ${[...why, ...errors].join(" / ")} ${runUrl}`;
     await IO.notify(cfg, msg, { urgent: true });

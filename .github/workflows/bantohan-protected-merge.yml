@@ -54,8 +54,9 @@ jobs:
           script: |
             const m = require(`${process.env.GITHUB_WORKSPACE}/.github/bantohan/protected-merge.cjs`);
             await m.run({ github, context, core });
-      # 前の段が途中で落ちた・取り消されたときも、ルールセットと停止スイッチを必ず元に戻す
-      - if: always() && steps.m.outcome != 'success' && steps.m.outputs.paused_before != '' && steps.app.outputs.token != ''
+      # 設定を変え始めた後に前の段が落ちた・取り消されたときも、ルールセットと停止スイッチを必ず元に戻す
+      # (事前確認で断ったときは started が無いので動かない。元から外れていた設定を勝手に戻さない)
+      - if: always() && steps.m.outcome != 'success' && steps.m.outputs.started == 'true' && steps.app.outputs.token != ''
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
