@@ -249,6 +249,14 @@ async function report({ github, context, core }) {
   if (ex.bad.length) items.push({ name: "期限の変数", ok: false, detail: `BANTOHAN_TOKEN_EXPIRES の読めない項目: ${ex.bad.join(" / ")}` });
   if (!ex.list.length && !ex.bad.length) items.push({ name: "期限の変数", ok: false, detail: "BANTOHAN_TOKEN_EXPIRES が未登録(Claude・Jiraトークンの期限を予告できない)" });
 
+  // main を守るルール: 守るファイルのマージ(bantohan-protected-merge)の後に戻っていなければ気づけるように
+  try {
+    const why = await IO.verifyRules(github, repo, cfg, process.env.BANTOHAN_APP_ID);
+    items.push(why.length ? { name: "mainのルール", ok: false, detail: why.join(" / ") } : { name: "mainのルール", ok: true, detail: "有効" });
+  } catch (e) {
+    items.push({ name: "mainのルール", ok: false, detail: `確かめられない: ${e.message}` });
+  }
+
   if (cfg.paused) items.push({ name: "番頭はん", ok: false, detail: "BANTOHAN_PAUSED が true(停止中)" });
 
   const text = formatReport(items, now);
