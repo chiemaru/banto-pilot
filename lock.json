@@ -1,7 +1,7 @@
 {
   "v": 1,
-  "stage": "DEPLOYED",
-  "blocked_from": null,
+  "stage": "BLOCKED",
+  "blocked_from": "DEPLOYED",
   "run_id": "AIBAGAN-38-r1",
   "jira": "AIBAGAN-38",
   "criteria": [
@@ -86,15 +86,15 @@
   "gate_wait_head": "017cf4f298f1e5abf4627cc0ef73bba50110f063",
   "codex_requested_for": "017cf4f298f1e5abf4627cc0ef73bba50110f063",
   "fix_requested_for": null,
-  "reason": null,
+  "reason": "STG確認が取り消し・時間切れで終わりました(STGには候補が載ったまま)",
   "last_run_id": "AIBAGAN-37-r1",
   "evidence": {
-    "workflow": "bantohan-signoff",
-    "run_id": 50251649683,
+    "workflow": "bantohan-settle",
+    "run_id": 50251766436,
     "attempt": 1,
-    "job": "register",
+    "job": "settle",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-18T07:52:09.505Z",
+  "at": "2026-12-18T07:52:56.153Z",
   "jira_summary": "試験ページの版表示を「v10」にする"
 }
