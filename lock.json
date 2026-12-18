@@ -72,7 +72,7 @@
   },
   "gate_wait_since": "2026-12-18T10:23:44.172Z",
   "gate_wait_head": "9b09ce3e2e60806a048eae98cabbcd3313a7b9de",
-  "codex_requested_for": null,
+  "codex_requested_for": "9b09ce3e2e60806a048eae98cabbcd3313a7b9de",
   "fix_requested_for": null,
   "reason": null,
   "last_run_id": "AIBAGAN-44-r1",
@@ -83,6 +83,6 @@
     "job": "judge",
     "actor": "claude[bot]"
   },
-  "at": "2026-12-18T10:23:44.172Z",
+  "at": "2026-12-18T10:23:47.862Z",
   "jira_summary": "試験ページの版表示を「v16」にする"
 }
