@@ -38,7 +38,7 @@
   "signoff_run": null,
   "counts": {
     "implement_retry": 0,
-    "fix": 0,
+    "fix": 1,
     "deploy_retry": 0,
     "signoff_retry": 0,
     "update_branch": 0,
@@ -77,16 +77,16 @@
   "gate_wait_since": "2026-12-18T13:08:35.898Z",
   "gate_wait_head": "f011e1c62a393ec9c8acd29804b9a9846e193864",
   "codex_requested_for": "f011e1c62a393ec9c8acd29804b9a9846e193864",
-  "fix_requested_for": null,
+  "fix_requested_for": "f011e1c62a393ec9c8acd29804b9a9846e193864",
   "reason": null,
   "last_run_id": "AIBAGAN-42-r1",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 50301739261,
+    "run_id": 50302456099,
     "attempt": 1,
     "job": "judge",
-    "actor": "bantohan-control[bot]"
+    "actor": "chatgpt-codex-connector[bot]"
   },
-  "at": "2026-12-18T13:08:38.901Z",
+  "at": "2026-12-18T13:13:01.939Z",
   "jira_summary": "試験ページの版表示を「v15」にする"
 }
