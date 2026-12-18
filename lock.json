@@ -87,11 +87,15 @@
   "last_run_id": "AIBAGAN-39-r1",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 50258480589,
+    "run_id": 50258778984,
     "attempt": 1,
     "job": "judge",
     "actor": "shin-arita"
   },
-  "at": "2026-12-18T08:37:51.456Z",
-  "jira_summary": "試験ページの版表示を「v12」にする"
+  "at": "2026-12-18T08:39:50.589Z",
+  "jira_summary": "試験ページの版表示を「v12」にする",
+  "blocked_seen": {
+    "key": "AIBAGAN-40-r1|PR_OPEN|PRがマージされずに閉じられた|0|0|0|0",
+    "at": "2026-12-18T08:39:50.588Z"
+  }
 }
