@@ -3,6 +3,7 @@
 
 const R = require("./rules.cjs");
 const IO = require("./io.cjs");
+const F = require("./faults.cjs");
 
 // ---------- DEPLOYED に進める条件(正常系と復旧で共通。設計書 R8-02) ----------
 async function provenDeployed(github, repo, cfg, s) {
@@ -121,8 +122,9 @@ async function judge({ github, context, core }) {
     );
     waitSince = r.lock?.state?.gate_wait_since ?? new Date().toISOString();
   }
-  if (!j.fail.length && j.pend.length && Date.now() - Date.parse(waitSince) > R.LIMITS.gateWaitMinutes * 60000) {
-    j.fail.push(`待ちが${R.LIMITS.gateWaitMinutes}分を超えた(${j.pend.join(" / ")})`);
+  const waitMin = F.gateWaitMinutes(s.run_id, R.LIMITS.gateWaitMinutes);
+  if (!j.fail.length && j.pend.length && Date.now() - Date.parse(waitSince) > waitMin * 60000) {
+    j.fail.push(`待ちが${waitMin}分を超えた(${j.pend.join(" / ")})`);
   }
   // mainより遅れているだけなら、bantohan-control が main をPRのブランチに取り込む(回数に上限あり)
   if (j.fail.length && j.onlyBehind && !cfg.paused && (s.counts.update_branch ?? 0) < R.LIMITS.updateBranch) {
@@ -211,6 +213,7 @@ async function merge({ github, context, core }) {
   const judgedMain = process.env.MAIN_SHA;
   if (![judgedHead, judgedMain].every((x) => R.RE.sha.test(x ?? ""))) throw new Error("SHAの書式が違う");
   if (cfg.paused) return core.info("BANTOHAN_PAUSED が true。マージしない");
+  await F.inject(runId, "merge-before");
   const ruleProblems = await IO.verifyRules(github, repo, cfg, process.env.BANTOHAN_APP_ID);
   if (ruleProblems.length) {
     await IO.notify(cfg, `ルールセットが設計どおりではないためマージしません: ${ruleProblems.join(" / ")}`, { urgent: true });
@@ -227,6 +230,7 @@ async function merge({ github, context, core }) {
   if (mainNow !== judgedMain) return core.info("mainの先頭が判定時と違う。判定をやり直す");
   const m = await github.rest.pulls.merge({ ...repo, pull_number: s.pr, sha: judgedHead, merge_method: "squash" });
   const mergeSha = m.data.sha;
+  await F.inject(runId, "merge-after");
   const r = await IO.updateLock(github, repo, evidence, (st) =>
     st.stage === "PR_OPEN" && st.run_id === runId ? { next: { ...st, stage: "MERGED", merge_sha: mergeSha, head_sha: judgedHead }, summary: `bantohan-lock: merged ${runId}` } : null,
   );
