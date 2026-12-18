@@ -95,12 +95,16 @@
   "reason": "STG確認の結果を判定できません(審査した人がShinではない)",
   "last_run_id": "AIBAGAN-46-r1",
   "evidence": {
-    "workflow": "bantohan-settle",
-    "run_id": 50278930080,
+    "workflow": "bantohan-gate",
+    "run_id": 50278980213,
     "attempt": 1,
-    "job": "settle",
+    "job": "judge",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-18T10:45:16.926Z",
-  "jira_summary": "試験ページの版表示を「v17」にする"
+  "at": "2026-12-18T10:45:37.948Z",
+  "jira_summary": "試験ページの版表示を「v17」にする",
+  "blocked_seen": {
+    "key": "AIBAGAN-47-r1|DEPLOYED|STG確認の結果を判定できません(審査した人がShinではない)|0|0|0|0",
+    "at": "2026-12-18T10:45:37.948Z"
+  }
 }
