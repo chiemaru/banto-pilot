@@ -148,6 +148,11 @@ test("Jira の HTML から受け入れ条件: 番号を手で書いた段落、�
     { n: 1, text: "見出しを表示 1. モバイルでも表示する" },
     { n: 2, text: "色は青" },
   ]);
+  // <pre> の中の改行で分けた番号付きの文(Codex 指摘)
+  assert.deepEqual(R.criteriaFromHtml("<h2>受け入れ条件</h2><pre>1. Show heading\n2. Use blue</pre>"), [
+    { n: 1, text: "Show heading" },
+    { n: 2, text: "Use blue" },
+  ]);
   // 次の節のリストは数えない(Codex 指摘)
   assert.deepEqual(R.criteriaFromHtml("<h2>受け入れ条件</h2><p>見出しが表示される</p><p>色が青い</p><h2>参考資料</h2><ul><li>デザイン仕様書</li></ul>"), [
     { n: 1, text: "見出しが表示される" },

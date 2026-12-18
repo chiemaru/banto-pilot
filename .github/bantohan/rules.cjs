@@ -278,11 +278,20 @@ function parseCriteria(text) {
 function criteriaFromHtml(html) {
   const decode = (s) =>
     s.replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
-  const tokens = String(html ?? "").replace(/\s+/g, " ").match(/<[^>]*>|[^<]+/g) ?? [];
+  const tokens = String(html ?? "").match(/<[^>]*>|[^<]+/g) ?? [];
   const BLOCK = /^<\/?(p|h\d|li|ol|ul|div|br)\b/i;
   const H_OPEN = /^<h\d\b/i;
   const HMARK = "\u0003"; // 見出しの行の印(リストの無い形で、次の見出しで止めるため)
-  const blockText = tokens.map((t) => (t.startsWith("<") ? (H_OPEN.test(t) ? `\n${HMARK}` : BLOCK.test(t) ? "\n" : "") : decode(t))).join("");
+  // 文の中の改行は空白にする(リンクなどの HTML の改行で行を分けない)。<pre> の中だけは改行を残す
+  let inPre = false;
+  const blockText = tokens
+    .map((t) => {
+      if (!t.startsWith("<")) return inPre ? decode(t) : decode(t).replace(/\s+/g, " ");
+      if (/^<pre\b/i.test(t)) inPre = true;
+      if (/^<\/pre\b/i.test(t)) inPre = false;
+      return H_OPEN.test(t) ? `\n${HMARK}` : BLOCK.test(t) || /^<\/?pre\b/i.test(t) ? "\n" : "";
+    })
+    .join("");
   const HEAD = /受け入れ条件|Acceptance Criteria/i;
   const items = [];
   let seen = false;
