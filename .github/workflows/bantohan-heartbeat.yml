@@ -15,6 +15,7 @@ concurrency:
   cancel-in-progress: false
 env:
   BANTOHAN_PAUSED: ${{ vars.BANTOHAN_PAUSED }}
+  BANTOHAN_APP_ID: ${{ vars.BANTOHAN_APP_ID }}
   BANTOHAN_DOTS_LOGIN: ${{ vars.BANTOHAN_DOTS_LOGIN }}
   BANTOHAN_STG_URL: ${{ vars.BANTOHAN_STG_URL }}
   CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
