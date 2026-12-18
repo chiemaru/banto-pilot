@@ -18,7 +18,7 @@
       "text": "(番頭はん段階1の宿題B V-32: 別の実行のテスト結果(tested-sha)を合格に使わないかを、試験用の仕掛けで1回だけ成果物をすり替えて確かめる。ai-ready は仕掛けの準備ができてから付ける)"
     }
   ],
-  "issue": null,
+  "issue": 78,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -85,6 +85,6 @@
     "command": "/bantohan start AIBAGAN-46",
     "comment_id": 7837513207
   },
-  "at": "2026-12-18T10:21:06.863Z",
+  "at": "2026-12-18T10:21:10.319Z",
   "jira_summary": "試験ページの版表示を「v16」にする"
 }
