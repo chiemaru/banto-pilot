@@ -1,0 +1,67 @@
+# 守るファイル。守るファイル(.github/**、CLAUDE.md、wrangler.toml)を含むPRを、Shinの承認1回でマージする。
+# 以前の手作業(止める→ルールセット2つを無効→マージ→有効に戻す→再開)を1つの実行にまとめたもの。
+# 起動: Actions 画面か API で PR 番号と HEAD の SHA を指定する(書き込み権限が要る。Dots の Triage では起動できない)。
+# 承認: Environment protected-merge の承認者(Shin だけ)が「Approve and deploy」を押すまで何も変えない。
+# 承認のあとで PR に push されていたら、SHA が合わないのでマージしない。
+name: bantohan-protected-merge
+run-name: "protected-merge PR #${{ inputs.pr }} ${{ inputs.sha }}"
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: マージする PR の番号
+        required: true
+      sha:
+        description: 確認した PR の HEAD コミット(40桁)
+        required: true
+permissions: {}
+concurrency:
+  group: bantohan-protected-merge
+  cancel-in-progress: false
+env:
+  BANTOHAN_APP_LOGIN: ${{ vars.BANTOHAN_APP_LOGIN }}
+  BANTOHAN_PM_RULESETS: ${{ vars.BANTOHAN_PM_RULESETS }}
+  PR_NUMBER: ${{ inputs.pr }}
+  HEAD_SHA: ${{ inputs.sha }}
+jobs:
+  merge:
+    name: merge
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # 承認者は Shin だけ。専用 App bantohan-protected-merge の秘密鍵はこの Environment にだけ置く
+    environment: protected-merge
+    permissions:
+      contents: read
+    steps:
+      # main の判定スクリプトだけを取り出す(PR のブランチは取り出さない)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: .github/bantohan
+          persist-credentials: false
+      # 専用 App bantohan-protected-merge(ルールセット・変数・内容・PR・ワークフローの書き込み)。権限は App の設定がそのまま上限
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.BANTOHAN_PM_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BANTOHAN_PM_APP_PRIVATE_KEY }}
+      - id: m
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        with:
+          github-token: ${{ steps.app.outputs.token }}
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/bantohan/protected-merge.cjs`);
+            await m.run({ github, context, core });
+      # 前の段が途中で落ちた・取り消されたときも、ルールセットと停止スイッチを必ず元に戻す
+      - if: always() && steps.m.outcome != 'success' && steps.m.outputs.paused_before != '' && steps.app.outputs.token != ''
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          PAUSED_BEFORE: ${{ steps.m.outputs.paused_before }}
+        with:
+          github-token: ${{ steps.app.outputs.token }}
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/bantohan/protected-merge.cjs`);
+            await m.cleanup({ github, context, core });

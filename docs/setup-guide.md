@@ -133,3 +133,12 @@ Claude ジョブが Max プランで動くためのトークンです。どのPC
 - **Codex**: ChatGPT の Codex 設定で、GitHub 連携と `bantohan-pilot` の自動コードレビューを有効にする
 - **Jira**: 読み取り用のAPIトークン(https://id.atlassian.com/manage-profile/security/api-tokens)を作り、Environment `control` の `JIRA_EMAIL`・`JIRA_API_TOKEN`、変数 `JIRA_BASE_URL` を登録。Jira の状態(To Do / AI Ready / In Progress / In Review / STG確認待ち / Done / Blocked)と、AI Ready になったら Slack `#ai-ready` へ投稿する Automation を作る
 - **Dots**: カスタムルールとタスク(設計書の「Dotsカスタムルール」の章のとおり)
+
+## 11. 守るファイルのマージを承認1回にする(bantohan-protected-merge)
+
+守るファイル(`.github/**`、`CLAUDE.md`、`wrangler.toml`)を含むPRは、ワークフロー `bantohan-protected-merge` が「止める→ルールセット2つを無効→HEADを指定してマージ→有効に戻す→再開」を1回の実行で行います。Shin さんは Environment の承認ボタンを1回押すだけです。
+
+- **専用 App** `bantohan-protected-merge`: このワークフロー専用。他の用途には使わない。権限は Repository permissions の Administration・Variables・Contents・Pull requests・Workflows を Read and write(Metadata は Read-only)。Webhook はオフ。`chiemaru/bantohan-pilot` だけにインストール
+- **Environment** `protected-merge`: Required reviewers は Shin だけ、Deployment branches は `main` だけ。Secrets に `BANTOHAN_PM_APP_PRIVATE_KEY`(App の秘密鍵)と `SLACK_WEBHOOK_URL`
+- **変数** `BANTOHAN_PM_APP_CLIENT_ID`(App の Client ID)
+- 使い方: PR 番号と確認した HEAD の SHA を指定して起動し、Shin さんが承認。守るファイルを含まないPR、ロックが FREE でないとき、番頭はんの実行が動いているとき、承認後に PR へ push されたときはマージしません。成否にかかわらずルールセットと `BANTOHAN_PAUSED` を元に戻して読み直し、戻せなければ Slack に緊急通知します
