@@ -47,7 +47,12 @@
   },
   "restore_pending": null,
   "restore_run": null,
-  "signoff_run": null,
+  "signoff_run": {
+    "id": 50228338914,
+    "attempt": 1,
+    "active_version": "b3c6d151-78ad-4a79-8338-5fa016127867",
+    "at": "2026-12-18T04:56:15.911Z"
+  },
   "counts": {
     "implement_retry": 0,
     "fix": 0,
@@ -80,12 +85,12 @@
   "reason": null,
   "last_run_id": "AIBAGAN-33-r1",
   "evidence": {
-    "workflow": "bantohan-deploy",
-    "run_id": 50228035306,
+    "workflow": "bantohan-signoff",
+    "run_id": 50228338914,
     "attempt": 1,
-    "job": "confirm",
+    "job": "register",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-18T04:56:02.663Z",
+  "at": "2026-12-18T04:56:15.911Z",
   "jira_summary": "試験ページの「v5」を「v6」に変える"
 }
