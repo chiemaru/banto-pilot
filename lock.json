@@ -92,12 +92,16 @@
   "reason": "STG確認が取り消し・時間切れで終わりました(STGには候補が載ったまま)",
   "last_run_id": "AIBAGAN-40-r1",
   "evidence": {
-    "workflow": "bantohan-settle",
-    "run_id": 50265723030,
+    "workflow": "bantohan-gate",
+    "run_id": 50265781036,
     "attempt": 1,
-    "job": "settle",
+    "job": "judge",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-18T09:23:51.601Z",
-  "jira_summary": "試験ページの版表示を「v13」にする"
+  "at": "2026-12-18T09:24:11.111Z",
+  "jira_summary": "試験ページの版表示を「v13」にする",
+  "blocked_seen": {
+    "key": "AIBAGAN-43-r1|DEPLOYED|STG確認が取り消し・時間切れで終わりました(STGには候補が載ったまま)|0|0|0|0",
+    "at": "2026-12-18T09:24:11.111Z"
+  }
 }
