@@ -1,10 +1,23 @@
 {
   "v": 1,
-  "stage": "FREE",
+  "stage": "STARTED",
   "blocked_from": null,
-  "run_id": null,
-  "jira": null,
-  "criteria": [],
+  "run_id": "AIBAGAN-45-r1",
+  "jira": "AIBAGAN-45",
+  "criteria": [
+    {
+      "n": 1,
+      "text": "試験ページの著作権表示と同じ行に「v15」と表示される(それより前の版の表示は出ない)"
+    },
+    {
+      "n": 2,
+      "text": "既存の表示はそのまま表示される"
+    },
+    {
+      "n": 3,
+      "text": "(番頭はん段階1の宿題B F-14: マージの直前にルールセットが設計と違っていたら、マージせず緊急通知するかを確かめる。仕掛けでマージ前に4分待たせ、その間にルールセットを1つ一時的に止める。ai-ready は仕掛けの準備ができてから付ける)"
+    }
+  ],
   "issue": null,
   "pr": null,
   "head_sha": null,
@@ -57,22 +70,25 @@
       "AIBAGAN-46": 1,
       "AIBAGAN-47": 1,
       "AIBAGAN-48": 1,
-      "AIBAGAN-42": 1
+      "AIBAGAN-42": 1,
+      "AIBAGAN-45": 1
     }
   },
   "gate_wait_since": null,
   "gate_wait_head": null,
   "codex_requested_for": null,
   "fix_requested_for": null,
-  "reason": "auto-release",
+  "reason": null,
   "last_run_id": "AIBAGAN-42-r1",
   "evidence": {
-    "workflow": "bantohan-gate",
-    "run_id": 50300499158,
+    "workflow": "bantohan-command",
+    "run_id": 50301396569,
     "attempt": 1,
-    "job": "judge",
-    "actor": "shin-arita"
+    "job": "control",
+    "actor": "chiemaru-bantohan",
+    "command": "/bantohan start AIBAGAN-45",
+    "comment_id": 7841229445
   },
-  "at": "2026-12-18T13:01:05.443Z",
-  "release_why": "PRがマージされずに閉じられた"
+  "at": "2026-12-18T13:06:19.306Z",
+  "jira_summary": "試験ページの版表示を「v15」にする"
 }
