@@ -1,10 +1,23 @@
 {
   "v": 1,
-  "stage": "FREE",
+  "stage": "STARTED",
   "blocked_from": null,
-  "run_id": null,
-  "jira": null,
-  "criteria": [],
+  "run_id": "AIBAGAN-36-r1",
+  "jira": "AIBAGAN-36",
+  "criteria": [
+    {
+      "n": 1,
+      "text": "試験ページの著作権表示と同じ行に「v8」と表示される(それより前の版の表示は出ない)"
+    },
+    {
+      "n": 2,
+      "text": "既存の表示はそのまま表示される"
+    },
+    {
+      "n": 3,
+      "text": "(番頭はん段階1の宿題B V-35a: STG に書き込む前に止まったら、STG は変わっていないとして止まるかを試験用の仕掛けで確かめる。ai-ready は仕掛けの準備ができてから付ける)"
+    }
+  ],
   "issue": null,
   "pr": null,
   "head_sha": null,
@@ -46,21 +59,25 @@
       "AIBAGAN-32": 1,
       "AIBAGAN-33": 1,
       "AIBAGAN-34": 1,
-      "AIBAGAN-35": 1
+      "AIBAGAN-35": 1,
+      "AIBAGAN-36": 1
     }
   },
   "gate_wait_since": null,
   "gate_wait_head": null,
   "codex_requested_for": null,
   "fix_requested_for": null,
-  "reason": "accepted",
+  "reason": null,
   "last_run_id": "AIBAGAN-35-r1",
   "evidence": {
-    "workflow": "bantohan-signoff",
-    "run_id": 50242317986,
+    "workflow": "bantohan-command",
+    "run_id": 50242806045,
     "attempt": 1,
-    "job": "bantohan-accept",
-    "actor": "bantohan-control[bot]"
+    "job": "control",
+    "actor": "chiemaru-bantohan",
+    "command": "/bantohan start AIBAGAN-36",
+    "comment_id": 7832722403
   },
-  "at": "2026-12-18T06:47:06.840Z"
+  "at": "2026-12-18T06:47:38.100Z",
+  "jira_summary": "試験ページの版表示を「v8」にする"
 }
