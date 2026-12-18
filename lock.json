@@ -82,12 +82,16 @@
   "reason": "デプロイ失敗(STGは変わっていない)",
   "last_run_id": "AIBAGAN-47-r1",
   "evidence": {
-    "workflow": "bantohan-deploy",
-    "run_id": 50294293297,
+    "workflow": "bantohan-gate",
+    "run_id": 50294540290,
     "attempt": 1,
-    "job": "confirm",
+    "job": "judge",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-18T12:23:27.019Z",
-  "jira_summary": "試験ページの版表示を「v18」にする"
+  "at": "2026-12-18T12:23:46.635Z",
+  "jira_summary": "試験ページの版表示を「v18」にする",
+  "blocked_seen": {
+    "key": "AIBAGAN-48-r1|DEPLOYING|デプロイ失敗(STGは変わっていない)|0|0|0|0",
+    "at": "2026-12-18T12:23:46.634Z"
+  }
 }
