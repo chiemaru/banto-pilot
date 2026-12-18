@@ -18,7 +18,7 @@
       "text": "(番頭はん段階1の宿題B F-10: STG への書き込み自体が失敗したときに、戻す処理をせず「デプロイ失敗(STGは変わっていない)」で止まるかを、試験用の仕掛けで確かめる。ai-ready は仕掛けの準備ができてから付ける)"
     }
   ],
-  "issue": null,
+  "issue": 82,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -87,6 +87,6 @@
     "command": "/bantohan start AIBAGAN-48",
     "comment_id": 7840080163
   },
-  "at": "2026-12-18T12:16:34.767Z",
+  "at": "2026-12-18T12:16:38.310Z",
   "jira_summary": "試験ページの版表示を「v18」にする"
 }
