@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "DEPLOYING",
+  "stage": "DEPLOYED",
   "blocked_from": null,
   "run_id": "AIBAGAN-34-r1",
   "jira": "AIBAGAN-34",
@@ -22,7 +22,12 @@
   "pr": 56,
   "head_sha": "d63442637c4e4bddeb3cb312e22ae7a74b38e494",
   "merge_sha": "a590e1cc94e7793fce6d135dcccaa83d57f7e190",
-  "candidate": null,
+  "candidate": {
+    "version_id": "b3c6d151-78ad-4a79-8338-5fa016127867",
+    "deployment_id": "0b64bf0d-2f8b-4439-8cda-02e244ab5f2c",
+    "at": "2026-12-18T04:54:50.436Z",
+    "merge_sha": "a590e1cc94e7793fce6d135dcccaa83d57f7e190"
+  },
   "accepted": {
     "version_id": "d6b91795-582e-40b8-91a3-3f514dfe6dda",
     "deployment_id": "4834d987-4e1d-41f8-9c2a-64da5b1cee14",
@@ -78,9 +83,9 @@
     "workflow": "bantohan-deploy",
     "run_id": 50228035306,
     "attempt": 1,
-    "job": "record",
+    "job": "confirm",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-18T04:54:50.815Z",
+  "at": "2026-12-18T04:56:02.663Z",
   "jira_summary": "試験ページの「v5」を「v6」に変える"
 }
