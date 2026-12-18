@@ -272,6 +272,33 @@ function parseCriteria(text) {
   return out.slice(0, 20);
 }
 
+// Jira の説明文(renderedFields の HTML)から受け入れ条件を取り出す。
+// 番号付きリストは HTML では番号が消えるので、見出しの後の最初のリストの項目だけに順に番号を振る。
+// リストの後の段落(注記など)は条件に数えない。段落の中の改行(チケット番号のリンクなど)では区切らない。
+function criteriaFromHtml(html) {
+  const LI = "\u0001";
+  const text = String(html ?? "")
+    .replace(/\s*\n\s*/g, " ")
+    .replace(/<li[^>]*>/g, `\n${LI}`)
+    .replace(/<\/(p|h\d|li|ol|ul|div)>/g, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  const numbered = parseCriteria(text.split(LI).join(""));
+  if (numbered.length) return numbered;
+  const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
+  const idx = lines.findIndex((l) => /受け入れ条件|Acceptance Criteria/i.test(l));
+  if (idx < 0) return [];
+  const items = [];
+  for (const l of lines.slice(idx + 1)) {
+    if (l.startsWith(LI)) {
+      const s = l.slice(1).trim();
+      if (s) items.push(s);
+    } else if (items.length) break;
+  }
+  const picked = items.length ? items : lines.slice(idx + 1);
+  return picked.slice(0, 20).map((s, i) => ({ n: i + 1, text: s.slice(0, 300) }));
+}
+
 // 止まった実行の自動の後始末(Shin 決定 12/17「安全なときだけ自動」)
 // 成否不明・STGの状態が分からない・想定外の版のときは自動にせず、Shin の release を待つ
 const AUTO_RELEASE_WAIT_MS = 10 * 60 * 1000;
@@ -348,4 +375,5 @@ module.exports = {
   validSignoff,
   judgeApprovals,
   parseCriteria,
+  criteriaFromHtml,
 };

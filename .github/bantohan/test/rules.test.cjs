@@ -117,3 +117,25 @@ test("Jiraの説明から受け入れ条件を取り出す", () => {
   assert.deepEqual(R.parseCriteria(t), [{ n: 1, text: "見出しが表示される" }, { n: 2, text: "色が青い" }]);
   assert.deepEqual(R.parseCriteria("受け入れ条件なし"), []);
 });
+
+test("Jira の HTML から受け入れ条件: 最初のリストだけを数え、後の注記やチケット番号のリンクは数えない", () => {
+  // AIBAGAN-40 の実際の renderedFields(2026-12-18)。注記の中のチケット番号が改行入りの HTML になる
+  const html =
+    '<p>受け入れ条件</p>\n\n<ol>\n\t<li>試験ページの著作権表示と同じ行に「v12」と表示される(それより前の版の表示は出ない)</li>\n\t<li>既存の表示はそのまま表示される</li>\n</ol>\n\n\n' +
+    '<p>(番頭はん段階1の宿題B F-02: 相方は \n    <span class="jira-issue-macro" data-jira-key="AIBAGAN-41" >\n                <a href="https://example.invalid/browse/AIBAGAN-41" class="jira-issue-macro-key issue-link" >\n            <img class="icon" src="https://example.invalid/x.png" />\n            AIBAGAN-41\n        </a>\n                                                    <span class="aui-lozenge">未着手</span>\n            </span>\n)</p>';
+  assert.deepEqual(R.criteriaFromHtml(html), [
+    { n: 1, text: "試験ページの著作権表示と同じ行に「v12」と表示される(それより前の版の表示は出ない)" },
+    { n: 2, text: "既存の表示はそのまま表示される" },
+  ]);
+});
+
+test("Jira の HTML から受け入れ条件: 番号を手で書いた段落、リストが無い形、見出しが無い形", () => {
+  assert.deepEqual(R.criteriaFromHtml("<p>受け入れ条件</p><p>1. 見出しが出る</p><p>2. 色が青い</p>"), [
+    { n: 1, text: "見出しが出る" },
+    { n: 2, text: "色が青い" },
+  ]);
+  assert.deepEqual(R.criteriaFromHtml("<p>受け入れ条件</p><p>見出しが出る</p>"), [{ n: 1, text: "見出しが出る" }]);
+  assert.deepEqual(R.criteriaFromHtml("<p>説明だけ</p><ol><li>a</li></ol>"), []);
+  assert.deepEqual(R.criteriaFromHtml(""), []);
+  assert.deepEqual(R.criteriaFromHtml("<p>受け入れ条件</p><ul><li>A &amp; B</li></ul>"), [{ n: 1, text: "A & B" }]);
+});

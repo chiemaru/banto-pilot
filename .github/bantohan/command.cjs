@@ -15,19 +15,7 @@ async function jiraIssue(key) {
   });
   if (!res.ok) throw new Error(`Jira ${key}: HTTP ${res.status}`);
   const j = await res.json();
-  const html = j.renderedFields?.description ?? "";
-  const text = html
-    .replace(/<li[^>]*>/g, "\n")
-    .replace(/<\/(p|h\d|li|ol|ul)>/g, "\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
-  // 番号付きリストは HTML では番号が消えるので、受け入れ条件の見出しの後の項目に順に番号を振る
-  const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
-  const idx = lines.findIndex((l) => /受け入れ条件|Acceptance Criteria/i.test(l));
-  let criteria = R.parseCriteria(text);
-  if (!criteria.length && idx >= 0) {
-    criteria = lines.slice(idx + 1, idx + 21).map((t, i) => ({ n: i + 1, text: t.slice(0, 300) }));
-  }
+  const criteria = R.criteriaFromHtml(j.renderedFields?.description ?? "");
   return { key, summary: String(j.fields?.summary ?? "").slice(0, 200), status: j.fields?.status?.name, criteria, readyAt: R.lastReadyLabelAt(j.changelog?.histories) };
 }
 
