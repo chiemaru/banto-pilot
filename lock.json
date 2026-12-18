@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "stage": "DEPLOYING",
+  "stage": "DEPLOYED",
   "blocked_from": null,
   "run_id": "AIBAGAN-45-r2",
   "jira": "AIBAGAN-45",
@@ -22,7 +22,12 @@
   "pr": 89,
   "head_sha": "22d27f55c9a0ffb98c44296de3a977deee172c4f",
   "merge_sha": "9ac019e98deaec060cc382b1116ac93b09feb9e7",
-  "candidate": null,
+  "candidate": {
+    "version_id": "a58d05c2-aea2-4f93-ac58-35396ef44b75",
+    "deployment_id": "c3d00b5d-296c-449c-8b0e-f28fba0ffcd0",
+    "at": "2026-12-18T13:59:20.208Z",
+    "merge_sha": "9ac019e98deaec060cc382b1116ac93b09feb9e7"
+  },
   "accepted": {
     "version_id": "72ea4499-b60d-4f0f-9ca0-4499832298de",
     "deployment_id": "5fc4b97a-80e7-4ce3-9acd-0ad86743b4f0",
@@ -91,9 +96,9 @@
     "workflow": "bantohan-deploy",
     "run_id": 50310120294,
     "attempt": 1,
-    "job": "record",
+    "job": "confirm",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-18T13:59:20.632Z",
+  "at": "2026-12-18T14:00:43.394Z",
   "jira_summary": "試験ページの版表示を「v19」にする"
 }
