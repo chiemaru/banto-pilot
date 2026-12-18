@@ -68,6 +68,6 @@ test("戻す・読み直すがどちらも失敗しても、緊急通知の道�
   const github = { request: down, rest: { actions: { updateRepoVariable: down, getRepoVariable: down } } };
   await assert.rejects(
     A.restore({ github, repo, cfg: { slackWebhook: "" }, core: {}, names, rulesets: null, pausedBefore: "false", runUrl: "u", prNumber: 1 }),
-    /元に戻せていません.*読めない.*読み直せない/,
+    /元に戻せていません.*読み直せない.*読めない/,
   );
 });
