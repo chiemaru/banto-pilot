@@ -1,7 +1,7 @@
 {
   "v": 1,
-  "stage": "PR_OPEN",
-  "blocked_from": null,
+  "stage": "BLOCKED",
+  "blocked_from": "PR_OPEN",
   "run_id": "AIBAGAN-45-r1",
   "jira": "AIBAGAN-45",
   "criteria": [
@@ -78,15 +78,15 @@
   "gate_wait_head": "f011e1c62a393ec9c8acd29804b9a9846e193864",
   "codex_requested_for": "f011e1c62a393ec9c8acd29804b9a9846e193864",
   "fix_requested_for": "f011e1c62a393ec9c8acd29804b9a9846e193864",
-  "reason": null,
+  "reason": "PRがマージされずに閉じられた",
   "last_run_id": "AIBAGAN-42-r1",
   "evidence": {
     "workflow": "bantohan-gate",
-    "run_id": 50302456099,
+    "run_id": 50305274512,
     "attempt": 1,
     "job": "judge",
-    "actor": "chatgpt-codex-connector[bot]"
+    "actor": "shin-arita"
   },
-  "at": "2026-12-18T13:13:01.939Z",
+  "at": "2026-12-18T13:29:46.603Z",
   "jira_summary": "試験ページの版表示を「v15」にする"
 }
