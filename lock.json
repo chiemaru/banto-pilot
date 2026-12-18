@@ -1,7 +1,7 @@
 {
   "v": 1,
-  "stage": "DEPLOYING",
-  "blocked_from": null,
+  "stage": "BLOCKED",
+  "blocked_from": "DEPLOYING",
   "run_id": "AIBAGAN-36-r1",
   "jira": "AIBAGAN-36",
   "criteria": [
@@ -70,15 +70,15 @@
   "gate_wait_head": "3e044b2d498f37ecef264c18d3ef172fe4737988",
   "codex_requested_for": "3e044b2d498f37ecef264c18d3ef172fe4737988",
   "fix_requested_for": null,
-  "reason": null,
+  "reason": "デプロイが途中で止まった(STGは変わっていない)",
   "last_run_id": "AIBAGAN-35-r1",
   "evidence": {
-    "workflow": "bantohan-deploy",
-    "run_id": 50243468087,
+    "workflow": "bantohan-gate",
+    "run_id": 50243525877,
     "attempt": 1,
-    "job": "start",
+    "job": "judge",
     "actor": "bantohan-control[bot]"
   },
-  "at": "2026-12-18T06:52:40.543Z",
+  "at": "2026-12-18T06:53:15.986Z",
   "jira_summary": "試験ページの版表示を「v8」にする"
 }
