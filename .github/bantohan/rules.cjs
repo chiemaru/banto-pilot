@@ -273,7 +273,7 @@ function parseCriteria(text) {
 }
 
 // Jira の説明文(renderedFields の HTML)から受け入れ条件を取り出す。
-// 番号付きリストは HTML では番号が消えるので、見出しの後の最初のリストの「外側の項目」に順に番号を振る。
+// 番号付きリストは HTML では番号が消えるので、見出しの後の最初のリストの「外側の項目」に順に番号を振る(リストがあればこれを優先)。
 // 項目の中の段落や入れ子のリストは、その項目の文につなぐ。リストの後の段落(注記など)は条件に数えない。
 function criteriaFromHtml(html) {
   const decode = (s) =>
@@ -283,8 +283,6 @@ function criteriaFromHtml(html) {
   const H_OPEN = /^<h\d\b/i;
   const HMARK = "\u0003"; // 見出しの行の印(リストの無い形で、次の見出しで止めるため)
   const blockText = tokens.map((t) => (t.startsWith("<") ? (H_OPEN.test(t) ? `\n${HMARK}` : BLOCK.test(t) ? "\n" : "") : decode(t))).join("");
-  const numbered = parseCriteria(blockText.replaceAll(HMARK, ""));
-  if (numbered.length) return numbered;
   const HEAD = /受け入れ条件|Acceptance Criteria/i;
   const items = [];
   let seen = false;
@@ -316,6 +314,9 @@ function criteriaFromHtml(html) {
   }
   const picked = items.map((s) => s.replace(/\s+/g, " ").trim()).filter(Boolean);
   if (picked.length) return picked.slice(0, 20).map((s, n) => ({ n: n + 1, text: s.slice(0, 300) }));
+  // リストが無いときだけ、番号を手で書いた段落を読む
+  const numbered = parseCriteria(blockText.replaceAll(HMARK, ""));
+  if (numbered.length) return numbered;
   const lines = blockText.split("\n").map((l) => l.trim()).filter((l) => l && l !== HMARK);
   const idx = lines.findIndex((l) => HEAD.test(l));
   if (idx < 0) return [];
