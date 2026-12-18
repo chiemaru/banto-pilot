@@ -18,7 +18,7 @@
       "text": "(番頭はん段階1の宿題B V-29: 判定の後に main が進んだら、マージせずに判定をやり直すかを、試験用の仕掛けで確かめる。ai-ready は仕掛けの準備ができてから付ける)"
     }
   ],
-  "issue": null,
+  "issue": 76,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -84,6 +84,6 @@
     "command": "/bantohan start AIBAGAN-44",
     "comment_id": 7836589287
   },
-  "at": "2026-12-18T09:42:39.756Z",
+  "at": "2026-12-18T09:42:42.724Z",
   "jira_summary": "試験ページの版表示を「v14」にする"
 }
