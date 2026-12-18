@@ -18,7 +18,7 @@
       "text": "(番頭はん段階1の宿題B F-03: レビューの返事を待つ時間が上限を超えたら不合格になるかを、試験用の仕掛けで上限を1分に縮めて確かめる。ai-ready は仕掛けの準備ができてから付ける)"
     }
   ],
-  "issue": null,
+  "issue": 68,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -81,6 +81,6 @@
     "command": "/bantohan start AIBAGAN-39",
     "comment_id": 7834289906
   },
-  "at": "2026-12-18T08:01:13.691Z",
+  "at": "2026-12-18T08:01:16.788Z",
   "jira_summary": "試験ページの版表示を「v11」にする"
 }
