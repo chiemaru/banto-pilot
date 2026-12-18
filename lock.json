@@ -18,7 +18,7 @@
       "text": "(番頭はん段階1の宿題B V-25・V-36: STG に書き込んだ直後、記録の前に止まったら、条件がそろわないので確認済みの版へ戻るかを試験用の仕掛けで確かめる。ai-ready は仕掛けの準備ができてから付ける)"
     }
   ],
-  "issue": null,
+  "issue": 64,
   "pr": null,
   "head_sha": null,
   "merge_sha": null,
@@ -79,6 +79,6 @@
     "command": "/bantohan start AIBAGAN-37",
     "comment_id": 7833260931
   },
-  "at": "2026-12-18T07:14:42.950Z",
+  "at": "2026-12-18T07:14:46.199Z",
   "jira_summary": "試験ページの版表示を「v9」にする"
 }
