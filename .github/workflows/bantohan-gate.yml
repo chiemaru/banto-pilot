@@ -109,3 +109,31 @@ jobs:
           script: |
             const m = require(`${process.env.GITHUB_WORKSPACE}/.github/bantohan/gate.cjs`);
             await m.merge({ github, context, core });
+
+  # Jira の状態合わせ(ロックの段階 → Jira の状態・ラベル・コメント)。番頭はん用アカウントの書き込みトークンに
+  # 替えて変数 BANTOHAN_JIRA_WRITE を true にしたときだけ動く。失敗しても判定・マージには影響しない
+  jira:
+    name: jira
+    needs: judge
+    if: always() && vars.BANTOHAN_JIRA_WRITE == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: control
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: .github/bantohan
+          persist-credentials: false
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          JIRA_BASE_URL: ${{ vars.JIRA_BASE_URL }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+        with:
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/bantohan/jira.cjs`);
+            await m.sync({ github, context, core });
