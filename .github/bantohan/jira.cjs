@@ -53,6 +53,17 @@ function plan(s, ownerLogin) {
   }
 }
 
+// ロックの履歴(新しい順のコミット)から、まだ合わせるべき終わった実行のコミットを選ぶ(古い順)。
+// 次の start で今のロックが書き換わっても、前の実行の終わりを取りこぼさないため。
+// 有効にした直後に古いチケットを書き換えないよう、maxAgeMs より古いものは見ない
+function terminalCommits(commits, now, maxAgeMs = 24 * 3600 * 1000) {
+  return (commits ?? [])
+    .filter((c) => /^FREE /m.test(c.commit?.message ?? "") && !/^bantohan-lock: init/.test(c.commit?.message ?? ""))
+    .filter((c) => now - Date.parse(c.commit?.committer?.date ?? 0) <= maxAgeMs)
+    .map((c) => c.sha)
+    .reverse();
+}
+
 // ADF のコメント本文に印が含まれるか
 function hasMarker(comments, marker) {
   return (comments ?? []).some((c) => JSON.stringify(c.body ?? "").includes(marker));
@@ -76,8 +87,13 @@ async function must(res, what) {
 
 async function apply(p) {
   const k = encodeURIComponent(p.key);
-  const comments = (await must(await jiraFetch(`issue/${k}/comment?maxResults=100&orderBy=-created`), "コメントの読み取り")).comments;
-  if (hasMarker(comments, p.marker)) return false;
+  // コメントは全ページを見る(印より新しいコメントが多くても見落とさない)
+  for (let startAt = 0; ; ) {
+    const page = await must(await jiraFetch(`issue/${k}/comment?startAt=${startAt}&maxResults=100`), "コメントの読み取り");
+    if (hasMarker(page.comments, p.marker)) return false;
+    startAt += page.comments?.length ?? 0;
+    if (!page.comments?.length || startAt >= (page.total ?? 0)) break;
+  }
   const issue = await must(await jiraFetch(`issue/${k}?fields=status,labels`), "チケットの読み取り");
   if (issue.fields?.status?.name !== p.status) {
     const t = (await must(await jiraFetch(`issue/${k}/transitions`), "遷移の読み取り")).transitions.find((x) => x.to?.name === p.status);
@@ -98,16 +114,27 @@ async function apply(p) {
 async function sync({ github, context, core }) {
   const repo = context.repo;
   const cfg = IO.cfgFromEnv();
+  const plans = [];
+  // 直近の履歴にある「終わった実行」(古い順)→ 今のロック、の順に合わせる
+  const commits = (await github.rest.repos.listCommits({ ...repo, sha: IO.LOCK_BRANCH, per_page: 30 })).data;
+  for (const sha of terminalCommits(commits, Date.now())) {
+    const f = await github.rest.repos.getContent({ ...repo, path: "lock.json", ref: sha });
+    plans.push(plan(JSON.parse(Buffer.from(f.data.content, "base64").toString("utf8")), cfg.ownerLogin));
+  }
   const lock = await IO.readLock(github, repo);
-  const p = plan(lock?.state, cfg.ownerLogin);
-  if (!p) return core.info("Jira に書くことはない");
-  try {
-    const done = await apply(p);
-    core.info(done ? `Jira ${p.key} を「${p.status}」に合わせました` : `Jira ${p.key} は合わせ済み`);
-  } catch (e) {
-    // 書けなくても番頭はんの流れは止めない(Dots の見回りが予備)。続けて失敗すれば息してまっかで分かる
-    await IO.notify(cfg, `Jira ${p.key} の状態合わせに失敗しました(次の判定でやり直します): ${e.message}`);
+  plans.push(plan(lock?.state, cfg.ownerLogin));
+  const seen = new Set();
+  for (const p of plans) {
+    if (!p || seen.has(p.marker)) continue;
+    seen.add(p.marker);
+    try {
+      const done = await apply(p);
+      core.info(done ? `Jira ${p.key} を「${p.status}」に合わせました(${p.marker})` : `Jira ${p.key} は合わせ済み(${p.marker})`);
+    } catch (e) {
+      // 書けなくても番頭はんの流れは止めない(Dots の見回りが予備)。印を書く前に失敗したので、次の判定でやり直す
+      await IO.notify(cfg, `Jira ${p.key} の状態合わせに失敗しました(次の判定でやり直します): ${e.message}`);
+    }
   }
 }
 
-module.exports = { keyOf, plan, hasMarker, sync };
+module.exports = { keyOf, plan, hasMarker, terminalCommits, sync };

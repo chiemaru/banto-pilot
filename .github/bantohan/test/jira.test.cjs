@@ -41,3 +41,17 @@ test("同じ印のコメントがあれば合わせ済み", () => {
   assert.equal(J.hasMarker(comments, "[番頭はん] AIBAGAN-50-r1 MERGED"), false);
   assert.equal(J.hasMarker([], "x"), false);
 });
+
+test("履歴から終わった実行を拾う(次の start で今のロックが変わっても取りこぼさない)", () => {
+  const now = Date.parse("2026-12-19T12:00:00Z");
+  const c = (sha, msg, date) => ({ sha, commit: { message: msg, committer: { date } } });
+  const commits = [
+    c("d", "bantohan-lock: start AIBAGAN-51-r1\n\nSTARTED AIBAGAN-51-r1", "2026-12-19T11:59:00Z"),
+    c("c", "bantohan-lock: accepted AIBAGAN-50-r1\n\nFREE -", "2026-12-19T11:58:00Z"),
+    c("b", "bantohan-lock: release AIBAGAN-49-r1\n\nFREE -", "2026-12-19T10:00:00Z"),
+    c("a", "bantohan-lock: accepted AIBAGAN-48-r1\n\nFREE -", "2026-12-17T10:00:00Z"),
+    c("z", "bantohan-lock: init\n\nFREE -", "2026-12-19T11:00:00Z"),
+  ];
+  assert.deepEqual(J.terminalCommits(commits, now), ["b", "c"], "古い順、24時間より前と init は見ない");
+  assert.deepEqual(J.terminalCommits(undefined, now), []);
+});
