@@ -23,6 +23,19 @@ test("命令: 書いた人・場所・書式が合うものだけ受け付ける
   assert.equal(R.parseCommand("/bantohan init", "chiemaru-bantohan", "issue", cfg), null, "init はShinだけ");
 });
 
+test("命令: 停止は Dots・Shin どちらでも、再開の依頼も同じ(動かし始めるのは承認後)", () => {
+  assert.deepEqual(R.parseCommand("/bantohan pause", "chiemaru-bantohan", "issue", cfg), { cmd: "pause", reason: "" });
+  assert.deepEqual(R.parseCommand("/bantohan pause STG が変", "shin-arita", "issue", cfg), { cmd: "pause", reason: "STG が変" });
+  assert.equal(R.parseCommand("/bantohan pause", "someone", "issue", cfg), null, "知らない人は止められない");
+  assert.equal(R.parseCommand("/bantohan pause", "shin-arita", "pr", cfg), null, "Issue だけ");
+  assert.equal(R.parseCommand("/bantohan pause " + "x".repeat(101), "shin-arita", "issue", cfg), null, "理由は100文字まで");
+  assert.equal(R.parseCommand("/bantohan pause a\n/bantohan check", "shin-arita", "issue", cfg), null);
+  assert.deepEqual(R.parseCommand("/bantohan resume", "chiemaru-bantohan", "issue", cfg), { cmd: "resume" });
+  assert.deepEqual(R.parseCommand("/bantohan resume", "shin-arita", "issue", cfg), { cmd: "resume" });
+  assert.equal(R.parseCommand("/bantohan resume now", "shin-arita", "issue", cfg), null);
+  assert.equal(R.parseCommand("/bantohan resume", "someone", "issue", cfg), null);
+});
+
 test("run ID は Jiraキーごとの連番", () => {
   const s = R.initialState();
   assert.equal(R.nextRunId(s, "BP-12").runId, "BP-12-r1");

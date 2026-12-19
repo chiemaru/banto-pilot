@@ -1,0 +1,52 @@
+# 守るファイル。番頭はんを止める(BANTOHAN_PAUSED=true)。止める方向は安全なので承認なし。
+# 起動: 命令 /bantohan pause(Dots・Shin)から bantohan-command が起動する。Actions 画面からも起動できる。
+# 名義: bantohan-control(このジョブだけ変数の書き込みを付けたトークンを作る)。動かし始める(false にする)のは bantohan-resume だけ。
+name: bantohan-pause
+run-name: "pause by ${{ inputs.by }}"
+on:
+  workflow_dispatch:
+    inputs:
+      by:
+        description: 止めると言った人
+        required: false
+        default: manual
+      reason:
+        description: 理由(任意、1行)
+        required: false
+        default: ""
+permissions: {}
+concurrency:
+  group: bantohan-pause
+  cancel-in-progress: false
+env:
+  REQUESTED_BY: ${{ inputs.by }}
+  REASON: ${{ inputs.reason }}
+jobs:
+  pause:
+    name: pause
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment: control
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: .github/bantohan
+          persist-credentials: false
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.BANTOHAN_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BANTOHAN_APP_PRIVATE_KEY }}
+          permission-variables: write
+          permission-actions: read
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        with:
+          github-token: ${{ steps.app.outputs.token }}
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/bantohan/pause.cjs`);
+            await m.pause({ github, context, core });

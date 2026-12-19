@@ -1,5 +1,5 @@
 // 守るファイルを含むPRを、Shinの承認1回でマージする(bantohan-protected-merge)。
-// 専用 App bantohan-protected-merge の鍵はこのワークフロー専用。他の用途には使わない。
+// 専用 App bantohan-protected-merge の鍵はこのワークフローと再開(bantohan-resume)専用。他の用途には使わない。
 // 守るファイル。actions/github-script の中から require して使う。外部の依存関係は使わない。
 //
 // 流れ: 事前確認(ロックFREE・実行なし・PRのHEADが指定どおり・ルールセット有効)
@@ -228,4 +228,4 @@ async function cleanup({ github, context, core }) {
   await restore({ github, repo, cfg, core, names: rulesetNames(), pausedBefore, runUrl, prNumber: Number(process.env.PR_NUMBER) });
 }
 
-module.exports = { DEFAULT_RULESETS, BUSY_WORKFLOWS, rulesetNames, preflight, restoredCheck, run, restore, cleanup };
+module.exports = { DEFAULT_RULESETS, BUSY_WORKFLOWS, rulesetNames, preflight, restoredCheck, listRulesets, run, restore, cleanup };
