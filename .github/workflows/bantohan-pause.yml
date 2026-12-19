@@ -35,13 +35,13 @@ jobs:
           ref: main
           sparse-checkout: .github/bantohan
           persist-credentials: false
+      # create-github-app-token には変数(Actions variables)の権限を指定する入力が無いため、
+      # 権限を絞らずに作る(App の設定が上限)。このジョブが使うのは停止スイッチの読み書きと実行一覧の読み取りだけ
       - id: app
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.BANTOHAN_APP_CLIENT_ID }}
           private-key: ${{ secrets.BANTOHAN_APP_PRIVATE_KEY }}
-          permission-variables: write
-          permission-actions: read
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
