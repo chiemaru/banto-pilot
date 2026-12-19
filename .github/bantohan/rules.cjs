@@ -107,6 +107,14 @@ function parseCommand(body, author, where, cfg) {
   return null;
 }
 
+// 60日動きがないと GitHub が定期実行のワークフローを止める(disabled_inactivity)。番頭はんのものだけ有効に戻す。
+// 人が手で止めたもの(disabled_manually)には触らない
+function inactiveWorkflows(workflows) {
+  return (workflows ?? [])
+    .filter((w) => w.state === "disabled_inactivity" && /^\.github\/workflows\/(bantohan-[a-z-]+|test)\.yml$/.test(w.path ?? ""))
+    .map((w) => ({ id: w.id, file: w.path.replace(/^\.github\/workflows\//, "") }));
+}
+
 // 共通の判定順序(設計書 R9-04)。
 // op: { kind, runId, runRef?: {field, id, attempt}, restore?: bool, allowedWhilePaused?: bool,
 //       stages?: [..], allowWithRestorePending?: bool }
@@ -407,6 +415,7 @@ module.exports = {
   initialState,
   nextRunId,
   parseCommand,
+  inactiveWorkflows,
   checkOrder,
   isProtectedPath,
   checkDiff,

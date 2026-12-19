@@ -56,3 +56,7 @@
 ## Dots のルール
 
 Dots(司令塔)のルール本文は守るファイル `.github/bantohan/dots-rules.md` に置きます。Dots の設定画面には「毎回このファイルを読んで従う」の1行だけを書くので、ルールの変更は守るファイルのPR(Shin の承認1回)だけで入ります。
+
+## 定期実行の止まり
+
+GitHub は60日動きのないリポジトリの定期実行を止めます(disabled_inactivity)。`/bantohan check`(Dots が毎時書く)のたびに `bantohan-command` が番頭はんのワークフローを調べ、止められていれば API で有効に戻して Slack に知らせます(コミット不要。人が手で止めたものには触りません)。

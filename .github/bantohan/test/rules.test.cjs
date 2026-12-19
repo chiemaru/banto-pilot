@@ -181,3 +181,18 @@ test("Jira の HTML から受け入れ条件: 番号を手で書いた段落、�
     ],
   );
 });
+
+test("60日で止められた番頭はんの定期実行だけを有効に戻す", () => {
+  const list = [
+    { id: 1, path: ".github/workflows/bantohan-gate.yml", state: "disabled_inactivity" },
+    { id: 2, path: ".github/workflows/bantohan-watchdog.yml", state: "active" },
+    { id: 3, path: ".github/workflows/bantohan-heartbeat.yml", state: "disabled_manually" },
+    { id: 4, path: ".github/workflows/other.yml", state: "disabled_inactivity" },
+    { id: 5, path: ".github/workflows/test.yml", state: "disabled_inactivity" },
+  ];
+  assert.deepEqual(R.inactiveWorkflows(list), [
+    { id: 1, file: "bantohan-gate.yml" },
+    { id: 5, file: "test.yml" },
+  ]);
+  assert.deepEqual(R.inactiveWorkflows(undefined), []);
+});
