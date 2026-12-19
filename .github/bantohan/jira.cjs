@@ -64,6 +64,13 @@ function terminalCommits(commits, now, maxAgeMs = 24 * 3600 * 1000) {
     .reverse();
 }
 
+// 同じチケットについては一番新しい予定だけを残す(古い実行のやり直しで、新しい実行の状態を戻さない)。plans は古い順
+function latestPerKey(plans) {
+  const m = new Map();
+  for (const p of plans) if (p) m.set(p.key, p);
+  return [...m.values()];
+}
+
 // ADF のコメント本文に印が含まれるか
 function hasMarker(comments, marker) {
   return (comments ?? []).some((c) => JSON.stringify(c.body ?? "").includes(marker));
@@ -123,10 +130,7 @@ async function sync({ github, context, core }) {
   }
   const lock = await IO.readLock(github, repo);
   plans.push(plan(lock?.state, cfg.ownerLogin));
-  const seen = new Set();
-  for (const p of plans) {
-    if (!p || seen.has(p.marker)) continue;
-    seen.add(p.marker);
+  for (const p of latestPerKey(plans)) {
     try {
       const done = await apply(p);
       core.info(done ? `Jira ${p.key} を「${p.status}」に合わせました(${p.marker})` : `Jira ${p.key} は合わせ済み(${p.marker})`);
@@ -137,4 +141,4 @@ async function sync({ github, context, core }) {
   }
 }
 
-module.exports = { keyOf, plan, hasMarker, terminalCommits, sync };
+module.exports = { keyOf, plan, hasMarker, terminalCommits, latestPerKey, sync };

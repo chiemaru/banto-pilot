@@ -55,3 +55,10 @@ test("履歴から終わった実行を拾う(次の start で今のロックが
   assert.deepEqual(J.terminalCommits(commits, now), ["b", "c"], "古い順、24時間より前と init は見ない");
   assert.deepEqual(J.terminalCommits(undefined, now), []);
 });
+
+test("同じチケットは一番新しい予定だけ(古い release のやり直しで新しい実行を戻さない)", () => {
+  const old = J.plan({ stage: "FREE", last_run_id: "AIBAGAN-50-r1", reason: "release" }, owner);
+  const now = J.plan({ stage: "STARTED", run_id: "AIBAGAN-50-r2", jira: "AIBAGAN-50" }, owner);
+  const other = J.plan({ stage: "FREE", last_run_id: "AIBAGAN-49-r1", reason: "release" }, owner);
+  assert.deepEqual(J.latestPerKey([other, old, null, now]).map((p) => p.marker), ["[番頭はん] AIBAGAN-49-r1 release", "[番頭はん] AIBAGAN-50-r2 STARTED"]);
+});
