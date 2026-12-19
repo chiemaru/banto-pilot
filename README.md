@@ -52,3 +52,7 @@
 - 見張り役の通知用に Environment `notify` を足した(Slack Webhook とCloudflareの読み取りトークンだけを置く)
 - `concurrency.queue: max` は2026年5月の新機能で、手元の検査ツール(actionlint)はまだ知らない。V-38で確かめる
 - Claude公式Appのログイン名、Codexのボットのログイン名と「指摘なし」の形、Claude ジョブが作るPRの作成者は、第1段階・V-04で実際の値を確かめてリポジトリ変数に入れる
+
+## Dots のルール
+
+Dots(司令塔)のルール本文は守るファイル `.github/bantohan/dots-rules.md` に置きます。Dots の設定画面には「毎回このファイルを読んで従う」の1行だけを書くので、ルールの変更は守るファイルのPR(Shin の承認1回)だけで入ります。
