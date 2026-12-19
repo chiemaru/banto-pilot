@@ -60,3 +60,7 @@ Dots(司令塔)のルール本文は守るファイル `.github/bantohan/dots-ru
 ## 定期実行の止まり
 
 GitHub は60日動きのないリポジトリの定期実行を止めます(disabled_inactivity)。`/bantohan check`(Dots が毎時書く)のたびに `bantohan-command` が番頭はんのワークフローを調べ、止められていれば API で有効に戻して Slack に知らせます(コミット不要。人が手で止めたものには触りません)。
+
+## Jira の状態合わせ
+
+`bantohan-gate` の `jira` ジョブが、ロックの段階を Jira の状態・ラベル・コメントに書きます(表は `.github/bantohan/dots-rules.md` の「Jira の合わせ方」と同じ)。段階ごとに印 `[番頭はん] <run ID> <段階>` のコメントを最後に書き、同じ印があれば何もしません(人が後から Jira を直しても上書きしない)。変数 `BANTOHAN_JIRA_WRITE` が `true` のときだけ動きます。Environment `control` の `JIRA_EMAIL`・`JIRA_API_TOKEN` を番頭はん用アカウント(executor@)の書き込みできるトークンに替えてから有効にします。Dots の見回りは予備として残ります(同じ印があれば合わせ済み)。
