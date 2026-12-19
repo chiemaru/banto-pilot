@@ -25,7 +25,7 @@ jobs:
   pause:
     name: pause
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     environment: control
     permissions:
       contents: read

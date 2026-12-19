@@ -72,16 +72,23 @@ async function pause({ github, context, core }) {
   const w = who();
   const before = await getPaused(github, repo);
   await setPaused(github, repo, true);
-  // 守るファイルのマージ中なら、終わったあと(元の値に戻された後)にもう一度止める
-  const left = await waitMerges(github, repo);
+  // 守るファイルのマージ中なら、終わったあと(元の値に戻された後)にもう一度止める。
+  // マージのジョブは最長15分(後片付けも同じジョブの中)なので、それより長く待つ。待ちきれなければ成功と言わない
+  const left = await waitMerges(github, repo, { tries: 80 });
   await setPaused(github, repo, true);
+  if (left.length) {
+    const msg = `停止を書きましたが、守るファイルのマージ(${left.join(", ")})が20分たっても終わらず、終わるときに停止が外れるおそれがあります。マージが終わったら もう一度 /bantohan pause を書いてください(${w.text}) ${runUrl}`;
+    await IO.notify(cfg, msg, { urgent: true });
+    core.setFailed(msg);
+    return;
+  }
   if (!(await getPaused(github, repo))) {
     const msg = `停止できていません(BANTOHAN_PAUSED が true になっていない)。手で止めてください(${w.text}) ${runUrl}`;
     await IO.notify(cfg, msg, { urgent: true });
     core.setFailed(msg);
     return;
   }
-  const msg = `${before ? "もともと停止中です(停止のまま)" : "番頭はんを停止しました"}(${w.text})。新しい開始・マージ・STG反映をしません。再開は \`/bantohan resume\` → Shin さんの承認1回です${left.length ? `。守るファイルのマージが終わらないまま止めています: ${left.join(", ")}` : ""} ${runUrl}`;
+  const msg = `${before ? "もともと停止中です(停止のまま)" : "番頭はんを停止しました"}(${w.text})。新しい開始・マージ・STG反映をしません。再開は \`/bantohan resume\` → Shin さんの承認1回です ${runUrl}`;
   await IO.notify(cfg, msg);
   await core.summary.addRaw(`${msg}\n`).write();
 }
