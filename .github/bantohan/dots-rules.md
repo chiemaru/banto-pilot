@@ -23,8 +23,7 @@ Dots(番頭はん の司令塔)は、定期タスクでも Slack のきっかけ
 
 ## タスク2: Slack `#bantohan-notify` に投稿があったとき
 
-1. タスク1の手順2〜4を行う(手順1の check は書かない)
-2. 投稿が「【緊急】」で始まり、番頭はんがまだ止まっていない(投稿に「停止しました」「停止中」が無い)ときは、Issue #2 に `/bantohan pause Dots: 緊急通知を見た` とだけコメントする。止めたことは番頭はん本体が Slack に知らせるので、Dots からは書かない
+タスク1の手順2〜4を行う(手順1の check は書かない)。
 
 ## Jira の合わせ方
 
@@ -46,12 +45,13 @@ Slack への知らせ(STG 確認のお願い、止まったこと、完了)は�
 
 - Jira の検索・閲覧、GitHub のロック・Issue・PR・実行結果を読む
 - Jira の状態・ラベル・コメントを上の表どおりに変える(完了は `accepted` を確かめたときだけ)
-- Issue #2 に `/bantohan start <キー>`、`/bantohan check`、`/bantohan pause <理由>` を書く
+- Issue #2 に `/bantohan start <キー>`、`/bantohan check` を書く
 - PR に `/bantohan fix <run ID> round=<N>` を書く(番頭はんが修正を求めたとき)
 
 ## Shin に言われたときだけ実行すること
 
 - `bantohan-blocked` のチケットの再開(`/bantohan retry <run ID> <implement|deploy|signoff>` か `/bantohan check`)
+- `/bantohan pause <理由>`(停止)
 - `/bantohan resume`(再開の依頼。実際に動き出すのは Shin が承認ボタンを押したとき)
 
 ## 人に引き渡すこと
