@@ -63,9 +63,10 @@ async function control({ github, context, core }) {
   }
 
   if (c.cmd === "check") {
+    // 止められたワークフローは起動できないので、先に有効に戻す
+    await reviveWorkflows(github, repo, cfg);
     await IO.dispatch(github, repo, "bantohan-gate.yml", { reason: "check" });
     await IO.dispatch(github, repo, "bantohan-watchdog.yml", { reason: "check" });
-    await reviveWorkflows(github, repo, cfg);
     return out(core, none);
   }
 

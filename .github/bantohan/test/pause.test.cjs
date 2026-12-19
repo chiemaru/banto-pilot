@@ -26,3 +26,13 @@ test("理由: 1行・100文字まで、Slack の特殊な書き方は落とす",
   assert.equal(P.cleanReason("x".repeat(150)).length, 100);
   assert.equal(P.cleanReason(undefined), "");
 });
+
+test("再開: 頼んだ後に出た停止があれば再開しない(後から出た停止が勝つ)", () => {
+  const runs = [
+    { id: 1, created_at: "2026-12-19T03:00:00Z" },
+    { id: 2, created_at: "2026-12-19T03:10:00Z" },
+  ];
+  assert.deepEqual(P.newerPauses(runs, "2026-12-19T03:05:00Z"), ["bantohan-pause#2"]);
+  assert.deepEqual(P.newerPauses(runs, "2026-12-19T03:20:00Z"), []);
+  assert.deepEqual(P.newerPauses(undefined, "2026-12-19T03:20:00Z"), []);
+});

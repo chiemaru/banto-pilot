@@ -29,6 +29,12 @@ function resumeCheck({ rulesets, names, busyMerge }) {
   return why;
 }
 
+// 再開を頼んだ後に出た停止の実行(後から出た停止が勝つ。承認済みの古い再開で新しい停止を消さない)
+function newerPauses(pauseRuns, resumeCreatedAt) {
+  const t = Date.parse(resumeCreatedAt);
+  return (pauseRuns ?? []).filter((r) => Date.parse(r.created_at) > t).map((r) => `bantohan-pause#${r.id}`);
+}
+
 // ---------- GitHub とのやりとり ----------
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -121,7 +127,21 @@ async function resume({ github, context, core }) {
     core.setFailed(msg);
     return;
   }
-  await setPaused(github, repo, false);
+  const created = (await github.rest.actions.getWorkflowRun({ ...repo, run_id: context.runId })).data.created_at;
+  const pausesAfter = async () => newerPauses(await IO.listRuns(github, repo, "bantohan-pause.yml"), created);
+  let newer = await pausesAfter();
+  if (!newer.length) {
+    await setPaused(github, repo, false);
+    // 書いている間に出た停止も勝たせる(停止の実行は始めに true を書くので、この後に始まったものは自分で止める)
+    newer = await pausesAfter();
+    if (newer.length) await setPaused(github, repo, true);
+  }
+  if (newer.length) {
+    const msg = `再開を頼んだ後に停止の依頼があったので、再開しませんでした。停止のままです: ${newer.join(", ")} ${runUrl}`;
+    await IO.notify(cfg, msg);
+    core.setFailed(msg);
+    return;
+  }
   if (await getPaused(github, repo)) {
     const msg = `再開できていません(BANTOHAN_PAUSED が true のまま) ${runUrl}`;
     await IO.notify(cfg, msg, { urgent: true });
@@ -133,4 +153,4 @@ async function resume({ github, context, core }) {
   await core.summary.addRaw(`${msg}\n`).write();
 }
 
-module.exports = { cleanReason, resumeCheck, pause, requestResume, resume };
+module.exports = { cleanReason, resumeCheck, newerPauses, pause, requestResume, resume };
