@@ -89,12 +89,30 @@ function parseCommand(body, author, where, cfg) {
     if (!shin || where !== "issue" || !RE.runId.test(m[1])) return null;
     return { cmd: "release", runId: m[1], mode: m[2] ?? "abandon" };
   }
+  // 止めるのは安全なので Dots・Shin のどちらでも。理由は任意(1行、Slack に出す)
+  if ((m = line.match(/^\/bantohan pause(?: (.{1,100}))?$/))) {
+    if ((!dots && !shin) || where !== "issue") return null;
+    return { cmd: "pause", reason: m[1] ?? "" };
+  }
+  // 再開の依頼。動かし始めるのは Shin の承認(Environment protected-merge)を通ったときだけ
+  if (line === "/bantohan resume") {
+    if ((!dots && !shin) || where !== "issue") return null;
+    return { cmd: "resume" };
+  }
   if (line === "/bantohan init") {
     // 準備のときだけ。ロック用ブランチがまだ無いときに、Shinが置いた初期版を accepted として登録する
     if (!shin || where !== "issue") return null;
     return { cmd: "init" };
   }
   return null;
+}
+
+// 60日動きがないと GitHub が定期実行のワークフローを止める(disabled_inactivity)。番頭はんのものだけ有効に戻す。
+// 人が手で止めたもの(disabled_manually)には触らない
+function inactiveWorkflows(workflows) {
+  return (workflows ?? [])
+    .filter((w) => w.state === "disabled_inactivity" && /^\.github\/workflows\/(bantohan-[a-z-]+|test)\.yml$/.test(w.path ?? ""))
+    .map((w) => ({ id: w.id, file: w.path.replace(/^\.github\/workflows\//, "") }));
 }
 
 // 共通の判定順序(設計書 R9-04)。
@@ -397,6 +415,7 @@ module.exports = {
   initialState,
   nextRunId,
   parseCommand,
+  inactiveWorkflows,
   checkOrder,
   isProtectedPath,
   checkDiff,

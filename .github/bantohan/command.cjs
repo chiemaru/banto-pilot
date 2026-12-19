@@ -24,6 +24,19 @@ function out(core, o) {
   return o;
 }
 
+// 60日動きがなくて GitHub に止められた定期実行を有効に戻す(コミット不要)。失敗しても check は続ける
+async function reviveWorkflows(github, repo, cfg) {
+  try {
+    const list = await github.paginate(github.rest.actions.listRepoWorkflows, { ...repo, per_page: 100 });
+    for (const w of R.inactiveWorkflows(list)) {
+      await github.rest.actions.enableWorkflow({ ...repo, workflow_id: w.id });
+      await IO.notify(cfg, `60日動きがなく GitHub に止められていた ${w.file} を有効に戻しました`);
+    }
+  } catch (e) {
+    console.log(`止められた定期実行の確認に失敗: ${e.message}`);
+  }
+}
+
 async function control({ github, context, core }) {
   const repo = context.repo;
   const cfg = IO.cfgFromEnv();
@@ -50,8 +63,26 @@ async function control({ github, context, core }) {
   }
 
   if (c.cmd === "check") {
+    // 止められたワークフローは起動できないので、先に有効に戻す
+    await reviveWorkflows(github, repo, cfg);
     await IO.dispatch(github, repo, "bantohan-gate.yml", { reason: "check" });
     await IO.dispatch(github, repo, "bantohan-watchdog.yml", { reason: "check" });
+    return out(core, none);
+  }
+
+  // 停止と再開の依頼。停止スイッチは bantohan-pause / bantohan-resume が変える(ロックには触らない)
+  if (c.cmd === "pause") {
+    await IO.dispatch(github, repo, "bantohan-pause.yml", { by: author, reason: c.reason });
+    await reply("停止します。数十秒で BANTOHAN_PAUSED が true になり、Slack に知らせます。");
+    return out(core, none);
+  }
+  if (c.cmd === "resume") {
+    if (!cfg.paused) {
+      await reply("番頭はんはもう動いています(BANTOHAN_PAUSED は false)。");
+      return out(core, none);
+    }
+    await IO.dispatch(github, repo, "bantohan-resume.yml", { by: author, reason: "" });
+    await reply("再開の承認を Shin さんに依頼しました(Slack に承認ページのリンクを出します)。");
     return out(core, none);
   }
 

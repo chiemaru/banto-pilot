@@ -138,7 +138,15 @@ Claude ジョブが Max プランで動くためのトークンです。どのPC
 
 守るファイル(`.github/**`、`CLAUDE.md`、`wrangler.toml`)を含むPRは、ワークフロー `bantohan-protected-merge` が「止める→ルールセット2つを無効→HEADを指定してマージ→有効に戻す→再開」を1回の実行で行います。Shin さんは Environment の承認ボタンを1回押すだけです。
 
-- **専用 App** `bantohan-protected-merge`: このワークフロー専用。他の用途には使わない。権限は Repository permissions の Administration・Variables・Contents・Pull requests・Workflows を Read and write、Actions を Read-only(Metadata は自動で Read-only)。Webhook はオフ。`chiemaru/bantohan-pilot` だけにインストール
+- **専用 App** `bantohan-protected-merge`: このワークフローと `bantohan-resume`(再開)専用。他の用途には使わない。権限は Repository permissions の Administration・Variables・Contents・Pull requests・Workflows を Read and write、Actions を Read-only(Metadata は自動で Read-only)。Webhook はオフ。`chiemaru/bantohan-pilot` だけにインストール
 - **Environment** `protected-merge`: Required reviewers は Shin だけ、Deployment branches は `main` だけ。Secrets に `BANTOHAN_PM_APP_PRIVATE_KEY`(App の秘密鍵)と `SLACK_WEBHOOK_URL`
 - **変数** `BANTOHAN_PM_APP_CLIENT_ID`(App の Client ID)
 - 使い方: PR 番号と確認した HEAD の SHA を指定して起動し、Shin さんが承認。守るファイルを含まないPR、ロックが FREE でないとき、番頭はんの実行が動いているとき、承認後に PR へ push されたときはマージしません。成否にかかわらずルールセットと `BANTOHAN_PAUSED` を元に戻して読み直し、戻せなければ Slack に緊急通知します
+
+## 12. 停止と再開(bantohan-pause / bantohan-resume)
+
+`BANTOHAN_PAUSED` を手で変える代わりに、Issue「番頭はん 制御用」に命令を書きます。
+
+- 止める: `/bantohan pause` または `/bantohan pause <理由>`(Dots・Shin)。`bantohan-pause` が `true` にして Slack に知らせます。守るファイルのマージ中なら、終わった後にもう一度 `true` にします
+- 再開: `/bantohan resume`(Dots・Shin)。`bantohan-resume` が Slack に承認ページのリンクを出し、Shin さんが Environment `protected-merge` で承認したときだけ `false` にします。ルールセットが有効でないとき、守るファイルのマージが終わらないときは再開しません
+- 準備: `bantohan-control` App に Repository permissions の **Variables: Read and write** を足し、インストール先で権限の追加を承認する(止める側の書き込みに使う。トークンを作るのは `bantohan-pause` だけ)

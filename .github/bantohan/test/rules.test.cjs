@@ -23,6 +23,19 @@ test("命令: 書いた人・場所・書式が合うものだけ受け付ける
   assert.equal(R.parseCommand("/bantohan init", "chiemaru-bantohan", "issue", cfg), null, "init はShinだけ");
 });
 
+test("命令: 停止は Dots・Shin どちらでも、再開の依頼も同じ(動かし始めるのは承認後)", () => {
+  assert.deepEqual(R.parseCommand("/bantohan pause", "chiemaru-bantohan", "issue", cfg), { cmd: "pause", reason: "" });
+  assert.deepEqual(R.parseCommand("/bantohan pause STG が変", "shin-arita", "issue", cfg), { cmd: "pause", reason: "STG が変" });
+  assert.equal(R.parseCommand("/bantohan pause", "someone", "issue", cfg), null, "知らない人は止められない");
+  assert.equal(R.parseCommand("/bantohan pause", "shin-arita", "pr", cfg), null, "Issue だけ");
+  assert.equal(R.parseCommand("/bantohan pause " + "x".repeat(101), "shin-arita", "issue", cfg), null, "理由は100文字まで");
+  assert.equal(R.parseCommand("/bantohan pause a\n/bantohan check", "shin-arita", "issue", cfg), null);
+  assert.deepEqual(R.parseCommand("/bantohan resume", "chiemaru-bantohan", "issue", cfg), { cmd: "resume" });
+  assert.deepEqual(R.parseCommand("/bantohan resume", "shin-arita", "issue", cfg), { cmd: "resume" });
+  assert.equal(R.parseCommand("/bantohan resume now", "shin-arita", "issue", cfg), null);
+  assert.equal(R.parseCommand("/bantohan resume", "someone", "issue", cfg), null);
+});
+
 test("run ID は Jiraキーごとの連番", () => {
   const s = R.initialState();
   assert.equal(R.nextRunId(s, "BP-12").runId, "BP-12-r1");
@@ -167,4 +180,19 @@ test("Jira の HTML から受け入れ条件: 番号を手で書いた段落、�
       { n: 2, text: "色は青" },
     ],
   );
+});
+
+test("60日で止められた番頭はんの定期実行だけを有効に戻す", () => {
+  const list = [
+    { id: 1, path: ".github/workflows/bantohan-gate.yml", state: "disabled_inactivity" },
+    { id: 2, path: ".github/workflows/bantohan-watchdog.yml", state: "active" },
+    { id: 3, path: ".github/workflows/bantohan-heartbeat.yml", state: "disabled_manually" },
+    { id: 4, path: ".github/workflows/other.yml", state: "disabled_inactivity" },
+    { id: 5, path: ".github/workflows/test.yml", state: "disabled_inactivity" },
+  ];
+  assert.deepEqual(R.inactiveWorkflows(list), [
+    { id: 1, file: "bantohan-gate.yml" },
+    { id: 5, file: "test.yml" },
+  ]);
+  assert.deepEqual(R.inactiveWorkflows(undefined), []);
 });

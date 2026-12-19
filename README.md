@@ -23,7 +23,7 @@
 
 | ワークフロー | 役割 |
 | --- | --- |
-| `bantohan-command` | 命令コメント(`/bantohan start・retry・fix・check・release・init`)を検証し、ロックを書き、実装・修正なら `bantohan-claude` を起動する |
+| `bantohan-command` | 命令コメント(`/bantohan start・retry・fix・check・release・init・pause・resume`)を検証し、ロックを書き、実装・修正なら `bantohan-claude` を起動する |
 | `bantohan-claude` | Claude による実装・修正と、その後のPRの記録。起動するのは `bantohan-control` だけ |
 | `test` | PRのHEADを明示して取り出し、成果物 `tested-sha` を記録してから、単体テストを動かす(書き込み権限・秘密なし) |
 | `bantohan-review-relay` | 何もしない。レビューの出来事と Codex の要約コメントの書き換えを `bantohan-gate` に渡す起点 |
@@ -33,6 +33,8 @@
 | `bantohan-signoff` | STG確認(Environment `stg-signoff` でShinが承認)→ `bantohan-accept` |
 | `bantohan-settle` | STG確認が承認以外で終わったときに、却下・取り消し・時間切れ・OK後の失敗を区別する |
 | `bantohan-watchdog` | 見張り役(1時間ごと)。読むだけでSlackに知らせる |
+| `bantohan-pause` | 番頭はんを止める(`BANTOHAN_PAUSED=true`)。`/bantohan pause [理由]`(Dots・Shin)から起動。止める方向は安全なので承認なし |
+| `bantohan-resume` | 番頭はんを再開する(`BANTOHAN_PAUSED=false`)。`/bantohan resume` から起動し、Environment `protected-merge` で Shin が承認したときだけ動く。ルールセットが有効でなければ再開しない |
 
 ロックと実行記録は、ブランチ `bantohan-lock` の `lock.json` を積み重ねるコミットの列です(書けるのは `bantohan-control` App だけ)。run ごとの Issue(ラベル `bantohan-run`)は、OK・却下・release で run が終わると閉じます。終わったチケットの `/bantohan start` は、Jira で完了になっているか、前回の実行記録が閉じた後に `ai-ready` が付け直されていなければ断ります(Jira の状態合わせの取りこぼしで再び始めないため)。
 
@@ -50,3 +52,11 @@
 - 見張り役の通知用に Environment `notify` を足した(Slack Webhook とCloudflareの読み取りトークンだけを置く)
 - `concurrency.queue: max` は2026年5月の新機能で、手元の検査ツール(actionlint)はまだ知らない。V-38で確かめる
 - Claude公式Appのログイン名、Codexのボットのログイン名と「指摘なし」の形、Claude ジョブが作るPRの作成者は、第1段階・V-04で実際の値を確かめてリポジトリ変数に入れる
+
+## Dots のルール
+
+Dots(司令塔)のルール本文は守るファイル `.github/bantohan/dots-rules.md` に置きます。Dots の設定画面には「毎回このファイルを読んで従う」の1行だけを書くので、ルールの変更は守るファイルのPR(Shin の承認1回)だけで入ります。
+
+## 定期実行の止まり
+
+GitHub は60日動きのないリポジトリの定期実行を止めます(disabled_inactivity)。`/bantohan check`(Dots が毎時書く)のたびに `bantohan-command` が番頭はんのワークフローを調べ、止められていれば API で有効に戻して Slack に知らせます(コミット不要。人が手で止めたものには触りません)。

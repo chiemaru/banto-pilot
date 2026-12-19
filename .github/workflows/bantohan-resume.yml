@@ -1,0 +1,76 @@
+# 守るファイル。番頭はんを再開する(BANTOHAN_PAUSED=false)。Shin の承認1回で動く。
+# 起動: 命令 /bantohan resume(Dots・Shin)から bantohan-command が起動する。Actions 画面からも起動できる。
+# 承認: Environment protected-merge の承認者(Shin だけ)が「Approve and deploy」を押すまで何も変えない。
+# ルールセットが有効でないとき、守るファイルのマージが終わらないときは再開しない。
+name: bantohan-resume
+run-name: "resume by ${{ inputs.by }}"
+on:
+  workflow_dispatch:
+    inputs:
+      by:
+        description: 再開を頼んだ人
+        required: false
+        default: manual
+      reason:
+        description: 理由(任意、1行)
+        required: false
+        default: ""
+permissions: {}
+concurrency:
+  group: bantohan-resume
+  cancel-in-progress: false
+env:
+  REQUESTED_BY: ${{ inputs.by }}
+  REASON: ${{ inputs.reason }}
+jobs:
+  # 承認待ちに入る前に、承認ページのリンクを Slack に出す
+  request:
+    name: request
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: notify
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: .github/bantohan
+          persist-credentials: false
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        with:
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/bantohan/pause.cjs`);
+            await m.requestResume({ github, context, core });
+  resume:
+    name: resume
+    needs: request
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # 承認者は Shin だけ。専用 App bantohan-protected-merge の鍵はこの Environment にだけある
+    environment: protected-merge
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: .github/bantohan
+          persist-credentials: false
+      # 権限は App の設定がそのまま上限(bantohan-protected-merge と同じ)
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.BANTOHAN_PM_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BANTOHAN_PM_APP_PRIVATE_KEY }}
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          BANTOHAN_PM_RULESETS: ${{ vars.BANTOHAN_PM_RULESETS }}
+        with:
+          github-token: ${{ steps.app.outputs.token }}
+          script: |
+            const m = require(`${process.env.GITHUB_WORKSPACE}/.github/bantohan/pause.cjs`);
+            await m.resume({ github, context, core });
