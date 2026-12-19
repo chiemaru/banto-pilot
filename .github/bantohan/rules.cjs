@@ -272,6 +272,68 @@ function parseCriteria(text) {
   return out.slice(0, 20);
 }
 
+// Jira の説明文(renderedFields の HTML)から受け入れ条件を取り出す。
+// 番号付きリストは HTML では番号が消えるので、見出しの後の最初のリストの「外側の項目」に順に番号を振る(リストがあればこれを優先)。
+// 項目の中の段落や入れ子のリストは、その項目の文につなぐ。リストの後の段落(注記など)は条件に数えない。
+function criteriaFromHtml(html) {
+  const decode = (s) =>
+    s.replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+  const tokens = String(html ?? "").match(/<[^>]*>|[^<]+/g) ?? [];
+  const BLOCK = /^<\/?(p|h\d|li|ol|ul|div|br)\b/i;
+  const H_OPEN = /^<h\d\b/i;
+  const HMARK = "\u0003"; // 見出しの行の印(リストの無い形で、次の見出しで止めるため)
+  // 文の中の改行は空白にする(リンクなどの HTML の改行で行を分けない)。<pre> の中だけは改行を残す
+  let inPre = false;
+  const blockText = tokens
+    .map((t) => {
+      if (!t.startsWith("<")) return inPre ? decode(t) : decode(t).replace(/\s+/g, " ");
+      if (/^<pre\b/i.test(t)) inPre = true;
+      if (/^<\/pre\b/i.test(t)) inPre = false;
+      return H_OPEN.test(t) ? `\n${HMARK}` : BLOCK.test(t) || /^<\/?pre\b/i.test(t) ? "\n" : "";
+    })
+    .join("");
+  const HEAD = /受け入れ条件|Acceptance Criteria/i;
+  const items = [];
+  let seen = false;
+  let depth = 0;
+  for (const t of tokens) {
+    if (!seen) {
+      if (!t.startsWith("<") && HEAD.test(decode(t))) seen = true;
+      continue;
+    }
+    if (!t.startsWith("<")) {
+      if (depth > 0 && items.length) items[items.length - 1] += decode(t);
+      continue;
+    }
+    const m = /^<(\/?)(ol|ul|li)\b/i.exec(t);
+    if (!m) {
+      if (depth === 0 && H_OPEN.test(t)) break; // 次の節に入ったら探さない
+      if (depth > 0 && items.length && BLOCK.test(t)) items[items.length - 1] += " ";
+      continue;
+    }
+    const close = m[1] === "/";
+    if (m[2].toLowerCase() !== "li") {
+      depth += close ? -1 : 1;
+      if (depth <= 0 && items.length) break;
+      depth = Math.max(depth, 0);
+      continue;
+    }
+    if (!close && depth === 1) items.push("");
+    else if (depth > 0 && items.length) items[items.length - 1] += " ";
+  }
+  const picked = items.map((s) => s.replace(/\s+/g, " ").trim()).filter(Boolean);
+  if (picked.length) return picked.slice(0, 20).map((s, n) => ({ n: n + 1, text: s.slice(0, 300) }));
+  // リストが無いときだけ、番号を手で書いた段落を読む
+  const numbered = parseCriteria(blockText.replaceAll(HMARK, ""));
+  if (numbered.length) return numbered;
+  const lines = blockText.split("\n").map((l) => l.trim()).filter((l) => l && l !== HMARK);
+  const idx = lines.findIndex((l) => HEAD.test(l));
+  if (idx < 0) return [];
+  const rest = lines.slice(idx + 1);
+  const end = rest.findIndex((l) => l.startsWith(HMARK));
+  return (end < 0 ? rest : rest.slice(0, end)).slice(0, 20).map((s, n) => ({ n: n + 1, text: s.slice(0, 300) }));
+}
+
 // 止まった実行の自動の後始末(Shin 決定 12/17「安全なときだけ自動」)
 // 成否不明・STGの状態が分からない・想定外の版のときは自動にせず、Shin の release を待つ
 const AUTO_RELEASE_WAIT_MS = 10 * 60 * 1000;
@@ -348,4 +410,5 @@ module.exports = {
   validSignoff,
   judgeApprovals,
   parseCriteria,
+  criteriaFromHtml,
 };
